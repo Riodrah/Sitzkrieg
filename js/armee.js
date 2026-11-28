@@ -222,7 +222,7 @@ const VEH_SECTION={schwer:'schwerer-panzer',leicht:'leichter-panzer',trans:'tran
 function openVeh(key){
   const v=VEHICLES.find(x=>x.key===key); if(!v) return;
   const card=VEH_SECTION[key] && document.getElementById(VEH_SECTION[key]);
-  $('pop-k').textContent='Fahrzeug · Werte aus dem Regelwerk'; $('pop-t').textContent=v.name;
+  $('pop-k').textContent=''; $('pop-t').innerHTML=v.name+'<small class="pop-sub">Fahrzeug</small>';   /* Fahrzeug steht unter dem Namen */
   if(card){
     const c=card.cloneNode(true); c.querySelector('h2')?.remove(); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.querySelectorAll('.rw3d').forEach(n=>n.remove());   /* Regelwerk-Bilder (beide Seiten) nicht mitnehmen: oben erscheint das angetippte Fahrzeug der richtigen Seite */
     $('pop-body').innerHTML=''; $('pop-body').append(...c.childNodes); $('pop-d').hidden=true; markPen($('pop-body'));
