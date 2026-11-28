@@ -250,7 +250,7 @@ const FX={
   general:[{t:'flash',x:68,y:18,d:0},{t:'tr',x:70,y:18,d:.02,len:30,a:-20}],
   schwer:[{t:'flash',x:88,y:26,d:.05,s:1.6},{t:'tr',x:90,y:26,d:.07,len:20,a:0},{t:'smoke',x:86,y:20,d:.15,s:1.3},{t:'dust',x:30,y:86,d:0},{t:'dust',x:60,y:86,d:.05},{t:'cas',x:52,y:30,d:.2}],
   leicht:[{t:'flash',x:84,y:32,d:.05,s:1.2},{t:'tr',x:86,y:32,d:.07,len:20,a:0},{t:'smoke',x:82,y:26,d:.15},{t:'dust',x:40,y:86,d:0}],
-  krad:[...R(4,i=>({t:'dust',x:18-i*4,y:84,d:i*.08})),...R(8,i=>({t:'flash',x:12,y:34,d:.4+i*.08,s:.7,a:180})),...R(8,i=>({t:'tr',x:12,y:34,d:.42+i*.08,len:20,a:180+8-(i%3)*4}))],   // Feuerstoß (2x so lang wie ursprünglich)
+  krad:[...R(4,i=>({t:'dust',x:18-i*4,y:84,d:i*.08})),...R(6,i=>({t:'flash',x:12,y:34,d:.4+i*.08,s:.7,a:180})),...R(6,i=>({t:'tr',x:12,y:34,d:.42+i*.08,len:20,a:180+8-(i%3)*4}))],   // Feuerstoß (2x so lang wie ursprünglich)
   trans:[...R(4,i=>({t:'dust',x:20-i*4,y:84,d:i*.08})),{t:'smoke',x:10,y:72,d:.3},{t:'smoke',x:6,y:66,d:.45}],
   art:[{t:'flash',x:94,y:18,d:.05,s:2},{t:'smoke',x:90,y:14,d:.12,s:1.6},{t:'smoke',x:80,y:20,d:.2},{t:'dust',x:30,y:86,d:.08},{t:'dust',x:50,y:88,d:.1}],
   flieger:[{t:'bomb',x:44,y:56,d:.55},{t:'bomb',x:54,y:56,d:.65},{t:'boom',x:40,y:92,d:1.0,s:1.2},{t:'boom',x:62,y:92,d:1.1,s:1.2},{t:'smoke',x:50,y:82,d:1.2}]
