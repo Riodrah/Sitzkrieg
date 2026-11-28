@@ -251,9 +251,9 @@ function openSquad(side,idx){
     const names = u.abil && u.abil.name==='Veteran' ? ['Nahkampfwaffe','Maschinengewehr'] : (WEAPONS_OF[u.key]||[]);
     const sec=EXTRA_SECTION[u.key] && document.querySelector('#'+EXTRA_SECTION[u.key]+' p');
     html+=`<section class="pu-unit"><div class="pu-head"><span class="pu-fig army ${side}">${A[u.key]}</span>
-      <h4>${u.name}${u.abil?` <span class="gabil has-crest" role="button" tabindex="0" data-abil="${u.abil.name}"><span class="gab-crest">${crestSVG(u.abil.name)}</span>${u.abil.name}</span>`:''}</h4></div>
+      <h4>${u.name}</h4></div>
       ${weaponTable(names)}${sec?`<p class="pu-note">${sec.textContent}</p>`:''}
-      ${u.abil?`<p class="pu-note"><b>${u.abil.name}:</b> ${u.abil.text}</p>`:''}</section>`;
+      ${u.abil?`<div class="gc-abil"><div class="ga-h"><span class="ga-crest">${crestSVG(u.abil.name)}</span><span class="ga-n">${u.abil.name}</span><span class="ga-k">Generalsfähigkeit</span></div><p>${u.abil.text}</p></div>`:''}</section>`;
   }
   if(rifOf(sl)) html+=`<section class="pu-unit"><div class="pu-head"><span class="pu-fig army ${side}">${RIFLEMAN_FACTION[side]||RIFLEMAN}</span><h4>${rifOf(sl)} Gewehrschützen</h4></div>${weaponTable(['Gewehr'])}</section>`;
   $('pop-k').textContent=(rifOf(sl)?'Trupp':'Spezialeinheit')+' · Waffenwerte aus dem Regelwerk'; $('pop-t').textContent=sl.units.length?sl.units.map(u=>u.name).join(' & '):`${rifOf(sl)} Gewehrschützen`;
