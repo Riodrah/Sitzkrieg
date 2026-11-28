@@ -143,7 +143,7 @@ function cardHTML(c){
       art=A[u.key]; name=u.name;
       const names=u.abil&&u.abil.name==='Veteran'?['Nahkampfwaffe','Maschinengewehr']:(WEAPONS_OF[u.key]||[]);
       const sec=EXTRA_SECTION[u.key]&&document.querySelector('#'+EXTRA_SECTION[u.key]+' p');
-      if(u.abil) notes+=`<div class="gc-abil"><div class="ga-h"><span class="ga-star">★</span><span class="ga-k">Generalsfähigkeit</span><span class="ga-n">${u.abil.name}</span></div><p>${u.abil.text}</p></div>`;
+      if(u.abil) notes+=`<div class="gc-abil"><div class="ga-h"><span class="ga-crest">${crestSVG(u.abil.name)}</span><span class="ga-n">${u.abil.name}</span><span class="ga-k">Generalsfähigkeit</span></div><p>${u.abil.text}</p></div>`;
       if(sec) notes+=`<p class="gc-note">${sec.textContent}</p>`;
       body+=weaponTable(names);
     }
