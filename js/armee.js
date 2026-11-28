@@ -108,13 +108,13 @@ function renderArmy(side){
 </div>
     <ol class="slots">${a.map((u,i)=>isPure(u)?(i!==firstPure?'':`<li class="slot inf rif-group" data-squad="${i}" data-side="${side}" role="button" tabindex="0" title="Waffenwerte anzeigen" style="animation-delay:${i*45}ms">
         <span class="slot-no">${i+1}</span><span class="slot-art duo five">${RIF.repeat(RIFLEMEN)}</span>
-        <span><span class="slot-name">${pureN}× ${RIFLEMEN} Gewehrschützen</span><br><span class="slot-tag">Trupp${pureN===1?'':'s'}</span> <span class="info-tag">ⓘ Waffen</span></span></li>`)
+        <span><span class="slot-name">${pureN}× ${RIFLEMEN} Gewehrschützen</span></span></li>`)
       :u.veh?`<li class="slot veh" data-veh="${u.key}" role="button" tabindex="0" title="Werte anzeigen" style="animation-delay:${i*45}ms">
         <span class="slot-no">${i+1}</span><span class="slot-art">${A[u.key]}</span>
-        <span><span class="slot-name">${u.name}</span><br><span class="slot-tag">Fahrzeug</span> <span class="info-tag">ⓘ Werte</span></span></li>`
+        <span><span class="slot-name">${u.name}</span></span></li>`
       :`<li class="slot inf" data-squad="${i}" data-side="${side}" role="button" tabindex="0" title="Waffenwerte anzeigen" style="animation-delay:${i*45}ms">
         <span class="slot-no">${i+1}</span><span class="slot-art duo">${u.units.length?u.units.map(x=>A[x.key]).join(''):RIF+RIF}</span>
-        <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${x.name}<br><span class="gabil has-crest" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen"><span class="gab-crest">${crestSVG(x.abil.name)}</span>${x.abil.name}</span>`:x.name).join('<br>'):'Gewehrschützen'}</span><br><span class="slot-tag">${rifOf(u)?'Trupp':'Spezialeinheit'}</span> <span class="info-tag">ⓘ Waffen</span>
+        <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${x.name}<br><span class="gabil has-crest" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen"><span class="gab-crest">${crestSVG(x.abil.name)}</span>${x.abil.name}</span>`:x.name).join('<br>'):'Gewehrschützen'}</span>
         ${rifOf(u)?`<span class="squad"><b>${u.units.length?'+ ':''}${rifOf(u)} Gewehrschützen</b><span class="men">${('<span class="mini">'+RIF+'</span>').repeat(rifOf(u))}</span></span>`:''}</span></li>`).join('')}</ol>`;
 }
 // Faire Armeen: beide Seiten bekommen dieselben Fahrzeuge
