@@ -131,3 +131,11 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 .army .slot[data-veh="schwer"] .slot-art img.fig{scale:1.16}
 .army .slot[data-veh="leicht"] .slot-art img.fig{scale:.8}
 .army.al .slot[data-veh="leicht"] .slot-art img.fig{scale:.95}   /* Sherman-Bild hat mehr Rand: weniger verkleinern */
+/* Fahrzeug-Popup: oben links das drehende Modell, rechts daneben die Draufsicht mit den Zahlen; Tabellen darunter */
+#pop-body:has(> .vgrid){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+#pop-body:has(> .vgrid) > *{grid-column:1 / -1}
+#pop-body:has(> .vgrid) > .turn-host{grid-column:1;grid-row:1;margin:0}
+#pop-body:has(> .vgrid) > .vgrid{display:contents}
+#pop-body:has(> .vgrid) > .vgrid > *{grid-column:1 / -1}
+#pop-body:has(> .vgrid) > .vgrid > .armor{grid-column:2;grid-row:1;margin:0 4px 0 0;align-self:center}
+#pop-body:has(> .vgrid) > .vgrid > .tw{margin-top:10px}
