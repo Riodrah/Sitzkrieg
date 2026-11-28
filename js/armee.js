@@ -251,7 +251,7 @@ function openSquad(side,idx){
     const names = u.abil && u.abil.name==='Veteran' ? ['Nahkampfwaffe','Maschinengewehr'] : (WEAPONS_OF[u.key]||[]);
     const sec=EXTRA_SECTION[u.key] && document.querySelector('#'+EXTRA_SECTION[u.key]+' p');
     html+=`<section class="pu-unit"><div class="pu-head"><span class="pu-fig army ${side}">${A[u.key]}</span>
-      <h4>${u.name}${u.abil?` <span class="pu-crest" title="${u.abil.name}">${crestSVG(u.abil.name)}</span><span class="gabil" role="button" tabindex="0" data-abil="${u.abil.name}">★ ${u.abil.name}</span>`:''}</h4></div>
+      <h4>${u.name}${u.abil?` <span class="gabil has-crest" role="button" tabindex="0" data-abil="${u.abil.name}"><span class="gab-crest">${crestSVG(u.abil.name)}</span>${u.abil.name}</span>`:''}</h4></div>
       ${weaponTable(names)}${sec?`<p class="pu-note">${sec.textContent}</p>`:''}
       ${u.abil?`<p class="pu-note"><b>${u.abil.name}:</b> ${u.abil.text}</p>`:''}</section>`;
   }
