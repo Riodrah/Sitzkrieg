@@ -189,7 +189,7 @@ function fx2dSounds(fx,kind,abil,base){
     const t=((f.d||0)+base)*1000;
     if(f.t==='flash'){ const i=n++;
       if(burst){ if(i%2===0) setTimeout(()=>{ if(spielOffen()) Sounds.play('mg',.86+Math.random()*.28,.45); },t+Math.random()*45); }
-      else setTimeout(()=>{ if(spielOffen()) Sounds.play(name,.9+Math.random()*.2); },t); }
+      else setTimeout(()=>{ if(spielOffen()) Sounds.play(name,kind==='sniper'?.92:.9+Math.random()*.2,kind==='sniper'?1.5:1); },t); }   // Scharfschütze: ein lauter Schuss
     else if(f.t==='boom') setTimeout(()=>{ if(spielOffen()) Sounds.play('explosion',1+Math.random()*.2); },t);
   }
 }
@@ -237,7 +237,7 @@ function fxEl(f,base){ const st=`left:${f.x}%;top:${f.y}%;--d:${(f.d||0)+(base??
 const R=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 const FX={
   rif:[...R(5,i=>({t:'flash',x:18+i*14,y:44,d:i*.09})),...R(5,i=>({t:'tr',x:22+i*14,y:44,d:i*.09+.02,len:40,a:-14}))],
-  sniper:[{t:'sp',x:58,y:36,d:0},{t:'flash',x:66,y:38,d:.25,s:1.2},{t:'tr',x:66,y:38,d:.27,len:60,a:-3},{t:'boom',x:96,y:34,d:.42,s:.5},{t:'cas',x:52,y:46,d:.3}],
+  sniper:[{t:'sp',x:58,y:36,d:0},{t:'flash',x:66,y:38,d:.25,s:1.2},{t:'tr',x:66,y:38,d:.27,len:60,a:-3},{t:'cas',x:52,y:46,d:.3}],   // nur ein Schuss, keine Explosion
   shotgun:[{t:'flash',x:64,y:42,d:0,s:1.5},...R(5,i=>({t:'tr',x:64,y:42,d:.02,len:28,a:-18+i*8})),{t:'cas',x:52,y:48,d:.1},{t:'smoke',x:66,y:36,d:.1}],
   mg:[...R(28,i=>({t:'flash',x:66,y:40,d:i*.08,s:.9})),...R(28,i=>({t:'tr',x:66,y:40,d:i*.08+.02,len:44,a:-8+(i%3)*4})),...R(14,i=>({t:'cas',x:54,y:46,d:i*.16+.05}))],   // langer Feuerstoß (4x)
   flame:[{t:'fl',x:68,y:24,d:0},{t:'fl',x:68,y:24,d:.18,s:1.15},{t:'smoke',x:88,y:16,d:.4},{t:'smoke',x:94,y:30,d:.55},...R(4,i=>({t:'sp',x:84+i*3,y:30+i*6,d:.3+i*.08}))],

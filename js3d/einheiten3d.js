@@ -236,7 +236,7 @@ function act(v) {
   if (v.tKind) { const ht = kind.startsWith('general:') ? (kind === 'general:Veteran' ? .55 : .45) : HIT_T[kind]; if (ht) fx.at(ht, () => breakApart(v, v.tKind === 'tank' ? 1.3 : 1)); }
   const aim = v.tKind ? hit.clone().setY(v.tKind === 'tank' ? .45 : .75) : null;
   const u = units[0], d = u.userData, gs = window.gsap;
-  const shots = (obj, n, gap, o = {}) => { for (let i = 0; i < n; i++) fx.at((o.d || .25) + i * gap, () => { if (o.snd !== false) { if (o.burst) { if (i % 2 === 0) setTimeout(() => snd('mg', .86 + Math.random() * .28, .45), Math.random() * 45); } else snd(o.snd || 'gewehr', .9 + Math.random() * .2); } const m0 = muzzleOf(obj), p = m0.p, dir = aim ? aim.clone().add(V(0, (Math.random() - .5) * .3, (Math.random() - .5) * .3)).sub(p).normalize() : m0.dir; fx.muzzle(p, dir, o.k || 1); fx.tracer(p, dir, aim ? p.distanceTo(aim) + .3 : (o.len || 4), o.speed || 20); if (o.cas) fx.casing(p.clone().addScaledVector(dir, -.4)); recoil(obj, o.axis || 'z', o.rec || .05); if (o.hit) fx.at(.18, () => { fx.explosion(hit.clone(), .35); snd('explosion', 1.3); }); }); };
+  const shots = (obj, n, gap, o = {}) => { for (let i = 0; i < n; i++) fx.at((o.d || .25) + i * gap, () => { if (o.snd !== false) { if (o.burst) { if (i % 2 === 0) setTimeout(() => snd('mg', .86 + Math.random() * .28, .45), Math.random() * 45); } else snd(o.snd || 'gewehr', o.rate || .9 + Math.random() * .2, o.vol || 1); } const m0 = muzzleOf(obj), p = m0.p, dir = aim ? aim.clone().add(V(0, (Math.random() - .5) * .3, (Math.random() - .5) * .3)).sub(p).normalize() : m0.dir; fx.muzzle(p, dir, o.k || 1); fx.tracer(p, dir, aim ? p.distanceTo(aim) + .3 : (o.len || 4), o.speed || 20); if (o.cas) fx.casing(p.clone().addScaledVector(dir, -.4)); recoil(obj, o.axis || 'z', o.rec || .05); if (o.hit) fx.at(.18, () => { fx.explosion(hit.clone(), .35); snd('explosion', 1.3); }); }); };
   const ground = (obj, dist) => { const { p, dir } = muzzleOf(obj); return p.clone().addScaledVector(dir.setY(0).normalize(), dist).setY(.05); };
   if (kind.startsWith('general:')) {
     const ab = kind.slice(8), head = V(0, 1.9, 0);
@@ -250,7 +250,7 @@ function act(v) {
   }
   switch (kind) {
     case 'rif': units.forEach((s, i) => shots(s.userData.weapon, 2, .32, { d: .2 + i * .07, cas: true })); break;
-    case 'sniper': shots(d.weapon, 1, 0, { d: .5, k: 1.4, len: 8, speed: 40, hit: 3.5, snd: 'scharf' }); break;
+    case 'sniper': shots(d.weapon, 1, 0, { d: .5, k: 1.4, len: 8, speed: 40, snd: 'scharf', rate: .92, vol: 1.5 }); break;   // ein einzelner lauter Schuss, keine Explosion am Ziel
     case 'shotgun': fx.at(.3, () => { snd('schrot'); const { p, dir } = muzzleOf(d.weapon); fx.muzzle(p, dir, 1.6); for (let i = 0; i < 6; i++) fx.tracer(p, dir.clone().add(V((Math.random() - .5) * .3, (Math.random() - .5) * .15, (Math.random() - .5) * .3)), 2.5, 16); recoil(d.weapon, 'z', .1); fx.casing(p.clone().addScaledVector(dir, -.4)); }); break;
     case 'mg': shots(d.weapon, 68, .09, { cas: true, rec: .03, burst: true }); break;
     case 'general-veteran': shots(d.weapon, 9, .09, { cas: true, rec: .03 }); fx.at(.2, () => fx.sparkle(V(0, 1.9, 0), 'star', 0xffd34a, 10)); break;
