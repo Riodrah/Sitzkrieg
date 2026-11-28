@@ -113,8 +113,8 @@ function renderArmy(side){
         <span class="slot-no">${i+1}</span><span class="slot-art">${A[u.key]}</span>
         <span><span class="slot-name">${u.name}</span><br><span class="slot-tag">Fahrzeug</span> <span class="info-tag">ⓘ Werte</span></span></li>`
       :`<li class="slot inf" data-squad="${i}" data-side="${side}" role="button" tabindex="0" title="Waffenwerte anzeigen" style="animation-delay:${i*45}ms">
-        <span class="slot-no">${i+1}</span><span class="slot-art duo">${u.units.length?u.units.map(x=>A[x.key]).join(''):RIF+RIF}${u.units.map(x=>x.abil?`<span class="slot-crest" title="${x.abil.name}">${crestSVG(x.abil.name)}</span>`:'').join('')}</span>
-        <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${x.name}<br><span class="pu-crest list-crest" title="${x.abil.name}">${crestSVG(x.abil.name)}</span><span class="gabil" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen">★ ${x.abil.name}</span>`:x.name).join('<br>'):'Gewehrschützen'}</span><br><span class="slot-tag">${rifOf(u)?'Trupp':'Spezialeinheit'}</span> <span class="info-tag">ⓘ Waffen</span>
+        <span class="slot-no">${i+1}</span><span class="slot-art duo">${u.units.length?u.units.map(x=>A[x.key]).join(''):RIF+RIF}</span>
+        <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${x.name}<br><span class="gabil has-crest" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen"><span class="gab-crest">${crestSVG(x.abil.name)}</span>${x.abil.name}</span>`:x.name).join('<br>'):'Gewehrschützen'}</span><br><span class="slot-tag">${rifOf(u)?'Trupp':'Spezialeinheit'}</span> <span class="info-tag">ⓘ Waffen</span>
         ${rifOf(u)?`<span class="squad"><b>${u.units.length?'+ ':''}${rifOf(u)} Gewehrschützen</b><span class="men">${('<span class="mini">'+RIF+'</span>').repeat(rifOf(u))}</span></span>`:''}</span></li>`).join('')}</ol>`;
 }
 // Faire Armeen: beide Seiten bekommen dieselben Fahrzeuge

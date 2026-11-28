@@ -360,3 +360,7 @@ button.sec:not(:disabled):active,button.big:not(:disabled):not(.gp-next):active,
 @media (max-width:640px){ .pu-crest{width:34px} }
 .pu-crest.list-crest{width:30px;margin:3px 6px 0 0}   /* Armee-Liste: Logo links neben der Fähigkeit */
 @media (max-width:640px){ .pu-crest.list-crest{width:26px} }
+.gabil.has-crest{display:inline-flex;align-items:center;gap:5px;padding-left:4px}   /* Armee-Liste: Logo statt Stern im roten Kasten */
+.gab-crest{display:inline-block;width:24px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.gab-crest svg{display:block;width:100%;height:auto}
+@media (max-width:640px){ .gab-crest{width:21px} }
