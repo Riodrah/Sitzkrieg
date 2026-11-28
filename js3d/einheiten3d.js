@@ -188,7 +188,7 @@ function stepDebris(v, dt) {
   }
 }
 // Zeitpunkt des Treffers je Einheit (Sekunden nach Start der Aktion)
-const HIT_T = { rif: .55, sniper: .72, shotgun: .45, mg: 1.2, general: .45, flame: .85, grenade: 1.08, mortar: 1.5, schwer: .9, leicht: .9, art: .55, trans: 1.35, krad: 1.8, flieger: 1.65 };
+const HIT_T = { rif: .55, sniper: .72, shotgun: .45, mg: .6, general: .45, flame: .85, grenade: 1.08, mortar: 1.5, schwer: .9, leicht: .9, art: .55, trans: 1.35, krad: 1.8, flieger: 1.65 };
 
 // ---------- Aktionen je Einheit ----------
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
