@@ -292,3 +292,7 @@ html[data-theme="dark"] .re-ort{color:#a9a486}
 .gc-art.has3d .gc-crest{left:calc(46% + 30px);top:8%}
 @media (max-width:640px){ .gc-crest{left:calc(50% + 34px);right:auto} .gc-art.has3d .gc-crest{left:44%} }
 @media (orientation:landscape) and (max-height:560px){ .gc-crest{left:calc(50% + 26px);right:auto;top:6%} }
+/* Logo der Generalsfähigkeit rechts neben dem Namen */
+.gc-name .gc-crest,.gc-name .gc-crest[class]{position:static;display:inline-block;vertical-align:middle;width:44px;margin:-6px 0 0 12px;transform:rotate(6deg)}
+@media (max-width:640px){ .gc-name .gc-crest{width:36px;margin-left:9px} }
+@media (orientation:landscape) and (max-height:560px){ .gc-name .gc-crest{width:24px;margin-left:6px} }

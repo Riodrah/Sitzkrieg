@@ -156,8 +156,8 @@ function cardHTML(c){
   }
   return `<div class="gcard ${c.side}">
     <div class="gc-top"><span class="gc-emb">${EMB[c.side]}</span>${F.name}</div>
-    <div class="gc-art army ${c.side} ${artCls}">${art}${c.kind==='spec'&&c.unit&&c.unit.abil?`<span class="gc-crest" title="Generalsfähigkeit: ${c.unit.abil.name}">${crestSVG(c.unit.abil.name)}</span>`:''}</div>
-    <h3 class="gc-name">${name}</h3>${sub?`<div class="gc-sub">${sub}</div>`:''}
+    <div class="gc-art army ${c.side} ${artCls}">${art}</div>
+    <h3 class="gc-name">${name}${c.kind==='spec'&&c.unit&&c.unit.abil?`<span class="gc-crest" title="Generalsfähigkeit: ${c.unit.abil.name}">${crestSVG(c.unit.abil.name)}</span>`:''}</h3>${sub?`<div class="gc-sub">${sub}</div>`:''}
     <div class="gc-body">${body}</div>${notes?`<div class="gc-notes">${notes}</div>`:''}</div>`;
 }
 let lastCardKey=null;
