@@ -239,7 +239,7 @@ const FX={
   rif:[...R(5,i=>({t:'flash',x:18+i*14,y:44,d:i*.09})),...R(5,i=>({t:'tr',x:22+i*14,y:44,d:i*.09+.02,len:40,a:-14}))],
   sniper:[{t:'sp',x:58,y:36,d:0},{t:'flash',x:66,y:38,d:.25,s:1.2},{t:'tr',x:66,y:38,d:.27,len:60,a:-3},{t:'cas',x:52,y:46,d:.3}],   // nur ein Schuss, keine Explosion
   shotgun:[{t:'flash',x:64,y:42,d:0,s:1.5},...R(5,i=>({t:'tr',x:64,y:42,d:.02,len:28,a:-18+i*8})),{t:'cas',x:52,y:48,d:.1},{t:'smoke',x:66,y:36,d:.1}],
-  mg:[...R(28,i=>({t:'flash',x:66,y:40,d:i*.08,s:.9})),...R(28,i=>({t:'tr',x:66,y:40,d:i*.08+.02,len:44,a:-8+(i%3)*4})),...R(14,i=>({t:'cas',x:54,y:46,d:i*.16+.05}))],   // langer Feuerstoß (4x)
+  mg:[...R(14,i=>({t:'flash',x:66,y:40,d:i*.08,s:.9})),...R(14,i=>({t:'tr',x:66,y:40,d:i*.08+.02,len:44,a:-8+(i%3)*4})),...R(7,i=>({t:'cas',x:54,y:46,d:i*.16+.05}))],   // Feuerstoß (2x so lang wie ursprünglich)
   flame:[{t:'fl',x:68,y:24,d:0},{t:'fl',x:68,y:24,d:.18,s:1.15},{t:'smoke',x:88,y:16,d:.4},{t:'smoke',x:94,y:30,d:.55},...R(4,i=>({t:'sp',x:84+i*3,y:30+i*6,d:.3+i*.08}))],
   grenade:[{t:'sh',x:58,y:12,d:0,dx:120,dy:40},{t:'boom',x:88,y:56,d:.55,s:1.3},...R(6,i=>({t:'sp',x:88,y:56,d:.6,a:i*60})),{t:'smoke',x:86,y:44,d:.75}],
   mortar:[{t:'flash',x:72,y:30,d:.05,s:1.2,a:-80},{t:'sh',x:72,y:26,d:.05,dx:20,dy:-140},{t:'smoke',x:70,y:22,d:.15},{t:'boom',x:90,y:58,d:.75,s:1.4},{t:'smoke',x:88,y:44,d:.9}],

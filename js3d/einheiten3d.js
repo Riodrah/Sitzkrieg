@@ -252,7 +252,7 @@ function act(v) {
     case 'rif': units.forEach((s, i) => shots(s.userData.weapon, 2, .32, { d: .2 + i * .07, cas: true })); break;
     case 'sniper': shots(d.weapon, 1, 0, { d: .5, k: 1.4, len: 8, speed: 40, snd: 'scharf', rate: .92, vol: 1.5 }); break;   // ein einzelner lauter Schuss, keine Explosion am Ziel
     case 'shotgun': fx.at(.3, () => { snd('schrot'); const { p, dir } = muzzleOf(d.weapon); fx.muzzle(p, dir, 1.6); for (let i = 0; i < 6; i++) fx.tracer(p, dir.clone().add(V((Math.random() - .5) * .3, (Math.random() - .5) * .15, (Math.random() - .5) * .3)), 2.5, 16); recoil(d.weapon, 'z', .1); fx.casing(p.clone().addScaledVector(dir, -.4)); }); break;
-    case 'mg': shots(d.weapon, 68, .09, { cas: true, rec: .03, burst: true }); break;
+    case 'mg': shots(d.weapon, 34, .09, { cas: true, rec: .03, burst: true }); break;
     case 'general-veteran': shots(d.weapon, 9, .09, { cas: true, rec: .03 }); fx.at(.2, () => fx.sparkle(V(0, 1.9, 0), 'star', 0xffd34a, 10)); break;
     case 'general': shots(d.weapon, 2, .35, { d: .3, snd: 'pistole' }); fx.at(.2, () => fx.sparkle(V(0, 1.9, 0), 'star', 0xffd34a, 10)); break;
     case 'flame': if (v.tKind) fx.at(.45, () => ignite(v)); fx.at(.25, () => flameSound(1.1)); for (let i = 0; i < 26; i++) fx.at(.25 + i * .035, () => { const { p, dir } = muzzleOf(d.weapon); fx.fire(p, dir, 1); if (i % 5 === 0) fx.flash(p, 3); }); fx.at(1.2, () => fx.smoke(ground(d.weapon, 1.6).setY(.4), 1, 4, 0x3a3630)); break;
