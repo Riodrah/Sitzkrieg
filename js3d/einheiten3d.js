@@ -81,8 +81,8 @@ function mount(art, c) {
   // Grundplatte aus Steinen, wie auf dem Spieltisch
   const box = new THREE.Box3().setFromObject(root), sz = box.getSize(new THREE.Vector3());
   const tKind = targetKind(kind), zc0 = (box.min.z + box.max.z) / 2;
-  const tx = box.max.x + (tKind === 'tank' ? 1.9 : 1.1), tz = zc0 + .1;
-  const x0 = box.min.x - .3, x1 = tKind ? tx + (tKind === 'tank' ? 1.5 : .7) : box.max.x + 1.4, zc = zc0;
+  const big = tKind === 'tank' || tKind === 'repair', tx = box.max.x + (big ? 1.9 : 1.1), tz = zc0 + .1;
+  const x0 = box.min.x - .3, x1 = tKind ? tx + (big ? 1.5 : .7) : box.max.x + 1.4, zc = zc0;
   const pw = Math.ceil((x1 - x0) / .2) * .2, pd = Math.ceil((Math.max(sz.z, 1.0) + .5) / .2) * .2;
   brick(stage, pw, .08, pd, c.side === 'de' ? 0x9a9d9b : 0x6f8a46, (x0 + x1) / 2, -.04, zc);
   const hit = tKind ? new THREE.Vector3(tx, .05, tz + .2) : new THREE.Vector3(box.max.x + .85, .05, zc + .15);   // Einschlagstelle: bei den Gegnern
@@ -103,13 +103,17 @@ function mount(art, c) {
 // ---------- Gegner auf der Platte: werden getroffen und fallen im Klemmbaustein-Stil auseinander ----------
 const NO_TARGET = new Set(['mech', 'medic', 'flak']);
 const AT = new Set(['schwer', 'leicht', 'pzf', 'art']);
-function targetKind(kind) { if (NO_TARGET.has(kind)) return null; return AT.has(kind) ? 'tank' : 'inf'; }
+function targetKind(kind) { if (kind === 'mech') return 'repair'; if (NO_TARGET.has(kind)) return null;   /* Mechaniker: eigener rauchender Panzer zum Reparieren */ return AT.has(kind) ? 'tank' : 'inf'; }
 function spawnTargets(v) {
   if (v.wreck) { v.scene.remove(v.wreck.g); v.wreck = null; }
   v.burning = null;
+  if (v.repairTank) { v.stage.remove(v.repairTank); v.repairTank = null; }
   for (const t of v.targets) v.stage.remove(t); for (const d of v.debris) v.scene.remove(d.m); for (const m of v.mineMeshes || []) v.stage.remove(m); v.targets = []; v.debris = []; v.mineMeshes = [];
   if (!v.tKind) return;
   const foe = v.side === 'de' ? 'al' : 'de';
+  if (v.tKind === 'repair') { const t = buildUnit('leicht', v.side); t.rotation.y = -.2; t.position.copy(v.tpos); v.stage.add(t); v.repairTank = t;   // eigener Panzer, raucht aus dem Motorraum
+    v.stage.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(t), p = new THREE.Vector3(bb.min.x + .55, .62, (bb.min.z + bb.max.z) / 2); wreckSmoke(v, p); if (v.wreck) v.wreck.fl.visible = false; return; }
+  if (v.repairTank) { v.stage.remove(v.repairTank); v.repairTank = null; }
   if (v.tKind === 'tank') { const t = buildUnit('leicht', foe); t.rotation.y = Math.PI + .25; t.position.copy(v.tpos); v.stage.add(t); v.targets.push(t); }
   else for (let i = 0; i < (v.kind === 'rif' ? 3 : 2); i++) { const t = buildUnit('rif', foe); t.position.set(v.tpos.x + (i % 2) * .5, 0, v.tpos.z - .35 + i * .42); t.rotation.y = -HALF * .85; v.stage.add(t); v.targets.push(t); }
 }
