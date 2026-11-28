@@ -358,3 +358,5 @@ button.sec:not(:disabled):active,button.big:not(:disabled):not(.gp-next):active,
 .pu-crest{display:inline-block;width:40px;vertical-align:middle;margin:0 6px 0 2px;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}   /* Generals-Logo links neben der Fähigkeit im Popup */
 .pu-crest svg{display:block;width:100%;height:auto}
 @media (max-width:640px){ .pu-crest{width:34px} }
+.pu-crest.list-crest{width:30px;margin:3px 6px 0 0}   /* Armee-Liste: Logo links neben der Fähigkeit */
+@media (max-width:640px){ .pu-crest.list-crest{width:26px} }
