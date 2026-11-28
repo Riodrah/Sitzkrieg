@@ -224,7 +224,7 @@ function openVeh(key){
   const card=VEH_SECTION[key] && document.getElementById(VEH_SECTION[key]);
   $('pop-k').textContent='Fahrzeug · Werte aus dem Regelwerk'; $('pop-t').textContent=v.name;
   if(card){
-    const c=card.cloneNode(true); c.querySelector('h2')?.remove(); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    const c=card.cloneNode(true); c.querySelector('h2')?.remove(); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.querySelectorAll('.rw3d').forEach(n=>n.remove());   /* Regelwerk-Bilder (beide Seiten) nicht mitnehmen: oben erscheint das angetippte Fahrzeug der richtigen Seite */
     $('pop-body').innerHTML=''; $('pop-body').append(...c.childNodes); $('pop-d').hidden=true; markPen($('pop-body'));
   } else { $('pop-body').innerHTML=''; $('pop-d').textContent='Für dieses Fahrzeug gibt es im Regelwerk noch keinen Abschnitt mit Werten.'; $('pop-d').hidden=false; }
   $('pop').classList.add('wide'); $('pop').classList.remove('nohead'); $('pop').hidden=false; $('pop-x').focus();
@@ -251,7 +251,7 @@ function openSquad(side,idx){
     const names = u.abil && u.abil.name==='Veteran' ? ['Nahkampfwaffe','Maschinengewehr'] : (WEAPONS_OF[u.key]||[]);
     const sec=EXTRA_SECTION[u.key] && document.querySelector('#'+EXTRA_SECTION[u.key]+' p');
     html+=`<section class="pu-unit"><div class="pu-head"><span class="pu-fig army ${side}">${A[u.key]}</span>
-      <h4>${u.name}${u.abil?` <span class="gabil" role="button" tabindex="0" data-abil="${u.abil.name}">★ ${u.abil.name}</span>`:''}</h4></div>
+      <h4>${u.name}${u.abil?` <span class="pu-crest" title="${u.abil.name}">${crestSVG(u.abil.name)}</span><span class="gabil" role="button" tabindex="0" data-abil="${u.abil.name}">★ ${u.abil.name}</span>`:''}</h4></div>
       ${weaponTable(names)}${sec?`<p class="pu-note">${sec.textContent}</p>`:''}
       ${u.abil?`<p class="pu-note"><b>${u.abil.name}:</b> ${u.abil.text}</p>`:''}</section>`;
   }

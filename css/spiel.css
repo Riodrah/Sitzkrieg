@@ -97,8 +97,8 @@ html[data-theme="dark"] .vp-v,html[data-theme="dark"] .d-unit,html[data-theme="d
 
 /* Wappen der Generalsfähigkeit oben links an der Figur (Armee-Tab) */
 .slot-art{position:relative}
-.slot-crest{position:absolute;left:calc(50% - 46px);top:-8px;width:40px;z-index:2;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-@media (max-width:640px){ .slot-crest{width:34px;left:calc(50% - 40px)} }
+.slot-crest{position:absolute;left:calc(50% - 78px);top:-14px;width:80px;z-index:2;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+@media (max-width:640px){ .slot-crest{width:68px;left:calc(50% - 56px)} }   /* doppelt so groß wie vorher */
 .slot-crest svg{display:block;width:100%;height:auto}
 
 /* ===== Übergänge – bewusst kurz, damit schnelles Neu-Würfeln nicht gebremst wird ===== */
@@ -355,3 +355,6 @@ button.sec:not(:disabled):active,button.big:not(:disabled):not(.gp-next):active,
 #pop.plain .pop-card{min-width:0;padding-bottom:14px}
 #pop.plain #pop-t{margin-bottom:0;padding-right:40px}
 #pop.feld #pop-k{display:none}
+.pu-crest{display:inline-block;width:40px;vertical-align:middle;margin:0 6px 0 2px;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}   /* Generals-Logo links neben der Fähigkeit im Popup */
+.pu-crest svg{display:block;width:100%;height:auto}
+@media (max-width:640px){ .pu-crest{width:34px} }

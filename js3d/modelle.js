@@ -284,7 +284,12 @@ function soldier(side, kind = 'rif', opt = {}) {
       for (const s of [-1, 1]) P(body, CY(.1, .1, .5, 18), 0x4b4b35, s * .12, .85, -.26);
       const w = G(); P(w, CY(.03, .03, .52, 12), DGR, 0, 0, .24, HALF); P(w, CY(.05, .04, .12, 14), BLK, 0, 0, .52, HALF); P(w, RB(.04, .12, .05, .01), BRN, 0, -.07, .04);
       w.userData.muzzle = new THREE.Vector3(0, 0, .6); hold(w, .1, .82, .3, -.1);
-      u.armL = arm(body, -1, ARM, -1.15, .2); u.armR = arm(body, 1, ARM, -.8); break;
+      u.armL = arm(body, -1, ARM, -1.15, .2); u.armR = arm(body, 1, ARM, -.8);
+      if (body.userData.glb) {   // Griff fest in der rechten Hand, Rohr zeigt nach vorn; die Hand führt das Rohr
+        g.updateMatrixWorld(true); const hR = u.armR.userData.hand, hp = hR.localToWorld(new THREE.Vector3()); body.worldToLocal(hp);
+        w.position.copy(hp).sub(new THREE.Vector3(0, -.07, .04).multiplyScalar(w.scale.x)); w.rotation.set(-.05, 0, 0); g.updateMatrixWorld(true); hR.attach(w);
+      }
+      break;
     }
     case 'mg': hold(mgun(), .04, .8, .24, -.05); u.armL = arm(body, -1, ARM, -1.2, .2); u.armR = arm(body, 1, ARM, -.75); break;
     case 'shotgun': hold(shotgun(), .1, .98, .22, -.06); u.armL = arm(body, -1, ARM, -1.4, .25); u.armR = arm(body, 1, ARM, -1.0); break;
@@ -293,9 +298,9 @@ function soldier(side, kind = 'rif', opt = {}) {
     case 'grenade': {
       const r = rifle(); r.position.set(0, .82, -.3); r.rotation.set(-1.2, 0, .6); body.add(r);
       u.armR = arm(body, 1, ARM, -2.7); u.armL = arm(body, -1, ARM, -1.0, .2);
-      const gr = G(); if (side === 'de') { P(gr, CY(.025, .025, .26, 10), BRN, 0, .1, 0); P(gr, CY(.06, .06, .11, 16), 0x5d6a4a, 0, .27, 0); } else { P(gr, SP(.075), 0x55603a, 0, .08, 0).scale.set(1, 1.25, 1); P(gr, CY(.022, .022, .05, 10), DGR, 0, .19, 0); }
+      const gr = G(); if (side === 'de') { P(gr, CY(.025, .025, .26, 10), BRN, 0, .1, 0); P(gr, CY(.06, .06, .11, 16), 0x5d6a4a, 0, .27, 0); } else { P(gr, CY(.05, .05, .13, 18), 0x55603a, 0, .07, 0); P(gr, CY(.053, .053, .015, 18), 0x444c30, 0, .02, 0); P(gr, CY(.053, .053, .015, 18), 0x444c30, 0, .12, 0); P(gr, CY(.02, .02, .04, 10), DGR, 0, .155, 0); }   // Alliierte: kleine zylindrische Granate mit Ringen
       if (body.userData.glb) {   // Granate groß und sichtbar oben aus der Faust
-        gr.scale.setScalar(2.3); g.updateMatrixWorld(true);
+        gr.scale.setScalar(side === 'de' ? 2.3 : 1.75); g.updateMatrixWorld(true);
         const hp = u.armR.userData.hand.localToWorld(new THREE.Vector3()); body.worldToLocal(hp);
         gr.position.copy(hp).add(new THREE.Vector3(0, .02, .04)); body.add(gr); g.updateMatrixWorld(true); u.armR.userData.hand.attach(gr);
       } else u.armR.userData.hand.add(gr);
