@@ -81,7 +81,7 @@ function mount(art, c) {
   // Grundplatte aus Steinen, wie auf dem Spieltisch
   const box = new THREE.Box3().setFromObject(root), sz = box.getSize(new THREE.Vector3());
   const tKind = targetKind(kind), zc0 = (box.min.z + box.max.z) / 2;
-  const big = tKind === 'tank' || tKind === 'repair', tx = box.max.x + (big ? 1.9 : 1.1), tz = zc0 + .1;
+  const big = tKind === 'tank' || tKind === 'repair', tx = box.max.x + (tKind === 'repair' ? 1.2 : big ? 1.9 : 1.1), tz = zc0 + .1;
   const x0 = box.min.x - .3, x1 = tKind ? tx + (big ? 1.5 : .7) : box.max.x + 1.4, zc = zc0;
   const pw = Math.ceil((x1 - x0) / .2) * .2, pd = Math.ceil((Math.max(sz.z, 1.0) + .5) / .2) * .2;
   brick(stage, pw, .08, pd, c.side === 'de' ? 0x9a9d9b : 0x6f8a46, (x0 + x1) / 2, -.04, zc);
