@@ -274,10 +274,10 @@ function act(v) {
         if (gs) gs.to(t, { k: 1, duration: dur, ease: 'none', onUpdate: () => { rk.position.lerpVectors(from, end, t.k); rk.position.y += Math.sin(t.k * Math.PI) * .12; rk.rotateZ(.25);
           const tail = rk.localToWorld(new THREE.Vector3(0, 0, -.42)); fx.fire(tail, dir.clone().negate(), .7); if (Math.random() < .5) fx.smoke(tail, .5, 1, 0x9a958a); }, onComplete: done });
         else done(); }); break;
-    case 'grenade': if (gs) { gs.fromTo(d.armR.rotation, { x: d.armR.rotation.x - .4 }, { x: d.armR.rotation.x + 1.6, duration: .25, delay: .2, ease: 'power3.in', yoyo: true, repeat: 1 }); }
+    case 'grenade': d.grenade.visible = true; if (gs) { gs.fromTo(d.armR.rotation, { x: d.armR.rotation.x - .4 }, { x: d.armR.rotation.x + 1.6, duration: .25, delay: .2, ease: 'power3.in', yoyo: true, repeat: 1 }); }
       fx.at(.45, () => { const g = d.grenade; const p0 = g.getWorldPosition(new THREE.Vector3()); g.visible = false; const t = { k: 0 }; const end = hit.clone(); const ghost = g.clone(); ghost.visible = true; v.scene.add(ghost);
         ghost.scale.copy(g.getWorldScale(new THREE.Vector3())); ghost.rotation.set(0, 0, 0);   // aufrecht starten (nicht schräg wie in der Hand); im Flug ruhig senkrecht überkippen in Wurfrichtung
-        gs ? gs.to(t, { k: 1, duration: .6, ease: 'none', onUpdate: () => { ghost.position.lerpVectors(p0, end, t.k); ghost.position.y += Math.sin(t.k * Math.PI) * 1.2; ghost.rotation.set(0, 0, -t.k * Math.PI * 1.5); }, onComplete: () => { v.scene.remove(ghost); fx.explosion(end, 1); snd('explosion'); setTimeout(() => g.visible = true, 900); } }) : fx.explosion(end, 1); }); break;
+        gs ? gs.to(t, { k: 1, duration: .6, ease: 'none', onUpdate: () => { ghost.position.lerpVectors(p0, end, t.k); ghost.position.y += Math.sin(t.k * Math.PI) * 1.2; ghost.rotation.set(0, 0, -t.k * Math.PI * 1.5); }, onComplete: () => { v.scene.remove(ghost); fx.explosion(end, 1); snd('explosion'); } }) : fx.explosion(end, 1); }); break;
     case 'mortar': fx.at(.3, () => { d.shell.visible = false; }); fx.at(.55, () => { snd('abschuss', .7); const { p, dir } = muzzleOf(d.mortar); fx.muzzle(p, dir, 1.5); fx.smoke(p, 1, 4); fx.tracer(p, dir, 3, 14); }); fx.at(1.5, () => { fx.explosion(hit.clone(), .9); snd('explosion', .95); }); fx.at(2.4, () => d.shell.visible = true); break;
     case 'mine': {   // bücken, drei Minen legen, Gegner laufen los und treten drauf
       const body = d.body, ax = new THREE.Box3().setFromObject(v.root).max.x, mx = (ax + v.tpos.x) / 2 - .1;
