@@ -47,7 +47,12 @@ window.spielUndo=()=>undo();
 // Totenkopf: gezeigte Einheit scheidet aus (auch für alle kommenden Runden), dann gleich die nächste Karte. Zurück holt sie wieder.
 window.spielKill=()=>{ if(S.end!==null||!S.cur||!S.cur.id) return false; const snap=JSON.stringify(S);
   S.dead=[...(S.dead||[]),S.cur.id]; S.deck=S.deck.filter(c=>c.id!==S.cur.id); draw(); HIST[HIST.length-1]=snap; return true; };
-function undo(){ if(!HIST.length) return false; Object.assign(S,JSON.parse(HIST.pop())); S.newRound=false; render(); if(window.netChanged) netChanged(); return true; }
+// Zurück blättert nur: ausgeschiedene Einheiten (Totenkopf) bleiben ausgeschieden – ihre Karten werden übersprungen
+function undo(){ const dead=S.dead||[]; let i=HIST.length-1, st=null;
+  for(;i>=0;i--){ const c=JSON.parse(HIST[i]); if(c.cur&&c.cur.id&&dead.includes(c.cur.id)) continue; st=c; break; }
+  if(!st) return false; HIST.length=i;
+  st.dead=[...dead]; st.deck=(st.deck||[]).filter(c=>!dead.includes(c.id)); st.played=(st.played||[]).filter(id=>!dead.includes(id));
+  Object.assign(S,st); S.newRound=false; render(); if(window.netChanged) netChanged(); return true; }
 function draw(){
   if($('sp-next')&&$('sp-next').disabled) return;
   HIST.push(JSON.stringify(S)); if(HIST.length>80) HIST.shift();
