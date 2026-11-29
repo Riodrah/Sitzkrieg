@@ -237,7 +237,7 @@ function run(seed){
   seed = seed>>>0;
   current = {...generate(seed), seed};
   updateSeed();
-  document.querySelectorAll('.seg button[data-size]').forEach(b=>b.classList.toggle('on', b.dataset.size===$('size').value));
+  document.querySelectorAll('.seg button[data-size]').forEach(b=>b.classList.toggle('on', b.dataset.size===(window.pendingSize||$('size').value)));
   if(typeof syncExt==='function'&&$('ext-set')) syncExt();
   render();
   const map=$('map'); map.classList.remove('pop'); void map.offsetWidth; map.classList.add('pop');
@@ -290,22 +290,20 @@ function buildPool(){
   syncExt();
 }
 function syncExt(){
-  const sz=$('size').value, mx=EXT_MAX[sz]??3, box=$('ext-set'); box.innerHTML='';
+  const sz=$('size').value, mx=EXT_MAX[sz]??3, box=$('ext-set'); if(!box) return; box.innerHTML='';   // Einstellung gibt es nicht mehr (immer 3)
   box.appendChild(srow('<svg class="ext-ic" viewBox="0 0 28 28" aria-hidden="true"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 3.5v7M3.5 7h7"/><path d="M20 9v7M16.5 12.5h7"/><path d="M9 17.5v7M5.5 21h7"/></g></svg>','Feld&shy;erweite&shy;rungen',`${sz==='3x8'?'Episch':'Normal'} · max. ${mx}`,stepper(()=>Math.min(mx,settings.ext?.[sz]??mx),v=>{
     settings.ext={...settings.ext,[sz]:v}; if(current) current._ms=null; render(); if(window.netChanged) netChanged(); },0,mx)));
 }
 $('reset').onclick=()=>{ settings=structuredClone(DEFAULTS); saveSettings(); buildPool(); run(newSeed()); };
-$('gen').onclick=()=>{ run(newSeed()); if(typeof genArmies==='function') genArmies(); if(window.gameStarted) gameStarted(); };   // Neues Spiel: neue Karte, neue Armeen, Deck startet neu
+$('gen').onclick=()=>{ if(window.pendingSize&&window.pendingSize!==$('size').value) $('size').value=window.pendingSize; window.pendingSize=null; try{ localStorage.setItem('sitzkrieg-size',$('size').value); }catch(e){} run(newSeed()); if(typeof genArmies==='function') genArmies(); if(window.gameStarted) gameStarted(); };   // Neues Spiel: neue Karte, neue Armeen, Deck startet neu
 $('fab').onclick=()=>{ if(document.body.classList.contains('on-mission')){ run(newSeed()); genArmies(); if(Math.random()<0.01&&window.playReroll) playReroll(); $('tab-mission').scrollIntoView({behavior:'smooth',block:'start'}); return; } run(newSeed()); $('map').scrollIntoView({behavior:'smooth',block:'start'}); };
 // Größe wechseln ohne neu zu würfeln: jede Größe behält ihre Karte und Armeen, solange die Seite offen ist
 const SIZE_KEEP={};
+// Kartengröße nur auswählen – die Karte entsteht erst mit „Neues Spiel“
+window.pendingSize=null;
 document.querySelectorAll('.seg button[data-size]').forEach(b=>b.onclick=()=>{
-  const from=$('size').value, to=b.dataset.size; if(from===to) return;
-  if(current) SIZE_KEEP[from]={seed:current.seed, de:armies.de, al:armies.al, spiel:window.spielGet?spielGet(true):null};
-  $('size').value=to; try{ localStorage.setItem('sitzkrieg-size',to); }catch(e){}
-  const k=SIZE_KEEP[to];
-  if(k){ run(k.seed); armies.de=k.de; armies.al=k.al; renderArmy('de'); renderArmy('al'); if(k.spiel&&window.spielSet) spielSet(k.spiel); else if(window.spielReset) spielReset(); }
-  else { run(newSeed()); if(typeof genArmies==='function') genArmies(); }
+  const to=b.dataset.size; window.pendingSize=to;
+  document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size===to));
 });
 $('size').onchange=()=>run(newSeed());
 $('rot').onclick=()=>{ rotated=!isPortrait(); render(); };
