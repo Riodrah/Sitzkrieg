@@ -394,3 +394,5 @@ body.no-game #tab-gen .bar::before,body.no-game #tab-mission::before,body.no-gam
 body.no-game #tab-gen .bar::before{order:-1;box-sizing:border-box;width:100%;flex-basis:100%;max-width:none;margin:0 0 6px;content:"Noch keine Karte – tippe auf „🎲 Neues Spiel“."}
 body.no-game #tab-spiel{min-height:0}
 .size-set .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}   /* Normal/Episch oben in den Einstellungen */
+body.no-game #tab-gen .bar::before,body.no-game #tab-mission::before,body.no-game #tab-spiel::before{box-sizing:border-box;max-width:min(420px,100%);background:rgba(70,92,118,.5);color:#efe3b4;opacity:1;border-color:rgba(239,227,180,.75)}   /* Hinweis: immer in der Kachel, bläulicher Hintergrund */
+body.no-game #tab-gen .bar::before{max-width:none}
