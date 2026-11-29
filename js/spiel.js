@@ -419,7 +419,7 @@ render();
 // Trefferwurf/Durchschlag auf der Spielkarte antippen: Tabelle aus dem Regelwerk im Fenster (ohne Zurück-Knopf)
 document.addEventListener('click',e=>{ const p=e.target.closest('#tab-spiel .gcard button.pen'); if(!p||typeof openRef!=='function') return; e.stopPropagation(); openRef(p.dataset.ref,p.dataset.v); popBack=null; document.getElementById('pen-back')?.remove(); $('pop').hidden=false; $('pop-x').focus(); });
 
-// Pfeil 1,2 s gedrückt halten: ab 0,3 s wackelt er (ab 0,7 s stärker), nach 1,2 s springen vier runde Knöpfe heraus (Fächer nach links oben)
+// Pfeil 0,6 s gedrückt halten: ab 0,2 s wackelt er (ab 0,4 s stärker), nach 0,6 s springen vier runde Knöpfe heraus (Fächer nach links oben)
 let lpT=[], lpSkip=false;
 function lpStop(){ lpT.forEach(clearTimeout); lpT=[]; const b=$('sp-next'); if(b) b.classList.remove('lp-1','lp-2'); }
 const SKULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.2-8 7.3 0 2.4 1.2 4.4 3 5.6V19c0 .6.4 1 1 1h1.5v-2h1v2h3v-2h1v2H16c.6 0 1-.4 1-1v-3.1c1.8-1.2 3-3.2 3-5.6C20 6.2 16.4 3 12 3z" fill="#111"/><circle cx="8.8" cy="11" r="2.1" fill="#d23a2a"/><circle cx="15.2" cy="11" r="2.1" fill="#d23a2a"/><path d="M12 13.2l-1.2 2.3h2.4z" fill="#d23a2a"/></svg>';
@@ -458,9 +458,9 @@ document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest
 },true);
 document.addEventListener('keydown',e=>{ if(fan&&e.key==='Escape') fanClose(); });
 document.addEventListener('pointerdown',e=>{ const b=e.target.closest('#sp-next'); if(!b||b.disabled||fan) return; lpStop(); lpSkip=false;
-  lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },300));
-  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },700));
-  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([30,30,60]); }catch(er){} fanOpen(); },1200));
+  lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },200));
+  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },400));
+  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([30,30,60]); }catch(er){} fanOpen(); },600));
 });
 for(const ev of ['pointerup','pointercancel','pointerleave']) document.addEventListener(ev,e=>{ if(lpT.length&&(!e.target.closest||e.target.closest('#sp-next')||ev!=='pointerleave')) lpStop(); },true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#sp-next')) e.preventDefault(); });   // Handy: kein Menü beim langen Drücken

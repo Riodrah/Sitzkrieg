@@ -45,6 +45,7 @@ function apply(m){
     run(m.seed);
     if(m.armies){ armies.de=m.armies.de; armies.al=m.armies.al; renderArmy('de'); renderArmy('al'); }
     if(m.spiel&&window.spielSet) spielSet(m.spiel);
+    if(window.gameStarted) gameStarted();
     try{ buildPool(); }catch(e){}
   } finally { NET.applying=false; if(window.saveStand) saveStand(); }
 }
