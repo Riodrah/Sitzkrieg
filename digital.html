@@ -1788,7 +1788,7 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
 </div>
 <button id="fab"><span class="lbl-map">🎲 Neue Karte</span><span class="lbl-army">🎲 Zufällige Armeen</span></button>
 
-<script src="js/regeln.js?v=78baee37e6"></script>
+<script src="js/regeln.js?v=076f358ad2"></script>
 <script>
 const PIECES = [
   {key:'wald',    name:'Wald',          biome:'g', size:1, count:3, icon:'🌲'},
@@ -3385,9 +3385,9 @@ DG.R=R;
 
 // Gelände (Spielaufbau legt das die App so fest – steht im Menü unter „Gelände“)
 const ROUGH=new Set(['wald','ruine','graben','see']);
-const COVER=new Set(['wald','ruine','graben','bunker','wohn','farm','kirche','zug','hafen']);
-const HIGH=new Set(['turm']);
-const EXT_COVER=new Set(['Auto','Kutsche','Wrack']);
+const COVER=new Set(['wald','ruine','graben','bunker','wohn','farm','kirche','zug']);   // Hafen gibt keine Deckung
+const HIGH=new Set(['turm','wohn','kirche']);   // erhöhte Position: Wachturm, Wohnhaus, Kirche
+const EXT_COVER=new Set(['Auto','Kutsche','Jeep','Wrack']);
 // Maße in Feldern: Reichweite 1 = 20 cm = 1 Feld, Kl. Scheibe 10 cm Ø, Gr. Scheibe 20 cm Ø
 const DISC_R={kl:.25,gr:.5};
 const MELEE=.1, ZONE=.6;
@@ -4744,7 +4744,7 @@ const HELP=`<p><b>Ablauf:</b> Aufstellen → Runde für Runde deckt die App eine
 <p><b>Online:</b> Lobby oben links, Seite wählen. Nur wer dran ist, kann handeln. Bots laufen beim Gastgeber.</p>`;
 const TERRAIN=`<p><b>Maßstab:</b> 1 Feld = 20 cm = Reichweite 1. Kl. Scheibe ½ Feld Ø, Gr. Scheibe 1 Feld Ø. Reichweite wird von Kante zu Kante gemessen, Nahkampf = berühren (0,1 Feld).</p>
 <p><b>Unwegsam (halbe Bewegung):</b> Wald, Ruine, Graben, See, Stacheldraht-Feld. Panzer ignorieren das.</p>
-<p><b>Deckung (+1 nötig):</b> Wald, Ruine, Graben, Bunker, Wohnhaus, Farm, Kirche, Zug, Hafen, Auto, Kutsche, Wrack, Fahrzeugwracks. <b>Erhöht (−1 nötig):</b> Wachturm.</p>
+<p><b>Deckung (+1 nötig):</b> Wald, Ruine, Graben, Bunker, Wohnhaus, Farm, Kirche, Zug, Auto, Kutsche, Jeep, Wrack. <b>Erhöht (−1 nötig):</b> Wachturm, Wohnhaus, Kirche.</p>
 <p><b>Trefferwurf:</b> 5+ · Boni je −1: nicht bewegt, Konzentration (1-Würfel-Waffen), erhöhte Position, Ziel ist Fahrzeug („Fahrzeugbonus“), Feldherr. Mali je +1: Ziel in Deckung, Rauch auf der Linie. Immer zwischen 2+ und 6.</p>
 <p><b>Gewehrschützen</b> werfen pro Figur (Gewehr 2 W6 je Schütze). <b>Scheiben</b> treffen anteilig so viele Figuren eines Trupps, wie unter der Scheibe liegen (mind. 1). <b>Tod von oben</b> (Mörser, Granate) trifft Fahrzeuge auf die Heck-Panzerung. Fahrzeug-Seite ergibt sich aus dem Winkel zum Angreifer.</p>
 <p><b>Sichtlinie</b> wird nicht geprüft – einigt euch im Zweifel und nutzt ↶ oder die Korrektur.</p>`;
