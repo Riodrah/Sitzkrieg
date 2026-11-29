@@ -364,7 +364,7 @@ function modal(html,cls=''){ const m=document.createElement('div'); m.className=
 function artOf(side,key){ if(key==='rif') return (typeof RIFLEMAN_FACTION!=='undefined'&&RIFLEMAN_FACTION[side])||(typeof RIFLEMAN!=='undefined'?RIFLEMAN:''); const A=(typeof ART_FACTION!=='undefined'&&ART_FACTION[side])||(typeof ART!=='undefined'?ART:{}); return A[key]||''; }
 window.spielPlus=()=>{
   let side=S.cur&&S.cur.side||'de';
-  const m=modal('<small class="pop-kat">Verstärkung</small><h3>Nachschub anfordern</h3><div class="sk-sides"></div><div class="sk-choice"></div><p class="sk-note">Neue Einheiten kommen ab der nächsten Runde ins Deck.</p>','sk-plus');
+  const m=modal('<h3>Nachschub anfordern</h3><div class="sk-sides"></div><div class="sk-choice"></div>','sk-plus');
   const draw2=()=>{
     const rif=aliveCards(side).filter(c=>c.kind==='rif').length, free=freeSpecials(side), canRif=rif<MAX_RIF_SQUADS;
     m.querySelector('.sk-sides').innerHTML=['de','al'].map(sd=>'<button type="button" class="sec'+(sd===side?' on':'')+'" data-sd="'+sd+'">'+SIDE_NAME[sd]+'</button>').join('');
