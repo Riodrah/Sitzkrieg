@@ -526,8 +526,8 @@
   #pop-body .vgrid{margin-top:4px}
   #pop-body .tw{margin-bottom:10px}
   /* Durchschlagswert im Popup: antippen -> Durchschlagstabelle */
-  #pop-body button.pen{all:unset;cursor:pointer;display:inline-block;min-width:1.6em;padding:1px 6px;border:1px dashed var(--stamp);border-radius:3px;color:var(--stamp);font-weight:700;text-align:center}
-  #pop-body button.pen:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+  #pop-body button.pen,#tab-spiel .gcard button.pen{all:unset;cursor:pointer;display:inline-block;min-width:1.6em;padding:1px 6px;border:1px dashed var(--stamp);border-radius:3px;color:var(--stamp);font-weight:700;text-align:center}
+  #pop-body button.pen:focus-visible,#tab-spiel .gcard button.pen:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
   #pop-body button.pen::after{content:none}   /* kein ⓘ neben den Zahlen (antippen geht weiterhin) */
   #pop-body tr.pen-hi td{background:rgba(155,45,32,.18);font-weight:700}
   #pop-body tr.pen-hi th{background:var(--stamp)!important;color:#fff!important}

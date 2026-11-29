@@ -308,6 +308,7 @@ function render(){
   </div>`;
   $('sp-next').onclick=draw;
   const gc=el.querySelector('.gcard');
+  if(gc&&typeof markPen==='function') markPen(gc);   // Trefferwurf/Durchschlag antippbar wie im Armee-Popup
   // Neue Karte (oder neuer Rundenende-Bildschirm): kurz umdrehen. Bei bloßem Neuzeichnen (Lobby, Seitenwahl) nicht.
   const cardKey=S.round+'|'+S.deck.length+'|'+S.end;
   if(gc&&cardKey!==lastCardKey&&lastCardKey!==null){
@@ -336,3 +337,6 @@ window.spielSet=o=>{ if(!o) return; S.round=o.round; S.deck=o.deck||[]; S.cur=o.
 if(typeof STAND!=='undefined'&&STAND&&STAND.spiel&&STAND.spiel.deck) spielSet(STAND.spiel);
 render();
 })();
+
+// Trefferwurf/Durchschlag auf der Spielkarte antippen: Tabelle aus dem Regelwerk im Fenster (ohne Zurück-Knopf)
+document.addEventListener('click',e=>{ const p=e.target.closest('#tab-spiel .gcard button.pen'); if(!p||typeof openRef!=='function') return; e.stopPropagation(); openRef(p.dataset.ref,p.dataset.v); popBack=null; document.getElementById('pen-back')?.remove(); $('pop').hidden=false; $('pop-x').focus(); });
