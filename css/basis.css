@@ -328,3 +328,17 @@ html[data-theme="dark"] .re-ort{color:#a9a486}
 @keyframes fanHit{0%{transform:translate(var(--dx),var(--dy)) scale(1)}40%{transform:translate(var(--dx),var(--dy)) scale(1.25)}100%{transform:translate(var(--dx),var(--dy)) scale(1)}}
 @media (max-width:640px){ .sp-fbtn{width:58px;height:58px;margin:-29px 0 0 -29px} .sp-fbtn svg{width:30px;height:30px} }
 @media (prefers-reduced-motion:reduce){ .sp-fbtn,.sp-fan-bg{transition:none!important} }
+
+/* Totenkopf: Einschussloch, Karte wird rot und fällt nach unten weg */
+.gcard{position:relative}
+.bullet-hole{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:20;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,#000 0 22%,#1a0f0a 27%,#f2e6c4 31%,#c9b48a 36%,rgba(201,180,138,0) 42%),
+    conic-gradient(from var(--r),transparent 0 6deg,#f2e6c4 6deg 10deg,transparent 10deg 62deg,#f2e6c4 62deg 65deg,transparent 65deg 140deg,#f2e6c4 140deg 144deg,transparent 144deg 215deg,#f2e6c4 215deg 218deg,transparent 218deg 290deg,#f2e6c4 290deg 294deg,transparent 294deg);
+  -webkit-mask:radial-gradient(circle,#000 0 58%,transparent 70%);mask:radial-gradient(circle,#000 0 58%,transparent 70%);
+  filter:drop-shadow(0 0 3px rgba(0,0,0,.9));transform:scale(2.4);animation:holeIn .18s cubic-bezier(.2,1.6,.4,1) forwards}   /* Einschuss: schwarzes Loch, heller ausgefranster Rand, Risse */
+@keyframes holeIn{to{transform:scale(1.6)}}
+.gcard.k-red{transition:filter .4s,box-shadow .4s;filter:sepia(1) saturate(4) hue-rotate(-45deg) brightness(.75);box-shadow:0 0 0 4px #b0201a,0 0 30px rgba(200,20,10,.7)!important;animation:kShake .3s!important}
+@keyframes kShake{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-1deg)}75%{transform:translateX(6px) rotate(1deg)}}
+.gcard.k-fall{animation:kFall .75s cubic-bezier(.5,0,.9,.4) forwards!important}
+@keyframes kFall{0%{transform:none;opacity:1}20%{transform:translateY(-12px) rotate(-3deg)}100%{transform:translateY(120vh) rotate(14deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){ .gcard.k-fall{animation:none;opacity:.3} }

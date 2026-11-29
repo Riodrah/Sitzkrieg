@@ -45,6 +45,7 @@ window.spielArmies=()=>{ if(S.sig!==sigNow()) return render();
 const HIST=[];
 window.spielUndo=()=>undo();
 // Totenkopf: gezeigte Einheit scheidet aus (auch für alle kommenden Runden), dann gleich die nächste Karte. Zurück holt sie wieder.
+window.spielCanKill=()=>S.end===null&&!!S.cur&&!!S.cur.id;
 window.spielKill=()=>{ if(S.end!==null||!S.cur||!S.cur.id) return false; const snap=JSON.stringify(S);
   S.dead=[...(S.dead||[]),S.cur.id]; S.deck=S.deck.filter(c=>c.id!==S.cur.id); draw(); HIST[HIST.length-1]=snap; return true; };
 // Zurück blättert nur: ausgeschiedene Einheiten (Totenkopf) bleiben ausgeschieden – ihre Karten werden übersprungen
@@ -368,7 +369,7 @@ const FAN=[   // Reihenfolge von oben nach links
   {k:'back', cls:'f-back', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>', t:'Eine Karte zurück'},
   {k:'skull', cls:'f-skull', html:SKULL, t:'Einheit ausscheiden lassen'},
   {k:'extra', cls:'f-extra', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/></svg>', t:'Noch frei'}];
-let fan=null;
+let fan=null, killing=false;
 function fanOpen(){
   const nb=$('sp-next'); if(!nb||fan) return; const r=nb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=Math.max(100,r.width*1.35);
   fan=document.createElement('div'); fan.className='sp-fan';
@@ -384,7 +385,12 @@ window.spielFanClose=fanClose;
 document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest('.sp-fbtn');
   if(!b){ if(e.target.closest('.sp-fan')) fanClose(); return; }
   e.stopPropagation(); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-  if(b.dataset.f==='skull'){ if(window.spielKill&&spielKill()){ try{ if(typeof Sounds!=='undefined') Sounds.play('explosion',1.25,.55); }catch(er){} fanClose(); } return; }
+  if(b.dataset.f==='skull'){ if(!window.spielCanKill||!spielCanKill()||killing) return; killing=true; fanClose();
+    // Einschuss: Schuss, Loch in der Karte, Karte färbt sich rot und fällt nach unten weg – dann nächste Karte
+    const gc=document.querySelector('#tab-spiel .gcard'); try{ if(typeof Sounds!=='undefined') Sounds.play('scharf',.9,1.4); }catch(er){}
+    if(gc){ const h=document.createElement('span'); h.className='bullet-hole'; h.style.left=(30+Math.random()*40)+'%'; h.style.top=(18+Math.random()*22)+'%'; h.style.setProperty('--r',(Math.random()*360)+'deg'); gc.appendChild(h);
+      setTimeout(()=>gc.classList.add('k-red'),180); setTimeout(()=>gc.classList.add('k-fall'),650); }
+    setTimeout(()=>{ killing=false; if(window.spielKill) spielKill(); },gc?1400:0); return; }
   if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }
   else { try{ if(typeof Sounds!=='undefined') Sounds.play('button'); }catch(er){} }   // Plus, Totenkopf, freier Knopf: Funktion folgt
 },true);
