@@ -295,8 +295,8 @@ function syncExt(){
     settings.ext={...settings.ext,[sz]:v}; if(current) current._ms=null; render(); if(window.netChanged) netChanged(); },0,mx)));
 }
 $('reset').onclick=()=>{ settings=structuredClone(DEFAULTS); saveSettings(); buildPool(); run(newSeed()); };
-$('gen').onclick=()=>run(newSeed());
-$('fab').onclick=()=>{ if(document.body.classList.contains('on-mission')){ genArmies(); if(Math.random()<0.01&&window.playReroll) playReroll(); $('tab-mission').scrollIntoView({behavior:'smooth',block:'start'}); return; } run(newSeed()); $('map').scrollIntoView({behavior:'smooth',block:'start'}); };
+$('gen').onclick=()=>{ run(newSeed()); if(typeof genArmies==='function') genArmies(); };   // Neues Spiel: neue Karte, neue Armeen, Deck startet neu
+$('fab').onclick=()=>{ if(document.body.classList.contains('on-mission')){ run(newSeed()); genArmies(); if(Math.random()<0.01&&window.playReroll) playReroll(); $('tab-mission').scrollIntoView({behavior:'smooth',block:'start'}); return; } run(newSeed()); $('map').scrollIntoView({behavior:'smooth',block:'start'}); };
 // Größe wechseln ohne neu zu würfeln: jede Größe behält ihre Karte und Armeen, solange die Seite offen ist
 const SIZE_KEEP={};
 document.querySelectorAll('.seg button[data-size]').forEach(b=>b.onclick=()=>{
