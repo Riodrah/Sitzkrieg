@@ -139,3 +139,8 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 #pop-body:has(> .vgrid) > .vgrid > *{grid-column:1 / -1}
 #pop-body:has(> .vgrid) > .vgrid > .armor{grid-column:2;grid-row:1;margin:0 4px 0 0;align-self:center}
 #pop-body:has(> .vgrid) > .vgrid > .tw{margin-top:10px}
+/* Fahrzeug-Popup: Name + „Fahrzeug“ wie bei den Trupps unter dem Modell, mit kleinem Bild */
+#pop-body:has(> .vgrid) > .veh-head{grid-row:2;margin:10px 0 2px}
+.pu-fig.veh{width:84px;height:54px;display:flex;align-items:center;justify-content:center}
+.pu-fig.veh :is(img,svg){width:100%;height:auto;max-height:100%;object-fit:contain}
+#pop.nohead #pop-body:has(> .vgrid) > .vgrid > .armor{margin-top:58px}   /* Platz für den Schließen-Knopf oben rechts */
