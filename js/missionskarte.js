@@ -10,7 +10,7 @@ const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','
 function missionSetup(){
   const m=window.CUR_MISSION; if(!current||current.error||!m) return null;
   const extMax=Math.min(EXT_MAX[ROWS+'x'+COLS]??3, settings.ext?.[ROWS+'x'+COLS]??3);
-  const nExt=Math.floor(mulberry32((current.seed^0xe7c0)>>>0)()*(extMax+1));   // zufällig 0 bis Höchstzahl, fest pro Karte
+  const nExt=3;   // immer 3 Felderweiterungen pro Karte (sofern genug passende Felder frei sind)
   const key=current.seed+'|'+ROWS+'x'+COLS+'|'+m.name+'|'+nExt;
   if(current._ms && current._ms.key===key) return current._ms;
   let h=0; for(const ch of m.name) h=(h*31+ch.charCodeAt(0))|0;
