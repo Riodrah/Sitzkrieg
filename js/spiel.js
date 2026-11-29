@@ -424,7 +424,7 @@ const FAN=[   // Reihenfolge von oben nach links
   {k:'plus', cls:'f-plus', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', t:'Verstärkung anfordern'},
   {k:'back', cls:'f-back', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>', t:'Eine Karte zurück'},
   {k:'skull', cls:'f-skull', html:SKULL, t:'Einheit ausscheiden lassen'},
-  {k:'extra', cls:'f-extra', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/></svg>', t:'Noch frei'}];
+  {k:'dice', cls:'f-dice', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#f4f0e6" stroke="#1b1d14" stroke-width="1.6"/><circle cx="8.3" cy="8.3" r="1.7"/><circle cx="15.7" cy="8.3" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8.3" cy="15.7" r="1.7"/><circle cx="15.7" cy="15.7" r="1.7"/></svg>', t:'Würfeln'}];
 let fan=null, killing=false;
 function fanOpen(){
   const nb=$('sp-next'); if(!nb||fan) return; const r=nb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=Math.max(170,r.width*1.95);   // größere Kugeln mit Abstand
@@ -448,6 +448,7 @@ document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest
     if(gc){ const h=document.createElement('span'); h.className='bullet-hole'; h.style.left=(30+Math.random()*40)+'%'; h.style.top=(18+Math.random()*22)+'%'; h.style.setProperty('--r',(Math.random()*360)+'deg'); gc.appendChild(h);
       setTimeout(()=>gc.classList.add('k-red'),180); setTimeout(()=>gc.classList.add('k-fall'),650); }
     setTimeout(()=>{ killing=false; if(window.spielKill) spielKill(); },gc?1400:0); return; }
+  if(b.dataset.f==='dice'){ fanClose(); if(window.diceOpen) setTimeout(diceOpen,250); return; }
   if(b.dataset.f==='plus'){ fanClose(); if(window.spielPlus) setTimeout(spielPlus,250); return; }
   if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }
   else { try{ if(typeof Sounds!=='undefined') Sounds.play('button'); }catch(er){} }   // Plus, Totenkopf, freier Knopf: Funktion folgt

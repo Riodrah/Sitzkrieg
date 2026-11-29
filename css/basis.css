@@ -183,7 +183,7 @@ html[data-theme="dark"] .rw-search input{background:#1d2116;color:#e3dcc0;border
 #dice-btn svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6} #dice-btn svg circle{fill:currentColor;stroke:none}
 #dice-btn:hover,#dice-btn:focus-visible{opacity:1;left:-14px}
 #dice-btn.open{display:none!important}
-body.on-spiel #dice-btn{display:block}
+body.on-spiel #dice-btn{display:none}   /* Würfeln jetzt über den grauen Knopf im Fächer am Weiter-Pfeil */
 #dice-pop{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:45;width:min(244px,calc(100vw - 20px));overflow:visible;
   background:#e6dcb8;color:#23241c;border:2px solid #4a4a32;border-radius:8px;padding:10px;box-shadow:0 0 0 3px #22261a,0 14px 30px rgba(0,0,0,.55);transform-origin:0 100%;animation:dpIn .22s cubic-bezier(.2,.8,.3,1);touch-action:pan-y}
 #dice-pop[hidden]{display:none}
@@ -322,8 +322,9 @@ body .sp-fan.closing button.sp-fbtn{transform:translate(0,0) scale(.75) rotate(9
 .sp-fbtn.f-back{background:radial-gradient(circle at 35% 30%,#ffc070,#e07418 70%)!important;color:#fff}
 .sp-fbtn.f-skull{background:radial-gradient(circle at 35% 30%,#ff7a6a,#c0201a 70%)!important}
 .sp-fbtn.f-skull svg{width:48px;height:48px;stroke:none}
-.sp-fbtn.f-extra{background:radial-gradient(circle at 35% 30%,#c8ccc4,#7a7f78 70%)!important;color:#2a2c26}
-.sp-fbtn.f-extra svg{fill:currentColor;stroke:none}
+.sp-fbtn.f-dice{background:radial-gradient(circle at 35% 30%,#c8ccc4,#7a7f78 70%)!important;color:#1b1d14}
+body .sp-fbtn.f-dice svg{width:44px;height:44px;fill:currentColor;stroke:none}
+.sp-fbtn.f-dice svg rect{fill:#f4f0e6}
 .sp-fbtn.hit{animation:fanHit .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes fanHit{0%{transform:translate(var(--dx),var(--dy)) scale(1)}40%{transform:translate(var(--dx),var(--dy)) scale(1.25)}100%{transform:translate(var(--dx),var(--dy)) scale(1)}}
 @media (max-width:640px){ .sp-fbtn{width:70px;height:70px;margin:-35px 0 0 -35px} .sp-fbtn svg{width:36px;height:36px} .sp-fbtn.f-skull svg{width:44px;height:44px} }

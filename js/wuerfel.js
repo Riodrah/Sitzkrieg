@@ -59,6 +59,7 @@ function mark(d,v){ if(type===20){ d.classList.add(v>=9?'hit':'miss'); return; }
 function openPop(){ pop.classList.remove('out'); pop.hidden=false; btn.classList.add('open'); sync(); }
 function closePop(){ if(pop.hidden) return; pop.classList.add('out'); setTimeout(()=>{ pop.hidden=true; pop.classList.remove('out'); btn.classList.remove('open'); },190); }
 btn.onclick=e=>{ e.stopPropagation(); openPop(); };
+window.diceOpen=openPop;   // Würfelfenster öffnen (grauer Knopf im Fächer am Weiter-Pfeil)
 // Griff nach rechts wischen = öffnen
 let sx=null;
 btn.addEventListener('pointerdown',e=>{ sx=e.clientX; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
