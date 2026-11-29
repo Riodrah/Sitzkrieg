@@ -320,8 +320,8 @@ const RULES={
   "flexibel": [
    "Transporter",
    "Kampfflieger",
-   "Artilleriegeschütz",
-   "Flakgeschütz"
+   "Artillerie",
+   "Flak"
   ],
   "felder": [
    "flach",
@@ -376,12 +376,12 @@ const RULES={
     "ueber": "3 Scharfschützen-Angriffe auf Trupps bis zu 2 Felder entfernt"
    },
    {
-    "name": "Artilleriegeschütz",
+    "name": "Artillerie",
     "ziel": "1 Panzerfaust-Angriff auf einen Trupp bis zu 2 Felder entfernt",
     "ueber": "2 Panzerfaust-Angriffe auf einen Trupp bis zu 2 Felder entfernt"
    },
    {
-    "name": "Flakgeschütz",
+    "name": "Flak",
     "ziel": "1 Mörser-Angriff auf ein Ziel bis zu 3 Felder entfernt",
     "ueber": "1 Mörser-Angriff mit Gr. Scheibe auf ein Ziel bis zu 3 Felder entfernt"
    },

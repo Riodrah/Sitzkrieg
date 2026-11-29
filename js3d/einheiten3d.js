@@ -369,9 +369,9 @@ function attach(play) {
   if (view && view.art === art) { if (play) act(view); return; }
   const v = mount(art, c); if (v && (play || !still)) act(v);
 }
-// Rundenende: Missionsziel-Felder als 3D-Modell, Flakgeschütz in 3D
+// Rundenende: Missionsziel-Felder als 3D-Modell, Flak in 3D
 // Das Modell des Missionsziels dreht sich langsam (nur bei Missionszielen, nicht beim Bildschirm „Rauch und Feuer“)
-const OBJ_KEY = { Transporter: 'trans', Kampfflieger: 'flieger', 'Artilleriegeschütz': 'art', 'Flakgeschütz': 'flak' };
+const OBJ_KEY = { Transporter: 'trans', Kampfflieger: 'flieger', 'Artillerie': 'art', 'Flak': 'flak' };
 const sideOf = k => k === 'flieger' ? 'al' : 'de';   // Kampfflieger wie auf der Karte (Wüstentarnung)
 function battery() {   // drei Artilleriegeschütze versetzt, wie auf der 3D-Karte
   const b = new THREE.Group();

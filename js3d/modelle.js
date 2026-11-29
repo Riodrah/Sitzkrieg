@@ -967,7 +967,7 @@ function fieldGun(side, flak) {
   shadow(g, 1.4); u.type = 'veh';
   return g;
 }
-// Artilleriegeschütz nach Foto der echten Klemmbaustein-Version: olivgrün, genieteter Schild aus zwei Hälften mit Scharnieren,
+// Artillerie nach Foto der echten Klemmbaustein-Version: olivgrün, genieteter Schild aus zwei Hälften mit Scharnieren,
 // geripptes Rohr mit Mündungsbremse, Rohrrücklauf darunter, Gummireifen mit Silberfelge, gespreizte Lafette mit Spaten
 function howitzer(side) {
   const g = G(), u = g.userData, b = G(); g.add(b); u.body = b;
@@ -1009,7 +1009,7 @@ function howitzer(side) {
   shadow(g, 1.4); u.type = 'veh';
   return g;
 }
-// Flakgeschütz nach Foto (8,8-cm-Flak im Klemmbaustein-Stil): sandfarben, Kreuzlafette mit vier Auslegern und Stützfüßen,
+// Flak nach Foto (8,8-cm-Flak im Klemmbaustein-Stil): sandfarben, Kreuzlafette mit vier Auslegern und Stützfüßen,
 // Sockel, hoher Schild mit Keil vorn, langes steiles Rohr mit weißen Ringen und Rücklaufzylindern obenauf
 function flak88(side) {
   const g = G(), u = g.userData, b = G(); g.add(b); u.body = b;

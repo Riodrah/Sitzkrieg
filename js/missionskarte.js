@@ -6,7 +6,7 @@ const OBJ_HOSTS=RULES.missionsziele.felder;
 const OBJ_FLEX=RULES.missionsziele.flexibel;
 const EXT_TYPES=RULES.felderweiterungen.map(f=>({name:f.name,icon:f.icon}));   // aus js/regeln.js
 const EXT_SHY={Stacheldraht:'Stachel&shy;draht',Flugzeugwrack:'Flugzeug&shy;wrack','Abtrünnige':'Abtrün&shy;nige'};
-const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','Artilleriegeschütz':'Artillerie&shy;geschütz','Flakgeschütz':'Flak&shy;geschütz'};
+const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','Artillerie':'Artillerie&shy;geschütz','Flak':'Flak&shy;geschütz'};
 function missionSetup(){
   const m=window.CUR_MISSION; if(!current||current.error||!m) return null;
   const extMax=Math.min(EXT_MAX[ROWS+'x'+COLS]??3, settings.ext?.[ROWS+'x'+COLS]??3);

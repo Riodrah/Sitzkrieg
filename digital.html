@@ -1550,8 +1550,8 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
           <tr><td>Bunker</td><td>2 MG-Angriffe auf einen Trupp bis zu 2 Felder vor dem Bunker</td><td>4 MG-Angriffe auf Trupps bis zu 2 Felder vor dem Bunker</td></tr>
           <tr><td>Graben</td><td>1 Granaten-Angriff auf ein Ziel bis zu 1 Feld entfernt</td><td>2 Granaten-Angriffe auf Ziele bis zu 1 Feld entfernt</td></tr>
           <tr><td>Wachturm</td><td>1 Scharfschützen-Angriff auf einen Trupp bis zu 2 Felder entfernt</td><td>3 Scharfschützen-Angriffe auf Trupps bis zu 2 Felder entfernt</td></tr>
-          <tr><td>Artilleriegeschütz</td><td>1 Panzerfaust-Angriff auf einen Trupp bis zu 2 Felder entfernt</td><td>2 Panzerfaust-Angriffe auf einen Trupp bis zu 2 Felder entfernt</td></tr>
-          <tr><td>Flakgeschütz</td><td>1 Mörser-Angriff auf ein Ziel bis zu 3 Felder entfernt</td><td>1 Mörser-Angriff mit Gr. Scheibe auf ein Ziel bis zu 3 Felder entfernt</td></tr>
+          <tr><td>Artillerie</td><td>1 Panzerfaust-Angriff auf einen Trupp bis zu 2 Felder entfernt</td><td>2 Panzerfaust-Angriffe auf einen Trupp bis zu 2 Felder entfernt</td></tr>
+          <tr><td>Flak</td><td>1 Mörser-Angriff auf ein Ziel bis zu 3 Felder entfernt</td><td>1 Mörser-Angriff mit Gr. Scheibe auf ein Ziel bis zu 3 Felder entfernt</td></tr>
           <tr><td>Kampfflieger</td><td>1 Luftschlag-MG-Angriff des Kampffliegers irgendwo auf dem Spielfeld</td><td>1 Bomben-Angriff des Kampffliegers irgendwo auf dem Spielfeld</td></tr>
         </tbody>
       </table></div>
@@ -1562,7 +1562,7 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
       <p>Auf manchen Feldern können zusätzlich flexible Missionsziele erscheinen. Das Feld wird dadurch zum Missionsziel.</p>
       <div class="vgrid">
         <div><b>Mögliche Felder</b><ul><li>Flachland</li><li>Strand</li><li>Leere Straße</li><li>Ruine</li></ul></div>
-        <div><b>Mögliche Missionsziele</b><ul><li>Transporter</li><li>Kampfflieger</li><li>Artilleriegeschütz</li><li>Flakgeschütz</li></ul></div>
+        <div><b>Mögliche Missionsziele</b><ul><li>Transporter</li><li>Kampfflieger</li><li>Artillerie</li><li>Flak</li></ul></div>
       </div>
     </article>
 
@@ -1788,7 +1788,7 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
 </div>
 <button id="fab"><span class="lbl-map">🎲 Neue Karte</span><span class="lbl-army">🎲 Zufällige Armeen</span></button>
 
-<script src="js/regeln.js?v=58cc132e1a"></script>
+<script src="js/regeln.js?v=a72b246142"></script>
 <script>
 const PIECES = [
   {key:'wald',    name:'Wald',          biome:'g', size:1, count:3, icon:'🌲'},
@@ -2435,7 +2435,7 @@ const OBJ_HOSTS=RULES.missionsziele.felder;
 const OBJ_FLEX=RULES.missionsziele.flexibel;
 const EXT_TYPES=RULES.felderweiterungen.map(f=>({name:f.name,icon:f.icon}));
 const EXT_SHY={Stacheldraht:'Stachel&shy;draht',Flugzeugwrack:'Flugzeug&shy;wrack','Abtrünnige':'Abtrün&shy;nige'};
-const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','Artilleriegeschütz':'Artillerie&shy;geschütz','Flakgeschütz':'Flak&shy;geschütz'};
+const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','Artillerie':'Artillerie&shy;geschütz','Flak':'Flak&shy;geschütz'};
 function missionSetup(){
   const m=window.CUR_MISSION; if(!current||current.error||!m) return null;
   const extMax=Math.min(EXT_MAX[ROWS+'x'+COLS]??3, settings.ext?.[ROWS+'x'+COLS]??3);
@@ -2678,10 +2678,10 @@ function fireHTML(){
       ${objList().length?'':'<p class="gc-note re-hint">Keine Missionsziele auf der Karte – danach beginnt direkt die nächste Runde.</p>'}
     </div></div>`;
 }
-const OBJ_ART={Transporter:'trans',Kampfflieger:'flieger','Artilleriegeschütz':'art','Flakgeschütz':'art'};
+const OBJ_ART={Transporter:'trans',Kampfflieger:'flieger','Artillerie':'art','Flak':'art'};
 const FLAK_ART=`<svg class="fig" viewBox="0 0 120 90" aria-hidden="true"><g stroke="#1b1d14" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="84" rx="44" ry="4" fill="rgba(0,0,0,.25)" stroke="none"/><path d="M14 80 L60 70 L106 80" fill="none" stroke-width="5"/><path d="M14 80 L60 70 L106 80" fill="none" stroke="#6b6a4a" stroke-width="2.4"/><path d="M60 70 L60 82" stroke-width="5"/><rect x="38" y="56" width="44" height="14" rx="3" fill="#5e6440"/><path d="M44 56 L52 40 L70 40 L76 56 Z" fill="#6f7650"/><rect x="50" y="44" width="16" height="10" rx="2" fill="#4a4f33"/><g transform="rotate(-62 60 46)"><rect x="60" y="38" width="46" height="4.5" rx="1.5" fill="#3d4129"/><rect x="60" y="45" width="46" height="4.5" rx="1.5" fill="#3d4129"/><rect x="100" y="36.5" width="8" height="7.5" rx="1.5" fill="#2b2e1f"/><rect x="100" y="43.5" width="8" height="7.5" rx="1.5" fill="#2b2e1f"/></g><path d="M30 60 L30 50 L40 48" fill="none" stroke-width="2"/><circle cx="31" cy="49" r="5" fill="none"/><path d="M31 44 V54 M26 49 H36" stroke-width="1.4"/></g></svg>`;
 function objIcon(o){
-  if(o.flex){ const k=OBJ_ART[o.name]; const svg=o.name==='Flakgeschütz'?FLAK_ART:(k&&ART[k]?ART[k]:''); return `<span class="re-art${o.name==='Flakgeschütz'?' flak':''}">${svg}</span>`; }
+  if(o.flex){ const k=OBJ_ART[o.name]; const svg=o.name==='Flak'?FLAK_ART:(k&&ART[k]?ART[k]:''); return `<span class="re-art${o.name==='Flak'?' flak':''}">${svg}</span>`; }
   const p=PIECES.find(p=>p.name===o.name||(p.key==='wohn'&&o.name==='Wohnhaus')); return `<span class="re-emo">${p?p.icon:'⚑'}</span>`;
 }
 window.objIcon=objIcon;
@@ -4265,8 +4265,8 @@ function makeEffect(o,side,lvl,fx){
     case 'Bunker': return {...base,t:'attack',wn:'Maschinengewehr',range:2,left:U2?4:2};
     case 'Graben': return {...base,t:'attack',wn:'Granate',range:1,left:U2?2:1};
     case 'Wachturm': return {...base,t:'attack',wn:'Scharfschütze',range:2,left:U2?3:1};
-    case 'Artilleriegeschütz': return {...base,t:'attack',wn:'Panzerfaust',range:2,left:U2?2:1};
-    case 'Flakgeschütz': return {...base,t:'attack',wn:'Mörser',range:3,left:1,gr:U2};
+    case 'Artillerie': return {...base,t:'attack',wn:'Panzerfaust',range:2,left:U2?2:1};
+    case 'Flak': return {...base,t:'attack',wn:'Mörser',range:3,left:1,gr:U2};
     case 'Kampfflieger': return {...base,t:'attack',wn:U2?'Bombe':'Luftschlag-MGs',anywhere:true,left:1,plane:true};
   }
   return null;
