@@ -260,7 +260,7 @@ const FX={
   art:[{t:'flash',x:94,y:18,d:.05,s:2},{t:'smoke',x:90,y:14,d:.12,s:1.6},{t:'smoke',x:80,y:20,d:.2},{t:'dust',x:30,y:86,d:.08},{t:'dust',x:50,y:88,d:.1}],
   flieger:[{t:'bomb',x:44,y:56,d:.55},{t:'bomb',x:54,y:56,d:.65},{t:'boom',x:40,y:92,d:1.0,s:1.2},{t:'boom',x:62,y:92,d:1.1,s:1.2},{t:'smoke',x:50,y:82,d:1.2}]
 };
-const FX_SHAKE=new Set(['mg','schwer','art','grenade','mortar','pzf','shotgun','flieger','Monster','Rage','Unbarmherzig','Veteran','Erstschlag']);
+const FX_SHAKE=new Set(['mg','schwer','art','grenade','mortar','pzf','shotgun','flieger','Monster','Rage','Unbarmherzig','Killer','Veteran','Erstschlag']);
 const PISTOL=[{t:'flash',x:68,y:18,d:0},{t:'tr',x:70,y:18,d:.02,len:30,a:-20}];
 const FX_GEN={
   Besetzen:[{t:'flag',x:64,y:12,d:0},{t:'dust',x:60,y:86,d:.25},{t:'dust',x:40,y:88,d:.3},{t:'aura',x:50,y:56,d:.35,s:1.1}],
@@ -279,6 +279,8 @@ const FX_GEN={
   Rage:[{t:'fl',x:44,y:40,d:0,a:-90,s:.7},{t:'fl',x:56,y:40,d:.1,a:-90,s:.6},{t:'smoke',x:50,y:8,d:.3},...PISTOL.map(f=>({...f,d:f.d+.3}))],
   Verschanzen:[{t:'dust',x:30,y:84,d:0},{t:'dust',x:70,y:84,d:.1},{t:'bags',x:50,y:88,d:.15},{t:'aura',x:50,y:60,d:.3,s:1.1,c:'#cfc59c'}],
   Anführer:[{t:'ray',x:50,y:45,d:0,c:'#ffd84a'},{t:'star',x:50,y:12,d:.15}],
+  Hüne:[{t:'aura',x:50,y:55,d:0,s:1.6,c:'#7fbf5a'},{t:'plus',x:50,y:16,d:.15,s:1.2},...PISTOL.map(f=>({...f,d:f.d+.35}))],
+  Killer:[...PISTOL,{t:'tr',x:70,y:18,d:.35,len:30,a:-20},{t:'flash',x:68,y:18,d:.33},...Array.from({length:8},(_,i)=>({t:'sp',x:92,y:24,d:.5+i*.03,a:i*45,c:'#b0281c'}))],
   Unbarmherzig:[...PISTOL,{t:'boom',x:90,y:20,d:.15,s:.8},{t:'boom',x:94,y:50,d:.3,s:.8},...Array.from({length:6},(_,i)=>({t:'sp',x:90,y:20,d:.2+i*.03,a:i*60,c:'#b0281c'}))]
 };
 // Rundenwechsel: großes Banner „Runde N“ fährt durchs Bild, dazu ein kurzer Trommelwirbel

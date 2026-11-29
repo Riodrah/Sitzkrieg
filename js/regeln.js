@@ -269,6 +269,14 @@ const RULES={
   {
    "name": "Unbarmherzig",
    "text": "Nachdem der General einen Angriff vollzogen hat, werden die erwürfelten Verluste verdoppelt (nicht für Fahrzeuge)."
+  },
+  {
+   "name": "Killer",
+   "text": "Nachdem der General angegriffen hat, darf er einem beliebigen Infanterietrupp in Reichweite 1 sofort einen Verlust verursachen."
+  },
+  {
+   "name": "Hüne",
+   "text": "Dieser General hat eine maximale Lebenspunkteanzahl von 9."
   }
  ],
  "felderweiterungen": [

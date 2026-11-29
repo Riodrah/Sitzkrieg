@@ -1,2 +1,2 @@
 // Wird vom Build gesetzt: ändert sich, sobald sich ein 3D-Modell ändert
-export const FIG_V = '913b96a47b';
+export const FIG_V = '5bb30b0c4f';
