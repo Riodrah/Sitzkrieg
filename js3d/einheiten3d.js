@@ -496,7 +496,9 @@ async function popupTurntable() {
   const g = buildUnit(key, side); scene.add(g);
   const veh = g.userData.type !== 'inf', w = host.tagName === 'IMG' ? Math.max(120, host.clientWidth || 160) : Math.min(320, host.clientWidth || 300), h = host.tagName === 'IMG' ? Math.max(100, host.clientHeight || 130) : (veh ? 150 : 170), a = w / h;
   const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()); g.position.sub(new THREE.Vector3(c.x, 0, c.z));
-  const cam = new THREE.PerspectiveCamera(26, a); frame(cam, g, a, 1.06, new THREE.Vector3(.2, .3, 1.2));
+  // Fahrzeuge: dünne, hohe Teile (Antennen) zählen beim Einpassen nicht mit – sonst wirkt z. B. der Tiger kleiner als der leichte Panzer
+  const thin = []; if (veh) { g.updateMatrixWorld(true); g.traverse(o => { if (!o.isMesh || !o.visible) return; const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3()); if (sz.y > .3 && sz.x < .08 && sz.z < .08) { thin.push(o); o.visible = false; } }); }
+  const cam = new THREE.PerspectiveCamera(26, a); frame(cam, g, a, 1.06, new THREE.Vector3(.2, .3, 1.2)); for (const o of thin) o.visible = true;
   r.setSize(w, h, false); r.domElement.style.width = w + 'px'; r.domElement.style.height = h + 'px';
   if (host.tagName === 'IMG') { host.style.display = 'none'; host.after(r.domElement); } else host.appendChild(r.domElement);
   const me = pop3 = { host, scene, cam, g, t0: performance.now() };
