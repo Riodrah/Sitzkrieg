@@ -944,14 +944,14 @@ function krad(side) {
   P(b, RB(.32, .08, .22, .04), BLK, -.24, .76, 0);                                  // Sattel
   brick(b, .4, .04, .26, 0xc9cdd0, -.6, .64, 0, { studs: false });                 // Gepäckgitter (Gitterfliese)
   for (let i = 0; i < 4; i++) P(b, RB(.4, .025, .02, .005), 0xa3a8ab, -.6, .67, -.09 + i * .06);
-  for (const sz of [-.08, .08]) P(b, CY(.028, .028, .74, 12), DG, .66, .66, sz, 0, 0, -.28);   // Gabel
-  P(b, RB(.12, .08, .22, .03), DG, .76, 1.02, 0);                                   // Lenkerklemme
-  P(b, CY(.024, .024, .3, 12), DG, .76, 1.07, 0, HALF, 0, 0);                      // Lenker: Mittelstück
-  for (const sz of [-1, 1]) { const arm = G(); arm.position.set(.76, 1.07, sz * .15); arm.rotation.y = Math.atan2(-.14, sz * .16); b.add(arm);   // Lenkerhörner nach hinten zum Fahrer gebogen
+  for (const sz of [-.08, .08]) P(b, CY(.028, .028, .74, 12), DG, .69, .64, sz, 0, 0, .085);   // Gabel: von der Vorderachse leicht nach hinten zum Lenker
+  P(b, RB(.12, .08, .22, .03), DG, .66, 1.02, 0);                                   // Lenkerklemme
+  P(b, CY(.024, .024, .3, 12), DG, .66, 1.07, 0, HALF, 0, 0);                      // Lenker: Mittelstück
+  for (const sz of [-1, 1]) { const arm = G(); arm.position.set(.66, 1.07, sz * .15); arm.rotation.y = Math.atan2(-.14, sz * .16); b.add(arm);   // Lenkerhörner nach hinten zum Fahrer gebogen
     P(arm, CY(.024, .024, .22, 12), DG, 0, .015, .11, HALF - .14, 0, 0); P(arm, CY(.034, .034, .11, 12), BLK, 0, .035, .25, HALF - .14, 0, 0); }
-  P(b, CY(.1, .09, .1, 24), OL, .82, .88, 0, 0, 0, HALF);                           // Scheinwerfergehäuse
+  P(b, CY(.1, .09, .1, 24), OL, .76, .88, 0, 0, 0, HALF);                           // Scheinwerfergehäuse
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, transmission: .85, thickness: .1, transparent: true, opacity: .75, ior: 1.5, clearcoat: 1 });
-  P(b, CY(.085, .085, .05, 24), glass, .9, .88, 0, 0, 0, HALF); P(b, CY(.045, .045, .04, 20), glass, .945, .88, 0, 0, 0, HALF);   // transparenter 1x1-Rundstein mit Noppe
+  P(b, CY(.085, .085, .05, 24), glass, .84, .88, 0, 0, 0, HALF); P(b, CY(.045, .045, .04, 20), glass, .885, .88, 0, 0, 0, HALF);   // transparenter 1x1-Rundstein mit Noppe
   // Beiwagen (rechts vom Fahrer)
   const sc = G(); sc.position.set(.05, 0, .74); b.add(sc);
   brickTire(sc, .24, .15, -.1, .24, .28); fender(sc, .26, .19, -.1, .24, .28, OL, 1.1);
