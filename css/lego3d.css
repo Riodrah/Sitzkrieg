@@ -146,3 +146,4 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 @media (orientation:landscape) and (max-height:560px){ .re-ic{height:110px!important} .fire-wrap.has3d{height:120px} }
 .gcard.rend .gc-top{white-space:nowrap;font-size:clamp(.8rem,3.4vw,1.15rem)}
 .gcard.rend .gc-top .gc-info{white-space:nowrap}
+#map-wrap + .bar{margin:14px 0 14px}   /* Neues-Spiel-Leiste unter der Karte */

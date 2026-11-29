@@ -468,6 +468,7 @@ const map = document.getElementById('map');
 const box = document.createElement('div'); box.id = 'map3d';
 // Karte + 3D-Tisch in einer gemeinsamen Hülle; Knöpfe (Drehen + 2D/3D) sitzen oben rechts auf der Ecke, in beiden Ansichten an derselben Stelle
 const wrap = document.createElement('div'); wrap.id = 'map-wrap'; map.before(wrap); wrap.append(map, box);
+const genBar = document.querySelector('#tab-gen .bar'); if (genBar) wrap.after(genBar);   // „Neues Spiel“ unter der Karte
 const tools = document.createElement('div'); tools.id = 'map-tools'; (document.querySelector('#tab-gen .bar') || wrap).appendChild(tools);   // neben Normal/Episch: stört die Karte nicht, gleiche Stelle in 2D und 3D
 const rot = document.getElementById('rot'); if (rot) { rot.textContent = '↻'; rot.title = 'Karte drehen'; rot.setAttribute('aria-label', 'Karte drehen'); tools.appendChild(rot); }
 const sw = document.createElement('button'); sw.type = 'button'; sw.id = 'v3d-btn'; sw.className = 'sec v3d-sw'; const nb = document.getElementById('net-btn'); if (nb) nb.after(sw); else tools.appendChild(sw);   // fest oben links unter dem Lobby-Knopf, in allen Tabs
