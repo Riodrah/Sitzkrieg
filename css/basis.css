@@ -387,10 +387,10 @@ body .sk-sides button.sec.on{background:var(--stamp)!important;color:#fff3e0!imp
 /* Leerer Start: vor dem ersten „Neues Spiel“ keine Karte, keine Armeen, kein Spiel */
 body.no-game #stats,body.no-game #mapmission,body.no-game #map-wrap,body.no-game #msg,
 body.no-game #tab-mission .armies,body.no-game #tab-mission .pool-info,body.no-game #tab-spiel>*{display:none!important}
-body.no-game #tab-gen .bar::after,body.no-game #tab-mission::before,body.no-game #tab-spiel::before{
+body.no-game #tab-gen .bar::before,body.no-game #tab-mission::before,body.no-game #tab-spiel::before{
   content:"Drücke unter Karte auf „🎲 Neues Spiel“, um Karte, Armeen und Spiel zu erstellen.";display:block;grid-column:1 / -1;
   margin:18px auto;max-width:420px;padding:18px 20px;text-align:center;font-weight:700;line-height:1.5;
   border:2px dashed currentColor;border-radius:10px;opacity:.75}
-body.no-game #tab-gen .bar::after{content:"Noch keine Karte – tippe auf „🎲 Neues Spiel“."}
+body.no-game #tab-gen .bar::before{order:-1;box-sizing:border-box;width:100%;flex-basis:100%;max-width:none;margin:0 0 6px;content:"Noch keine Karte – tippe auf „🎲 Neues Spiel“."}
 body.no-game #tab-spiel{min-height:0}
 .size-set .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}   /* Normal/Episch oben in den Einstellungen */
