@@ -299,6 +299,8 @@ function drumRoll(){
 function roundBanner(n){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!spielOffen()) return;
   const b=document.createElement('div'); b.className='round-banner'; b.innerHTML=`<span>Runde ${n}</span>`; document.body.appendChild(b);
+  const art=document.querySelector('#tab-spiel .gcard .gc-art, #tab-spiel .gcard .re-ic, #tab-spiel .gcard .fire-wrap');   // Banner oberhalb des Figurenfensters, damit es die Figuren nicht verdeckt
+  if(art){ const top=art.getBoundingClientRect().top, h=b.offsetHeight; b.style.top=Math.max(4,top-h-6)+'px'; }
   drumRoll(); setTimeout(()=>b.remove(),2300);
 }
 function render(){
