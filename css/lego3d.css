@@ -139,3 +139,10 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 #pop-body:has(> .vgrid) > .vgrid > *{grid-column:1 / -1}
 #pop-body:has(> .vgrid) > .vgrid > .armor{grid-column:2;grid-row:1;margin:0 4px 0 0;align-self:center}
 #pop-body:has(> .vgrid) > .vgrid > .tw{margin-top:10px}
+/* Rundenende: Bildbereich so hoch wie bei Trupps/Fahrzeugen, Kopfzeile einzeilig – der Name steht an derselben Stelle */
+.re-ic{height:190px!important}
+.fire-wrap.has3d{height:190px}
+@media (max-width:640px){ .re-ic{height:170px!important} .fire-wrap.has3d{height:170px} }
+@media (orientation:landscape) and (max-height:560px){ .re-ic{height:110px!important} .fire-wrap.has3d{height:120px} }
+.gcard.rend .gc-top{white-space:nowrap;font-size:clamp(.8rem,3.4vw,1.15rem)}
+.gcard.rend .gc-top .gc-info{white-space:nowrap}
