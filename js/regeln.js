@@ -2,7 +2,7 @@
 //  SITZKRIEG · Regeln als Daten
 //  Diese Datei ist die EINZIGE Quelle für Waffenwerte, Spezialeinheiten,
 //  Generalsfähigkeiten, Felderweiterungen und Missionsziele.
-//  Regelwerk, Armee-Generierung, Spieldeck und Digitalversion lesen von hier.
+//  Regelwerk, Armee-Generierung und Spieldeck lesen von hier.
 //  Eine Regel ändern = hier eine Zeile ändern.
 // =====================================================================
 const RULES={

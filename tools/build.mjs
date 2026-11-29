@@ -24,7 +24,7 @@ for (const f of [...list('js'), ...list('js3d')]) {
 }
 
 // 2. Verweise
-const pages = ['index.html', 'digital.html'];
+const pages = ['index.html'];
 const refs = new Set();
 for (const p of pages) {
   const html = readFileSync(rel(p), 'utf8');
@@ -58,7 +58,7 @@ const offline = ['./', './index.html', './manifest.webmanifest', './icon-192.png
   ...Object.keys(fp).map(f => `./${f}?v=${fp[f]}`), ...list('js3d'), ...list('vendor').filter(f => f.endsWith('.js')), ...list('assets/fonts'), ...list('assets/sounds'), ...list('assets/symbole'), ...list('assets/modelle')]
   .map(f => f.startsWith('./') ? f : './' + f);
 const assetHash = [...list('assets/fonts'), ...list('assets/sounds'), ...list('assets/symbole'), ...list('assets/modelle'), ...list('vendor')].map(f => hash(readFileSync(rel(f)))).join();   // auch geänderte Bilder/Töne erzwingen eine neue Version
-const version = hash(readFileSync(rel('index.html')) + readFileSync(rel('digital.html')) + JSON.stringify(fp) + assetHash + offline.join());
+const version = hash(readFileSync(rel('index.html')) + JSON.stringify(fp) + assetHash + offline.join());
 let sw = readFileSync(rel('sw.js'), 'utf8');
 sw = sw.replace(/const CACHE = '[^']*';/, `const CACHE = 'sitzkrieg-${version}';`)
        .replace(/const FILES = \[[\s\S]*?\];/, `const FILES = ${JSON.stringify(offline, null, 0)};`);

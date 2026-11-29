@@ -9,8 +9,7 @@ Am Handy in Chrome öffnen → Menü ⋮ → „App installieren“.
 | Pfad | Inhalt |
 |---|---|
 | `index.html` | Gerüst der Haupt-App und Regelwerk-Texte |
-| `digital.html` | „Sitzkrieg Gefecht“ – digitale Partie |
-| `js/regeln.js` | **Regeln als Daten**: Waffen, Spezialeinheiten, Generalsfähigkeiten, Felderweiterungen, Missionsziele. Einzige Quelle für Haupt-App und Digitalversion. |
+| `js/regeln.js` | **Regeln als Daten**: Waffen, Spezialeinheiten, Generalsfähigkeiten, Felderweiterungen, Missionsziele. Einzige Quelle für die App. |
 | `js/karte.js` | Kartengenerator, Einstellungen, Tabs |
 | `js/figuren.js` | Figuren und Fahrzeuge (SVG) |
 | `js/armee.js` | Armee-Generierung, Popups, Wappen |

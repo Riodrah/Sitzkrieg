@@ -15,7 +15,6 @@ Die Oberfläche und alle Texte sind auf **Deutsch**.
 
 - Reines HTML/CSS/JS, **kein Bundler, keine npm-Abhängigkeiten**. Node wird nur für `tools/build.mjs` gebraucht.
 - `index.html` ist die Haupt-App mit den Tabs Karte, Armee, Spiel und Regelwerk.
-- `digital.html` ist eine digitale Partie mit Online-Lobby über PeerJS von unpkg.
 - `js/` enthält klassische Skripte mit globalen Variablen (z. B. `current`, `RULES`, `render`, `isPortrait`).
 - `js3d/` enthält ES-Module mit Three.js 0.170. Sie greifen auf die globalen Variablen aus `js/` zu.
 - `vendor/` enthält Three.js, OrbitControls, RoundedBoxGeometry, RoomEnvironment, GLTFLoader, BufferGeometryUtils und GSAP. Alles liegt lokal, damit die App offline läuft.
