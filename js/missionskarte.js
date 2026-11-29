@@ -100,11 +100,12 @@ try{ const sz=localStorage.getItem('sitzkrieg-size'); if(!m && (sz==='3x6'||sz==
 if(m){ $('size').value=SIZE_OF[m[1]]; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 let startTab='gen'; try{ startTab=localStorage.getItem('sitzkrieg-tab')||'gen'; }catch(e){}
 // Letzten Stand wiederherstellen (Karte, Armeen, je Größe), sonst neu würfeln
-let STAND=null; try{ STAND=JSON.parse(localStorage.getItem('sitzkrieg-stand')); }catch(e){}
+// Spielstand nur für die laufende Sitzung (sessionStorage): Neuladen/Zurückkehren behält ihn, ein komplett geschlossene App startet leer
+let STAND=null; try{ localStorage.removeItem('sitzkrieg-stand'); localStorage.removeItem('sitzkrieg-gestartet'); STAND=JSON.parse(sessionStorage.getItem('sitzkrieg-stand')); }catch(e){}
 // Noch nie ein Spiel gestartet (und kein gespeicherter Stand): leerer Start, alles erscheint erst mit dem ersten „Neues Spiel“
-let GESTARTET=!!STAND; try{ GESTARTET=GESTARTET||localStorage.getItem('sitzkrieg-gestartet')==='1'; }catch(e){}
+let GESTARTET=!!STAND; try{ GESTARTET=GESTARTET||sessionStorage.getItem('sitzkrieg-gestartet')==='1'; }catch(e){}
 if(!GESTARTET) document.body.classList.add('no-game');
-window.gameStarted=()=>{ if(!document.body.classList.contains('no-game')) return; document.body.classList.remove('no-game'); try{ localStorage.setItem('sitzkrieg-gestartet','1'); }catch(e){} };
+window.gameStarted=()=>{ if(!document.body.classList.contains('no-game')) return; document.body.classList.remove('no-game'); try{ sessionStorage.setItem('sitzkrieg-gestartet','1'); }catch(e){} };
 if(STAND&&!m&&STAND.size===$('size').value&&STAND.seed!=null){
   if(STAND.keep) Object.assign(SIZE_KEEP,STAND.keep);
   run(STAND.seed);
@@ -118,6 +119,6 @@ else genArmies();
 let standT=null;
 window.saveStand=function(){ clearTimeout(standT); standT=setTimeout(()=>{ if(document.body.classList.contains('no-game')) return; try{   // vor dem ersten Spiel nichts speichern
   const keep={...SIZE_KEEP}; if(current) keep[$('size').value]={seed:current.seed,de:armies.de,al:armies.al};
-  localStorage.setItem('sitzkrieg-stand',JSON.stringify({size:$('size').value,seed:current?current.seed:null,armies:{de:armies.de,al:armies.al},keep,
+  sessionStorage.setItem('sitzkrieg-stand',JSON.stringify({size:$('size').value,seed:current?current.seed:null,armies:{de:armies.de,al:armies.al},keep,
     spiel:window.spielGet?spielGet(true):null}));
 }catch(e){} },200); };
