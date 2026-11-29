@@ -413,7 +413,7 @@ function renderRegelwerk(doc){
   const tbody=(id,html)=>{ const t=q(id)&&q(id).querySelector('tbody'); if(t) t.innerHTML=html; };
   tbody('waffen',RULES.waffen.map(w=>`<tr><td>${w.name}</td><td>${w.reichweite}</td><td>${w.trefferwurf}</td><td>${w.durchschlag}</td></tr>`).join(''));
   const dl=q('general')&&q('general').querySelector('dl.abil');
-  if(dl) dl.innerHTML=RULES.generalsfaehigkeiten.map(g=>`<dt>${g.name}</dt><dd>${g.text}</dd>`).join('');
+  if(dl) dl.innerHTML=[...RULES.generalsfaehigkeiten].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(g=>`<dt>${g.name}</dt><dd>${g.text}</dd>`).join('');
   const ul=q('felderweiterung')&&q('felderweiterung').querySelector('ul');
   if(ul) ul.innerHTML=RULES.felderweiterungen.map(f=>`<li><b>${f.link?`<a href="#${f.link}">${f.name}</a>`:f.name}</b> – ${f.effekt}</li>`).join('');
   const tz=q('truppenzusammensetzung')&&q('truppenzusammensetzung').querySelector('tbody');
