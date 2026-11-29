@@ -277,6 +277,10 @@ const RULES={
   {
    "name": "Hüne",
    "text": "Dieser General hat eine maximale Lebenspunkteanzahl von 9."
+  },
+  {
+   "name": "Unbeugsam",
+   "text": "Der General selbst zählt als Deckung und kann als diese von eigenen Trupps genutzt werden. Der Feind erhält nie Deckung durch ihn."
   }
  ],
  "felderweiterungen": [
