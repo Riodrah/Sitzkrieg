@@ -120,7 +120,7 @@ export function jeep(p, x, z, ry, s = .4) {
   insignia(tr, 'al', .14, .08, .36, .262); T(new THREE.CylinderGeometry(.035, .035, .02, 14), 0xff5a1a, -.316, .38, .17, 0, 0, HALF);   // Stern + Rücklicht
   return j;
 }
-// Flugzeugwrack wie im echten Aufbau: Sturzkampfbomber in Sand/Grün-Tarnung, zerbrochen in Nase, Mittelteil mit Kanzel, Heck,
+// Wrack wie im echten Aufbau: Sturzkampfbomber in Sand/Grün-Tarnung, zerbrochen in Nase, Mittelteil mit Kanzel, Heck,
 // ein Flügel schräg aufgestellt, der zweite abgebrochen am Boden, Bombe, Fahrwerksverkleidung, lose Steine.
 // Dazu Rauch aus runden grauen 1x1-Steinen (wie beim Feuer-Bildschirm), der auf der Karte langsam aufsteigt.
 export function wreck(p, x, z, ry, s = .3, smokes = null) {
@@ -232,7 +232,7 @@ export function extProp(g, name, w = 1.54, d = 1.54) {
   const e = G(); e.position.set(-.5, 0, .5); g.add(e);
   if (/Auto/.test(name)) oldCar(e, .25, -.05, .3);
   else if (/Jeep/.test(name)) jeep(e, .55, -.15, .3, .38);
-  else if (/Flugzeug/.test(name)) wreck(e, .4, -.35, .3, .32, S3 && S3.smokes);
+  else if (/Flugzeug|^Wrack/.test(name)) wreck(e, .4, -.35, .3, .32, S3 && S3.smokes);
   else if (/Kutsche/.test(name)) cart(e, .3, -.1, .35);
   else { for (let i = 0; i < 4; i++) sandbag(e, i * .17, .07, 0); }
   placeProp(g, e, w, d);

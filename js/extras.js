@@ -8,7 +8,7 @@ const TERMS=[
   ['Durchschlagswurf','durchschlagstabelle'],['Trefferwurf','treffertabelle'],['Lebenspunkte','lebenspunkte'],['Lebenspunkt','lebenspunkte'],
   ['Hochexplosiv','hochexplosiv'],['Sprengmunition','hochexplosiv'],['Einsturz','einsturz'],['Tod von oben','tod-von-oben'],
   ['Personenminen','minenleger'],['Panzerminen','minenleger'],['Minen','minenleger'],['Medikit','medikit'],['Mechaniker','mechaniker'],
-  ['Stacheldraht','stacheldraht'],['Flugzeugwrack','flugzeugwrack'],['Abtrünnige','abtruennige'],['Fahrzeugschaden','fahrzeugschaden']
+  ['Stacheldraht','stacheldraht'],['Wrack','flugzeugwrack'],['Abtrünnige','abtruennige'],['Fahrzeugschaden','fahrzeugschaden']
 ].filter(([,id])=>document.getElementById(id));
 const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RE=new RegExp('(?<![A-Za-zÄÖÜäöüß])('+TERMS.map(t=>esc(t[0])).sort((a,b)=>b.length-a.length).join('|')+')(?![a-zäöüß])','g');

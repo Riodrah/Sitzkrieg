@@ -1574,7 +1574,7 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
         <li><b>Kutsche</b> – Deckung</li>
         <li><b>Jeep</b> – Deckung</li>
         <li><b><a href="#stacheldraht">Stacheldraht</a></b> – Personenminen und unwegsames Gelände</li>
-        <li><b><a href="#flugzeugwrack">Flugzeugwrack</a></b> – Deckung und dauerhafter Rauch</li>
+        <li><b><a href="#flugzeugwrack">Wrack</a></b> – Deckung und dauerhafter Rauch</li>
         <li><b><a href="#abtruennige">Abtrünnige</a></b> – 2 neutrale Trupps mit je 7 Gewehrschützen</li>
       </ul>
     </article>
@@ -1585,8 +1585,8 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
     </article>
 
     <article class="rcard" id="flugzeugwrack">
-      <h2>Flugzeugwrack</h2>
-      <p>Das Flugzeugwrack gibt Deckung. Außerdem liegt auf dem ganzen Feld dauerhaft Rauch.</p>
+      <h2>Wrack</h2>
+      <p>Das Wrack gibt Deckung. Außerdem liegt auf dem ganzen Feld dauerhaft Rauch.</p>
     </article>
 
     <article class="rcard" id="abtruennige">
@@ -1788,7 +1788,7 @@ html[data-theme="dark"] .dg-fxcard{background:#2a2f20;color:#e3dcc0;border-color
 </div>
 <button id="fab"><span class="lbl-map">🎲 Neue Karte</span><span class="lbl-army">🎲 Zufällige Armeen</span></button>
 
-<script src="js/regeln.js?v=a72b246142"></script>
+<script src="js/regeln.js?v=78baee37e6"></script>
 <script>
 const PIECES = [
   {key:'wald',    name:'Wald',          biome:'g', size:1, count:3, icon:'🌲'},
@@ -2434,7 +2434,7 @@ const OBJ_FIXED=RULES.missionsziele.fest;
 const OBJ_HOSTS=RULES.missionsziele.felder;
 const OBJ_FLEX=RULES.missionsziele.flexibel;
 const EXT_TYPES=RULES.felderweiterungen.map(f=>({name:f.name,icon:f.icon}));
-const EXT_SHY={Stacheldraht:'Stachel&shy;draht',Flugzeugwrack:'Flugzeug&shy;wrack','Abtrünnige':'Abtrün&shy;nige'};
+const EXT_SHY={Stacheldraht:'Stachel&shy;draht',Wrack:'Wrack','Abtrünnige':'Abtrün&shy;nige'};
 const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','Artillerie':'Artillerie&shy;geschütz','Flak':'Flak&shy;geschütz'};
 function missionSetup(){
   const m=window.CUR_MISSION; if(!current||current.error||!m) return null;
@@ -3136,7 +3136,7 @@ const TERMS=[
   ['Durchschlagswurf','durchschlagstabelle'],['Trefferwurf','treffertabelle'],['Lebenspunkte','lebenspunkte'],['Lebenspunkt','lebenspunkte'],
   ['Hochexplosiv','hochexplosiv'],['Sprengmunition','hochexplosiv'],['Einsturz','einsturz'],['Tod von oben','tod-von-oben'],
   ['Personenminen','minenleger'],['Panzerminen','minenleger'],['Minen','minenleger'],['Medikit','medikit'],['Mechaniker','mechaniker'],
-  ['Stacheldraht','stacheldraht'],['Flugzeugwrack','flugzeugwrack'],['Abtrünnige','abtruennige'],['Fahrzeugschaden','fahrzeugschaden']
+  ['Stacheldraht','stacheldraht'],['Wrack','flugzeugwrack'],['Abtrünnige','abtruennige'],['Fahrzeugschaden','fahrzeugschaden']
 ].filter(([,id])=>document.getElementById(id));
 const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RE=new RegExp('(?<![A-Za-zÄÖÜäöüß])('+TERMS.map(t=>esc(t[0])).sort((a,b)=>b.length-a.length).join('|')+')(?![a-zäöüß])','g');
@@ -3387,7 +3387,7 @@ DG.R=R;
 const ROUGH=new Set(['wald','ruine','graben','see']);
 const COVER=new Set(['wald','ruine','graben','bunker','wohn','farm','kirche','zug','hafen']);
 const HIGH=new Set(['turm']);
-const EXT_COVER=new Set(['Auto','Kutsche','Flugzeugwrack']);
+const EXT_COVER=new Set(['Auto','Kutsche','Wrack']);
 // Maße in Feldern: Reichweite 1 = 20 cm = 1 Feld, Kl. Scheibe 10 cm Ø, Gr. Scheibe 20 cm Ø
 const DISC_R={kl:.25,gr:.5};
 const MELEE=.1, ZONE=.6;
@@ -3428,7 +3428,7 @@ function pieceInfo(pi){ const m=G.map, p=m.pieces[pi]; if(!p) return null; const
 function isRough(x,y){ const p=pieceInfo(pieceAt(x,y)); return !!p&&(ROUGH.has(p.key)||p.ext==='Stacheldraht'); }
 function isCover(x,y){ const p=pieceInfo(pieceAt(x,y)); return !!p&&(COVER.has(p.key)||EXT_COVER.has(p.ext)); }
 function isHigh(x,y){ const p=pieceInfo(pieceAt(x,y)); return !!p&&HIGH.has(p.key); }
-function permSmoke(x,y){ const p=pieceInfo(pieceAt(x,y)); return !!p&&p.ext==='Flugzeugwrack'; }
+function permSmoke(x,y){ const p=pieceInfo(pieceAt(x,y)); return !!p&&p.ext==='Wrack'; }
 function pathHits(a,b,fn){ const n=Math.max(2,Math.ceil(dist(a,b)/.04)); for(let i=0;i<=n;i++){ const t=i/n; if(fn(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)) return true; } return false; }
 function pieceCenter(pi){ const m=G.map, cs=m.pieces[pi].cells; let x=0,y=0; for(const c of cs){ x+=c%m.cols+.5; y+=Math.floor(c/m.cols)+.5; } return {x:x/cs.length,y:y/cs.length}; }
 function pieceRect(pi){ const m=G.map, cs=m.pieces[pi].cells, xs=cs.map(c=>c%m.cols), ys=cs.map(c=>Math.floor(c/m.cols)); return {x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs)+1,y1:Math.max(...ys)+1}; }
@@ -4744,7 +4744,7 @@ const HELP=`<p><b>Ablauf:</b> Aufstellen → Runde für Runde deckt die App eine
 <p><b>Online:</b> Lobby oben links, Seite wählen. Nur wer dran ist, kann handeln. Bots laufen beim Gastgeber.</p>`;
 const TERRAIN=`<p><b>Maßstab:</b> 1 Feld = 20 cm = Reichweite 1. Kl. Scheibe ½ Feld Ø, Gr. Scheibe 1 Feld Ø. Reichweite wird von Kante zu Kante gemessen, Nahkampf = berühren (0,1 Feld).</p>
 <p><b>Unwegsam (halbe Bewegung):</b> Wald, Ruine, Graben, See, Stacheldraht-Feld. Panzer ignorieren das.</p>
-<p><b>Deckung (+1 nötig):</b> Wald, Ruine, Graben, Bunker, Wohnhaus, Farm, Kirche, Zug, Hafen, Auto, Kutsche, Flugzeugwrack, Fahrzeugwracks. <b>Erhöht (−1 nötig):</b> Wachturm.</p>
+<p><b>Deckung (+1 nötig):</b> Wald, Ruine, Graben, Bunker, Wohnhaus, Farm, Kirche, Zug, Hafen, Auto, Kutsche, Wrack, Fahrzeugwracks. <b>Erhöht (−1 nötig):</b> Wachturm.</p>
 <p><b>Trefferwurf:</b> 5+ · Boni je −1: nicht bewegt, Konzentration (1-Würfel-Waffen), erhöhte Position, Ziel ist Fahrzeug („Fahrzeugbonus“), Feldherr. Mali je +1: Ziel in Deckung, Rauch auf der Linie. Immer zwischen 2+ und 6.</p>
 <p><b>Gewehrschützen</b> werfen pro Figur (Gewehr 2 W6 je Schütze). <b>Scheiben</b> treffen anteilig so viele Figuren eines Trupps, wie unter der Scheibe liegen (mind. 1). <b>Tod von oben</b> (Mörser, Granate) trifft Fahrzeuge auf die Heck-Panzerung. Fahrzeug-Seite ergibt sich aus dem Winkel zum Angreifer.</p>
 <p><b>Sichtlinie</b> wird nicht geprüft – einigt euch im Zweifel und nutzt ↶ oder die Korrektur.</p>`;

@@ -294,7 +294,7 @@ const RULES={
    "link": "stacheldraht"
   },
   {
-   "name": "Flugzeugwrack",
+   "name": "Wrack",
    "icon": "✈️",
    "effekt": "Deckung und dauerhafter Rauch",
    "link": "flugzeugwrack"
