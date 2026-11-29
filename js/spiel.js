@@ -352,7 +352,7 @@ function lpStop(){ lpT.forEach(clearTimeout); lpT=[]; const b=$('sp-next'); if(b
 document.addEventListener('pointerdown',e=>{ const b=e.target.closest('#sp-next'); if(!b||b.disabled) return; lpStop(); lpSkip=false;
   lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },1000));
   lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },2500));
-  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([40,40,80]); }catch(er){} if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('button',1.15); }catch(er){} const nb=$('sp-next'); if(nb){ nb.classList.remove('lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } } },4000));   // Klick + Knopf einmal kurz groß
+  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([40,40,80]); }catch(er){} if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} const nb=$('sp-next'); if(nb){ nb.classList.remove('lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } } },4000));   // Klick + Knopf einmal kurz groß
 });
 for(const ev of ['pointerup','pointercancel','pointerleave']) document.addEventListener(ev,e=>{ if(lpT.length&&(!e.target.closest||e.target.closest('#sp-next')||ev!=='pointerleave')) lpStop(); },true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#sp-next')) e.preventDefault(); });   // Handy: kein Menü beim langen Drücken
