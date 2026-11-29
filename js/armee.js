@@ -222,7 +222,7 @@ const VEH_SECTION={schwer:'schwerer-panzer',leicht:'leichter-panzer',trans:'tran
 function openVeh(key){
   const v=VEHICLES.find(x=>x.key===key); if(!v) return;
   const card=VEH_SECTION[key] && document.getElementById(VEH_SECTION[key]);
-  $('pop-k').textContent=''; $('pop-t').innerHTML=v.name+'<small class="pop-sub">Fahrzeug</small>';   /* Fahrzeug steht unter dem Namen */
+  $('pop-k').textContent=''; $('pop-t').innerHTML=v.name+'<small class="pop-sub veh">Fahrzeug</small>';   /* Fahrzeug steht unter dem Namen */
   if(card){
     const c=card.cloneNode(true); c.querySelector('h2')?.remove(); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.querySelectorAll('.rw3d').forEach(n=>n.remove());   /* Regelwerk-Bilder (beide Seiten) nicht mitnehmen: oben erscheint das angetippte Fahrzeug der richtigen Seite */
     $('pop-body').innerHTML=''; $('pop-body').append(...c.childNodes); $('pop-d').hidden=true; markPen($('pop-body'));
@@ -246,18 +246,19 @@ function openSquad(side,idx){
   const rank=slotRank;
   const sl=[...armies[side]].sort((x,y)=>rank(x)-rank(y))[idx]; if(!sl||sl.veh) return;
   const A=ART_FACTION[side]||ART;
-  let html='';
+  let html=''; const solo=sl.units.length+(rifOf(sl)?1:0)===1, SOLO=solo?' solo':'';   // nur ein Abschnitt: Name steht oben links im Kopf
   for(const u of sl.units){
     const names = u.abil && u.abil.name==='Veteran' ? ['Nahkampfwaffe','Maschinengewehr'] : (WEAPONS_OF[u.key]||[]);
     const sec=EXTRA_SECTION[u.key] && document.querySelector('#'+EXTRA_SECTION[u.key]+' p');
-    html+=`<section class="pu-unit"><div class="pu-head"><span class="pu-fig army ${side}">${A[u.key]}</span>
+    html+=`<section class="pu-unit"><div class="pu-head${SOLO}"><span class="pu-fig army ${side}">${A[u.key]}</span>
       <h4>${u.name}<small class="pop-sub">${rifOf(sl)?'Trupp':'Spezialeinheit'}</small></h4></div>
       ${weaponTable(names)}${sec?`<p class="pu-note">${sec.textContent}</p>`:''}
       ${u.abil?`<div class="gc-abil"><div class="ga-h"><span class="ga-crest">${crestSVG(u.abil.name)}</span><span class="ga-n">${u.abil.name}</span><span class="ga-k">Generalsfähigkeit</span></div><p>${u.abil.text}</p></div>`:''}</section>`;
   }
-  if(rifOf(sl)) html+=`<section class="pu-unit"><div class="pu-head"><span class="pu-fig army ${side}">${RIFLEMAN_FACTION[side]||RIFLEMAN}</span><h4>${rifOf(sl)} Gewehrschützen${sl.units.length?'':(()=>{ const n=armies[side].filter(x=>!x.veh&&!x.units.length).length; return `<small class="pop-sub">${n} Trupp${n===1?'':'s'}</small>`; })()}</h4></div>${weaponTable(['Gewehr'])}</section>`;
-  $('pop-k').textContent=(rifOf(sl)?'Trupp':'Spezialeinheit')+' · Waffenwerte aus dem Regelwerk'; $('pop-t').textContent=sl.units.length?sl.units.map(u=>u.name).join(' & '):`${rifOf(sl)} Gewehrschützen`;
-  $('pop-d').hidden=true; $('pop-body').innerHTML=html; markPen($('pop-body')); $('pop').classList.add('wide','nohead'); $('pop').hidden=false; $('pop-x').focus();
+  if(rifOf(sl)) html+=`<section class="pu-unit"><div class="pu-head${SOLO}"><span class="pu-fig army ${side}">${RIFLEMAN_FACTION[side]||RIFLEMAN}</span><h4>${rifOf(sl)} Gewehrschützen${sl.units.length?'':(()=>{ const n=armies[side].filter(x=>!x.veh&&!x.units.length).length; return `<small class="pop-sub">${n} Trupp${n===1?'':'s'}</small>`; })()}</h4></div>${weaponTable(['Gewehr'])}</section>`;
+  const nP=armies[side].filter(x=>!x.veh&&!x.units.length).length, sub=sl.units.length?(rifOf(sl)?'Trupp':'Spezialeinheit'):`${nP} Trupp${nP===1?'':'s'}`;
+  $('pop-k').textContent=''; $('pop-t').innerHTML=(sl.units.length?sl.units.map(u=>u.name).join(' & '):`${rifOf(sl)} Gewehrschützen`)+`<small class="pop-sub">${sub}</small>`;   /* Name + Art oben links in der Ecke, wie bei den Fahrzeugen */
+  $('pop-d').hidden=true; $('pop-body').innerHTML=html; markPen($('pop-body')); $('pop').classList.add('wide'); $('pop').classList.remove('nohead'); $('pop').hidden=false; $('pop-x').focus();
 }
 document.addEventListener('click',e=>{ if(e.target.closest('.gabil')) return; const s=e.target.closest('.slot[data-squad]'); if(s) openSquad(s.dataset.side,+s.dataset.squad); });
 document.addEventListener('keydown',e=>{ const s=e.target.closest&&e.target.closest('.slot[data-squad]'); if(s&&!e.target.closest('.gabil')&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openSquad(s.dataset.side,+s.dataset.squad); } });

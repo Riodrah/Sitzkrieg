@@ -471,7 +471,7 @@ const SOUND_OF = { rif: 'gewehr', sniper: 'scharf', shotgun: 'schrot', mg: 'mg',
 let lastSlot = null;   // zuletzt angetippter Armee-Eintrag (für das Fahrzeug-Popup)
 document.addEventListener('click', e => { if (e.target.closest('.slot[data-squad]')) lastSlot = null; const s = e.target.closest('.slot[data-veh]'); if (s) lastSlot = { key: s.dataset.veh, side: s.closest('.army')?.classList.contains('al') ? 'al' : 'de', t: performance.now(), el: s }; }, true);
 // Fahrzeug-Popup? Nur wenn der letzte Klick ein Fahrzeug war UND das Popup gerade ein Fahrzeug zeigt (schnelles Durchklicken: kein altes Bild)
-const vehPop = ls => !!ls && performance.now() - ls.t < 1500 && !!document.querySelector('#pop-t .pop-sub');
+const vehPop = ls => !!ls && performance.now() - ls.t < 1500 && !!document.querySelector('#pop-t .pop-sub.veh');
 async function popupTurntable() {
   const popEl = document.getElementById('pop'); if (!popEl || popEl.hidden) { pop3 = null; return; }
   if (lite()) {   // 2D-Modus: keine Drehbühne; beim Fahrzeug stattdessen das kleine Bild aus der Übersicht oben ins Popup
