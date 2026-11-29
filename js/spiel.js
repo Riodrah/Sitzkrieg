@@ -150,7 +150,7 @@ function cardHTML(c){
   const A=ART_FACTION[c.side]||ART, RIF=RIFLEMAN_FACTION[c.side]||RIFLEMAN, F=FACTIONS[c.side];
   let art='', name='', sub='', body='', notes='', artCls='';
   if(c.kind==='rif'){
-    art=RIF.repeat(RIFLEMEN); artCls='five'; name='Gewehrschützen'; if(c.n) sub=`Trupp ${c.n} von ${c.of}`;
+    art=RIF.repeat(RIFLEMEN); artCls='five'; name='Gewehrschützen'; if(c.n){ const al=armyCards(c.side).filter(x=>x.kind==='rif').map(x=>x.id), k=al.indexOf(c.id); sub=k>=0?`Trupp ${k+1} von ${al.length}`:`Trupp ${c.n} von ${c.of}`; }   // zählt nur noch lebende Trupps (Totenkopf)
     body=weaponTable(['Gewehr']);
   } else if(c.kind==='spec'){
     const u=c.unit;
