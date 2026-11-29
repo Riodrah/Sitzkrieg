@@ -626,7 +626,7 @@ function tiger(side) {
   P(tur, CY(.008, .016, 1.1, 6), K, -.55, .98, .25, .1, 0, .15);                                    // Antenne
   const br = G(); br.position.set(.55, .22, 0); tur.add(br);
   P(br, RB(.18, .38, .74, .04), BR, 0, 0, 0); P(br, RB(.06, .34, .7, .02), SA, -.08, 0, 0);          // Blende
-  const seg = [[.2, .3, BR, .1], [.5, .3, GN, .085], [.8, .25, BR, .075], [1.05, .3, GN, .07], [1.35, .3, SA, .07], [1.65, .3, GN, .07], [1.95, .3, SA, .07]];
+  const seg = [[.04, .46, BR, .1], [.5, .3, GN, .085], [.8, .25, BR, .075], [1.05, .3, GN, .07], [1.35, .3, SA, .07], [1.65, .3, GN, .07], [1.95, .3, SA, .07]];
   for (const [x, len, c, r] of seg) P(br, CY(r, r, len, 18), c, x + len / 2, 0, 0, 0, 0, HALF);   // gestreiftes Rohr
   P(br, CY(.12, .12, .1, 18), BR, 2.15, 0, 0, 0, 0, HALF); P(br, CY(.12, .12, .1, 18), BR, 2.32, 0, 0, 0, 0, HALF); P(br, CY(.07, .07, .08, 14), BR, 2.24, 0, 0, 0, 0, HALF);   // Mündungsbremse
   for (const s of [-1, 1]) P(br, RB(.16, .06, .02, .005), K, 2.24, 0, s * .1);
