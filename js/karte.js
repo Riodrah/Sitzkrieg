@@ -301,7 +301,7 @@ $('fab').onclick=()=>{ if(document.body.classList.contains('on-mission')){ genAr
 const SIZE_KEEP={};
 document.querySelectorAll('.seg button[data-size]').forEach(b=>b.onclick=()=>{
   const from=$('size').value, to=b.dataset.size; if(from===to) return;
-  if(current) SIZE_KEEP[from]={seed:current.seed, de:armies.de, al:armies.al, spiel:window.spielGet?spielGet():null};
+  if(current) SIZE_KEEP[from]={seed:current.seed, de:armies.de, al:armies.al, spiel:window.spielGet?spielGet(true):null};
   $('size').value=to; try{ localStorage.setItem('sitzkrieg-size',to); }catch(e){}
   const k=SIZE_KEEP[to];
   if(k){ run(k.seed); armies.de=k.de; armies.al=k.al; renderArmy('de'); renderArmy('al'); if(k.spiel&&window.spielSet) spielSet(k.spiel); else if(window.spielReset) spielReset(); }

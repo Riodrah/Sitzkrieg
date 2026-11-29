@@ -115,5 +115,5 @@ let standT=null;
 window.saveStand=function(){ clearTimeout(standT); standT=setTimeout(()=>{ try{
   const keep={...SIZE_KEEP}; if(current) keep[$('size').value]={seed:current.seed,de:armies.de,al:armies.al};
   localStorage.setItem('sitzkrieg-stand',JSON.stringify({size:$('size').value,seed:current?current.seed:null,armies:{de:armies.de,al:armies.al},keep,
-    spiel:window.spielGet?spielGet():null}));
+    spiel:window.spielGet?spielGet(true):null}));
 }catch(e){} },200); };

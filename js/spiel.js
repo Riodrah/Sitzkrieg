@@ -351,8 +351,8 @@ function render(){
   nb.title=locked?'Dein Freund ist dran':'Nächste Karte aufdecken';
 }
 window.renderSpiel=render;
-window.spielGet=()=>({round:S.round,deck:S.deck,cur:S.cur,newRound:S.newRound,end:S.end,played:S.played});
-window.spielSet=o=>{ if(!o) return; S.round=o.round; S.deck=o.deck||[]; S.cur=o.cur||null; S.newRound=!!o.newRound; S.end=(typeof o.end==='number'&&o.end>=-1)?o.end:null; S.played=Array.isArray(o.played)?o.played:(S.cur&&S.cur.kind==='veh'?[S.cur.side+':'+S.cur.key]:[]); S.sig=sigNow(); render(); };
+window.spielGet=withHist=>({round:S.round,deck:S.deck,cur:S.cur,newRound:S.newRound,end:S.end,played:S.played,dead:S.dead||[],...(withHist?{hist:HIST.slice(-40)}:{})});   // hist nur beim Speichern auf dem Gerät (Zurück geht auch nach Neuladen)
+window.spielSet=o=>{ if(!o) return; S.round=o.round; S.deck=o.deck||[]; S.cur=o.cur||null; S.newRound=!!o.newRound; S.end=(typeof o.end==='number'&&o.end>=-1)?o.end:null; S.played=Array.isArray(o.played)?o.played:(S.cur&&S.cur.kind==='veh'?[S.cur.side+':'+S.cur.key]:[]); S.dead=Array.isArray(o.dead)?o.dead:[]; if(Array.isArray(o.hist)){ HIST.length=0; HIST.push(...o.hist); } S.sig=sigNow(); render(); };
 if(typeof STAND!=='undefined'&&STAND&&STAND.spiel&&STAND.spiel.deck) spielSet(STAND.spiel);
 render();
 })();
