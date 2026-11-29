@@ -320,7 +320,7 @@ function roundBanner(n){
 function render(){
   const el=$('tab-spiel'); if(!el) return;
   if(S.sig!==sigNow()) reset();
-  setTimeout(checkOver,1500);   // Spielende? (nach der Kartenanimation)
+  setTimeout(checkOver,1500); if(S.cur&&S.cur.side) try{ lastSide=S.cur.side; }catch(e){}   // Spielende? (nach der Kartenanimation)
   const info=S.end!==null?(S.end<0?'':`Missionsziel ${S.end+1} von ${objList().length}`):`<b>Runde ${S.round}</b><span class="sep"> · </span>noch ${S.deck.length} Karte${S.deck.length===1?'':'n'} im Deck`;
   let card=S.end!==null?endHTML():(S.cur?cardHTML(S.cur):'');
   if(card&&info){ const k=card.indexOf('</div>',card.indexOf('class="gc-top"')); card=card.slice(0,k)+`<span class="gc-info">${info}</span>`+card.slice(k); }
@@ -362,8 +362,9 @@ function freeSpecials(side){ const used=new Set(aliveCards(side).filter(c=>c.kin
 function modal(html,cls=''){ const m=document.createElement('div'); m.className='modal sk-modal '+cls; m.innerHTML='<div class="pop-card"><button class="sec pop-x" type="button" aria-label="Schließen">✕</button>'+html+'</div>';
   m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.pop-x')) m.remove(); }); document.body.appendChild(m); return m; }
 function artOf(side,key){ if(key==='rif') return (typeof RIFLEMAN_FACTION!=='undefined'&&RIFLEMAN_FACTION[side])||(typeof RIFLEMAN!=='undefined'?RIFLEMAN:''); const A=(typeof ART_FACTION!=='undefined'&&ART_FACTION[side])||(typeof ART!=='undefined'?ART:{}); return A[key]||''; }
+let lastSide='de';
 window.spielPlus=()=>{
-  let side=S.cur&&S.cur.side||'de';
+  let side=S.cur&&S.cur.side||lastSide;   // Team der gezeigten Karte (am Rundenende: zuletzt gezeigte Einheit)
   const m=modal('<h3>Nachschub anfordern</h3><div class="sk-sides"></div><div class="sk-choice"></div>','sk-plus');
   const draw2=()=>{
     const rif=aliveCards(side).filter(c=>c.kind==='rif').length, free=freeSpecials(side), canRif=rif<MAX_RIF_SQUADS;
