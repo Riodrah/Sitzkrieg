@@ -318,6 +318,7 @@ function roundBanner(n){
 function render(){
   const el=$('tab-spiel'); if(!el) return;
   if(S.sig!==sigNow()) reset();
+  setTimeout(checkOver,1500);   // Spielende? (nach der Kartenanimation)
   const info=S.end!==null?(S.end<0?'':`Missionsziel ${S.end+1} von ${objList().length}`):`<b>Runde ${S.round}</b><span class="sep"> · </span>noch ${S.deck.length} Karte${S.deck.length===1?'':'n'} im Deck`;
   let card=S.end!==null?endHTML():(S.cur?cardHTML(S.cur):'');
   if(card&&info){ const k=card.indexOf('</div>',card.indexOf('class="gc-top"')); card=card.slice(0,k)+`<span class="gc-info">${info}</span>`+card.slice(k); }
@@ -350,6 +351,61 @@ function render(){
   if(window.diceTurn) diceTurn(turn);
   nb.title=locked?'Dein Freund ist dran':'Nächste Karte aufdecken';
 }
+
+// ===== Blaues Plus: Verstärkung (kommt ab der nächsten Runde ins Deck) =====
+const SIDE_NAME={de:'Deutsche',al:'Alliierte'}, PL={de:'Deutschen',al:'Alliierten'}, MAX_RIF_SQUADS=10;
+const aliveCards=side=>armyCards(side);   // armyCards lässt ausgeschiedene Einheiten schon weg
+function freeSpecials(side){ const used=new Set(aliveCards(side).filter(c=>c.kind==='spec').map(c=>c.unit.key));
+  return (typeof SPECIALS!=='undefined'?SPECIALS:[]).filter(p=>p.key!=='general'&&!used.has(p.key)); }
+function modal(html,cls=''){ const m=document.createElement('div'); m.className='modal sk-modal '+cls; m.innerHTML='<div class="pop-card"><button class="sec pop-x" type="button" aria-label="Schließen">✕</button>'+html+'</div>';
+  m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.pop-x')) m.remove(); }); document.body.appendChild(m); return m; }
+function artOf(side,key){ if(key==='rif') return (typeof RIFLEMAN_FACTION!=='undefined'&&RIFLEMAN_FACTION[side])||(typeof RIFLEMAN!=='undefined'?RIFLEMAN:''); const A=(typeof ART_FACTION!=='undefined'&&ART_FACTION[side])||(typeof ART!=='undefined'?ART:{}); return A[key]||''; }
+window.spielPlus=()=>{
+  let side=S.cur&&S.cur.side||'de';
+  const m=modal('<small class="pop-kat">Verstärkung</small><h3>Nachschub anfordern</h3><div class="sk-sides"></div><div class="sk-choice"></div><p class="sk-note">Neue Einheiten kommen ab der nächsten Runde ins Deck.</p>','sk-plus');
+  const draw2=()=>{
+    const rif=aliveCards(side).filter(c=>c.kind==='rif').length, free=freeSpecials(side), canRif=rif<MAX_RIF_SQUADS;
+    m.querySelector('.sk-sides').innerHTML=['de','al'].map(sd=>'<button type="button" class="sec'+(sd===side?' on':'')+'" data-sd="'+sd+'">'+SIDE_NAME[sd]+'</button>').join('');
+    m.querySelector('.sk-choice').innerHTML=
+      '<button type="button" class="sk-opt" data-add="rif"'+(canRif?'':' disabled')+'><span class="sk-art">'+artOf(side,'rif')+'</span><b>5 Gewehrschützen</b><small>'+(canRif?rif+' von '+MAX_RIF_SQUADS+' Trupps':'Limit von '+MAX_RIF_SQUADS+' Trupps erreicht')+'</small></button>'+
+      '<button type="button" class="sk-opt" data-add="spec"'+(free.length?'':' disabled')+'><span class="sk-art sk-q">?</span><b>Spezialtrupp</b><small>'+(free.length?'zufällig aus '+free.length+' freien':'keine freie Spezialeinheit')+'</small></button>';
+  };
+  draw2();
+  m.addEventListener('click',e=>{ const sd=e.target.closest('[data-sd]'); if(sd){ side=sd.dataset.sd; draw2(); return; }
+    const b=e.target.closest('.sk-opt'); if(!b||b.disabled) return;
+    if(b.dataset.add==='rif'){ armies[side].push({veh:false,rif:typeof RIFLEMEN!=='undefined'?RIFLEMEN:5,units:[]}); done(m,side,'5 Gewehrschützen',artOf(side,'rif')); return; }
+    // Spezialtrupp: kurz durch die freien Einheiten „würfeln“, dann eine zeigen
+    const free=freeSpecials(side); if(!free.length) return; const pick=free[Math.floor(Math.random()*free.length)];
+    const ch=m.querySelector('.sk-choice'); ch.innerHTML='<div class="sk-roll"><span class="sk-art"></span><b></b></div>'; const art=ch.querySelector('.sk-art'), nm=ch.querySelector('b');
+    let i=0; const seq=[...free].sort(()=>Math.random()-.5); const steps=Math.max(8,seq.length*2);
+    const tick=()=>{ const u=i<steps-1?seq[i%seq.length]:pick; art.innerHTML=artOf(side,u.key); nm.textContent=u.name; try{ if(typeof Sounds!=='undefined') Sounds.play('dice',.9+Math.random()*.3,.5); }catch(er){}
+      if(++i<steps) setTimeout(tick,60+i*14); else { ch.querySelector('.sk-roll').classList.add('hit'); armies[side].push({veh:false,rif:0,units:[{...pick}]}); setTimeout(()=>done(m,side,pick.name,null,true),900); } };
+    tick();
+  });
+};
+function done(m,side,name,art,keep){ if(typeof renderArmy==='function') renderArmy(side); if(window.netChanged) netChanged(); else if(window.saveStand) saveStand();
+  try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){}
+  const ch=m.querySelector('.sk-choice'); if(!keep) ch.innerHTML='<div class="sk-roll hit"><span class="sk-art">'+(art||'')+'</span><b>'+name+'</b></div>';
+  ch.insertAdjacentHTML('beforeend','<p class="sk-ok">✔ '+name+' kommt ab der nächsten Runde für die '+PL[side]+' ins Deck.</p>');
+  m.querySelector('.sk-sides').remove(); }
+
+// ===== Spielende: eine Seite hat nur noch 3 oder weniger Karten =====
+let overShown='';
+function checkOver(){
+  if(!S.deck) return; const n={de:aliveCards('de').length,al:aliveCards('al').length};
+  const loser=n.de<=3?'de':n.al<=3?'al':''; if(!loser){ overShown=''; return; } if(overShown===loser) return; overShown=loser;
+  const winner=loser==='de'?'al':'de', me=window.mySide?mySide():'', live=window.lobbyLive&&lobbyLive();
+  const won=!(live&&me)||me===winner, show=live&&me?me:winner;
+  document.querySelector('.sk-over')?.remove();
+  const m=modal(won
+    ? '<div class="sk-flag sk-'+winner+'"><span class="sk-pole"></span><span class="sk-cloth">'+(EMB[winner]||'')+'</span></div><h3 class="sk-big">Sieg!</h3><p class="sk-sub">Die '+PL[winner]+' haben gewonnen.</p>'
+    : '<div class="sk-flag sk-lost sk-'+show+'"><span class="sk-pole"></span><span class="sk-cloth">'+(EMB[show]||'')+'</span></div><h3 class="sk-big">Verloren</h3><p class="sk-sub">Die '+PL[show]+' haben nur noch '+n[show]+' Karten.</p>',
+    'sk-over '+(won?'won':'lost'));
+  m.querySelector('.pop-card').insertAdjacentHTML('beforeend','<div class="sk-btns"><button type="button" class="sec" data-o="back">← Zurück</button><button type="button" class="sec" data-o="new">Neues Spiel</button></div>');
+  m.addEventListener('click',e=>{ const b=e.target.closest('[data-o]'); if(!b) return; m.remove(); if(b.dataset.o==='back'){ overShown=''; undo(); } else if(typeof genArmies==='function') genArmies(); });
+  try{ if(typeof Sounds!=='undefined') won?drumRoll():Sounds.play('explosion',.7,.7); }catch(er){}
+}
+
 window.renderSpiel=render;
 window.spielGet=withHist=>({round:S.round,deck:S.deck,cur:S.cur,newRound:S.newRound,end:S.end,played:S.played,dead:S.dead||[],...(withHist?{hist:HIST.slice(-40)}:{})});   // hist nur beim Speichern auf dem Gerät (Zurück geht auch nach Neuladen)
 window.spielSet=o=>{ if(!o) return; S.round=o.round; S.deck=o.deck||[]; S.cur=o.cur||null; S.newRound=!!o.newRound; S.end=(typeof o.end==='number'&&o.end>=-1)?o.end:null; S.played=Array.isArray(o.played)?o.played:(S.cur&&S.cur.kind==='veh'?[S.cur.side+':'+S.cur.key]:[]); S.dead=Array.isArray(o.dead)?o.dead:[]; if(Array.isArray(o.hist)){ HIST.length=0; HIST.push(...o.hist); } S.sig=sigNow(); render(); };
@@ -365,7 +421,7 @@ let lpT=[], lpSkip=false;
 function lpStop(){ lpT.forEach(clearTimeout); lpT=[]; const b=$('sp-next'); if(b) b.classList.remove('lp-1','lp-2'); }
 const SKULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.2-8 7.3 0 2.4 1.2 4.4 3 5.6V19c0 .6.4 1 1 1h1.5v-2h1v2h3v-2h1v2H16c.6 0 1-.4 1-1v-3.1c1.8-1.2 3-3.2 3-5.6C20 6.2 16.4 3 12 3z" fill="#111"/><circle cx="8.8" cy="11" r="2.1" fill="#d23a2a"/><circle cx="15.2" cy="11" r="2.1" fill="#d23a2a"/><path d="M12 13.2l-1.2 2.3h2.4z" fill="#d23a2a"/></svg>';
 const FAN=[   // Reihenfolge von oben nach links
-  {k:'plus', cls:'f-plus', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', t:'Plus'},
+  {k:'plus', cls:'f-plus', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', t:'Verstärkung anfordern'},
   {k:'back', cls:'f-back', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>', t:'Eine Karte zurück'},
   {k:'skull', cls:'f-skull', html:SKULL, t:'Einheit ausscheiden lassen'},
   {k:'extra', cls:'f-extra', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/></svg>', t:'Noch frei'}];
@@ -392,6 +448,7 @@ document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest
     if(gc){ const h=document.createElement('span'); h.className='bullet-hole'; h.style.left=(30+Math.random()*40)+'%'; h.style.top=(18+Math.random()*22)+'%'; h.style.setProperty('--r',(Math.random()*360)+'deg'); gc.appendChild(h);
       setTimeout(()=>gc.classList.add('k-red'),180); setTimeout(()=>gc.classList.add('k-fall'),650); }
     setTimeout(()=>{ killing=false; if(window.spielKill) spielKill(); },gc?1400:0); return; }
+  if(b.dataset.f==='plus'){ fanClose(); if(window.spielPlus) setTimeout(spielPlus,250); return; }
   if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }
   else { try{ if(typeof Sounds!=='undefined') Sounds.play('button'); }catch(er){} }   // Plus, Totenkopf, freier Knopf: Funktion folgt
 },true);

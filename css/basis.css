@@ -342,3 +342,43 @@ body .sp-fan.closing button.sp-fbtn{transform:translate(0,0) scale(.75) rotate(9
 .gcard.k-fall{animation:kFall .75s cubic-bezier(.5,0,.9,.4) forwards!important}
 @keyframes kFall{0%{transform:none;opacity:1}20%{transform:translateY(-12px) rotate(-3deg)}100%{transform:translateY(120vh) rotate(14deg);opacity:.9}}
 @media (prefers-reduced-motion:reduce){ .gcard.k-fall{animation:none;opacity:.3} }
+
+/* Verstärkung (blaues Plus) */
+.sk-modal{z-index:9500}
+.sk-modal .pop-card h3{color:#efe3b4}
+.sk-sides{display:flex;gap:8px;margin:4px 0 12px}
+.sk-sides button{flex:1;padding:6px 8px;font-size:.9rem}
+body .sk-sides button.sec.on{background:var(--stamp)!important;color:#fff3e0!important;transform:translateY(1px)}
+.sk-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sk-opt{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:12px 8px!important;min-height:150px;cursor:pointer}
+.sk-opt[disabled]{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+.sk-opt b{font-family:var(--head);text-transform:uppercase;letter-spacing:.05em}
+.sk-opt small{font-size:.75rem;opacity:.85}
+.sk-art{display:flex;align-items:center;justify-content:center;height:80px;width:100%}
+.sk-art :is(svg,img){height:100%;width:auto;max-width:100%}
+.sk-q{font:900 3.4rem var(--head);color:#efe3b4}
+.sk-roll{grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px}
+.sk-roll .sk-art{height:130px}
+.sk-roll b{font-family:var(--head);font-size:1.4rem;text-transform:uppercase;letter-spacing:.06em;color:#efe3b4}
+.sk-roll.hit{animation:skHit .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes skHit{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.sk-ok{grid-column:1 / -1;margin:4px 0 0;text-align:center;font-weight:700;color:#9fd06a}
+.sk-note{margin:12px 0 0;font-size:.8rem;opacity:.8}
+/* Spielende: Sieg / Verloren */
+.sk-over .pop-card{text-align:center;max-width:380px}
+.sk-big{font-size:3rem!important;margin:8px 0 2px!important;letter-spacing:.1em!important}
+.sk-over.won .sk-big{color:#ffd34a!important;text-shadow:3px 3px 0 #1b1d14}
+.sk-over.lost .sk-big{color:#c0201a!important}
+.sk-sub{margin:0 0 14px;font-weight:700}
+.sk-btns{display:flex;gap:10px;justify-content:center}
+.sk-flag{position:relative;height:150px;width:190px;margin:0 auto}
+.sk-pole{position:absolute;left:30px;top:0;bottom:0;width:7px;border-radius:4px;background:linear-gradient(90deg,#8a6a3a,#5a4020);box-shadow:1px 1px 0 #1b1d14}
+.sk-pole::before{content:"";position:absolute;left:-4px;top:-8px;width:15px;height:15px;border-radius:50%;background:#d8a63a;border:2px solid #1b1d14}
+.sk-cloth{position:absolute;left:37px;top:6px;width:130px;height:86px;display:flex;align-items:center;justify-content:center;border:3px solid #1b1d14;border-left:0;transform-origin:0 50%;animation:skWave 1.6s ease-in-out infinite alternate}
+.sk-de .sk-cloth{background:linear-gradient(#8e959c,#5e666e)} .sk-al .sk-cloth{background:linear-gradient(#7d8848,#525a2c)}
+.sk-cloth svg{width:64px!important;height:64px!important;filter:drop-shadow(1px 1px 0 #1b1d14)}
+@keyframes skWave{0%{transform:skewY(-4deg) scaleX(1)}50%{transform:skewY(3deg) scaleX(.96)}100%{transform:skewY(-2deg) scaleX(1.02)}}
+.sk-flag.sk-lost .sk-cloth{top:52px;transform:rotate(14deg);animation:none;filter:grayscale(.7) brightness(.7);clip-path:polygon(0 0,100% 0,88% 30%,100% 55%,80% 100%,0 100%)}
+.sk-over.won .pop-card{animation:skWin .6s cubic-bezier(.3,1.6,.5,1)!important}
+@keyframes skWin{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.sk-flag.sk-lost{height:180px}
