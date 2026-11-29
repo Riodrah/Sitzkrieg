@@ -1,7 +1,7 @@
 // ===================== Spiel-Tab: Befehlsdeck (Normal) =====================
 (function(){
 // Deck: JEDE Einheit der Armee kommt pro Runde genau 1 mal dran (jeder Gewehrschützen-Trupp, jede Spezialeinheit, jedes Fahrzeug)
-const S={round:1,deck:[],cur:null,newRound:false,sig:'',end:null,played:[]};   // played: IDs der Einheiten, die diese Runde schon dran waren   // end: Seite des Rundenende-Bildschirms (null = normale Karten)
+const S={round:1,deck:[],cur:null,newRound:false,sig:'',end:null,played:[],dead:[]};   // dead: IDs ausgeschiedener Einheiten (Totenkopf) – kommen nie wieder ins Deck   // played: IDs der Einheiten, die diese Runde schon dran waren   // end: Seite des Rundenende-Bildschirms (null = normale Karten)
 const sigNow=()=>$('size').value;   // Deck startet nur neu bei neuer Größe ohne eigenes Deck oder beim Gedrückthalten von „Neue Karte“
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 // Alle Karten einer Seite aus der Armee (feste ID je Einheit, damit Neu-Würfeln mitten in der Runde sauber abgeglichen werden kann)
@@ -15,14 +15,14 @@ function armyCards(side){
     else if(x.units&&x.units.length) c={side,kind:'spec',unit:x.units[0]};
     else continue;
     const base=c.kind==='veh'?'v:'+c.key:c.kind==='rif'?'r':'s:'+c.unit.key; cnt[base]=(cnt[base]||0)+1;
-    c.id=side+':'+base+'#'+cnt[base]; out.push(c);
+    c.id=side+':'+base+'#'+cnt[base]; if(!(S.dead||[]).includes(c.id)) out.push(c);
   }
   return out;
 }
 // Abwechselnd Deutsche und Alliierte: jede Seite wird für sich gemischt, dann im Reißverschluss zusammengelegt.
 function zip(per,first){ const out=[]; let nx=first; while(per.de.length||per.al.length){ if(per[nx].length) out.push(per[nx].shift()); nx=nx==='de'?'al':'de'; } return out; }
 function buildDeck(){ return zip({de:shuffle(armyCards('de')),al:shuffle(armyCards('al'))}, Math.random()<.5?'de':'al'); }
-function reset(){ S.round=1; S.deck=buildDeck(); S.cur=null; S.newRound=false; S.end=null; S.played=[]; S.sig=sigNow(); takeCard(); }   // erste Karte liegt gleich offen: wer drückt, gibt ab
+function reset(){ S.dead=[]; S.round=1; S.deck=buildDeck(); S.cur=null; S.newRound=false; S.end=null; S.played=[]; S.sig=sigNow(); takeCard(); }   // erste Karte liegt gleich offen: wer drückt, gibt ab
 // Armee hat sich geändert: Deck abgleichen – wer diese Runde schon dran war, kommt nicht nochmal; fehlende Einheiten werden eingemischt,
 // Einheiten, die es nicht mehr gibt, fliegen raus.
 function syncDeck(){
@@ -44,6 +44,9 @@ window.spielArmies=()=>{ if(S.sig!==sigNow()) return render();
 // Verlauf für „Zurück“ (Pfeil 4 s gedrückt halten): Spielstand vor jedem Aufdecken merken
 const HIST=[];
 window.spielUndo=()=>undo();
+// Totenkopf: gezeigte Einheit scheidet aus (auch für alle kommenden Runden), dann gleich die nächste Karte. Zurück holt sie wieder.
+window.spielKill=()=>{ if(S.end!==null||!S.cur||!S.cur.id) return false; const snap=JSON.stringify(S);
+  S.dead=[...(S.dead||[]),S.cur.id]; S.deck=S.deck.filter(c=>c.id!==S.cur.id); draw(); HIST[HIST.length-1]=snap; return true; };
 function undo(){ if(!HIST.length) return false; Object.assign(S,JSON.parse(HIST.pop())); S.newRound=false; render(); if(window.netChanged) netChanged(); return true; }
 function draw(){
   if($('sp-next')&&$('sp-next').disabled) return;
@@ -351,14 +354,14 @@ render();
 // Trefferwurf/Durchschlag auf der Spielkarte antippen: Tabelle aus dem Regelwerk im Fenster (ohne Zurück-Knopf)
 document.addEventListener('click',e=>{ const p=e.target.closest('#tab-spiel .gcard button.pen'); if(!p||typeof openRef!=='function') return; e.stopPropagation(); openRef(p.dataset.ref,p.dataset.v); popBack=null; document.getElementById('pen-back')?.remove(); $('pop').hidden=false; $('pop-x').focus(); });
 
-// Pfeil 3 s gedrückt halten: ab 1 s wackelt er, nach 3 s springen vier runde Knöpfe heraus (Fächer nach links oben)
+// Pfeil 2 s gedrückt halten: ab 0,5 s wackelt er (ab 1,25 s stärker), nach 2 s springen vier runde Knöpfe heraus (Fächer nach links oben)
 let lpT=[], lpSkip=false;
 function lpStop(){ lpT.forEach(clearTimeout); lpT=[]; const b=$('sp-next'); if(b) b.classList.remove('lp-1','lp-2'); }
 const SKULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.2-8 7.3 0 2.4 1.2 4.4 3 5.6V19c0 .6.4 1 1 1h1.5v-2h1v2h3v-2h1v2H16c.6 0 1-.4 1-1v-3.1c1.8-1.2 3-3.2 3-5.6C20 6.2 16.4 3 12 3z" fill="#111"/><circle cx="8.8" cy="11" r="2.1" fill="#d23a2a"/><circle cx="15.2" cy="11" r="2.1" fill="#d23a2a"/><path d="M12 13.2l-1.2 2.3h2.4z" fill="#d23a2a"/></svg>';
 const FAN=[   // Reihenfolge von oben nach links
   {k:'plus', cls:'f-plus', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', t:'Plus'},
   {k:'back', cls:'f-back', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>', t:'Eine Karte zurück'},
-  {k:'skull', cls:'f-skull', html:SKULL, t:'Totenkopf'},
+  {k:'skull', cls:'f-skull', html:SKULL, t:'Einheit ausscheiden lassen'},
   {k:'extra', cls:'f-extra', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/></svg>', t:'Noch frei'}];
 let fan=null;
 function fanOpen(){
@@ -376,14 +379,15 @@ window.spielFanClose=fanClose;
 document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest('.sp-fbtn');
   if(!b){ if(e.target.closest('.sp-fan')) fanClose(); return; }
   e.stopPropagation(); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+  if(b.dataset.f==='skull'){ if(window.spielKill&&spielKill()){ try{ if(typeof Sounds!=='undefined') Sounds.play('explosion',1.25,.55); }catch(er){} fanClose(); } return; }
   if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }
   else { try{ if(typeof Sounds!=='undefined') Sounds.play('button'); }catch(er){} }   // Plus, Totenkopf, freier Knopf: Funktion folgt
 },true);
 document.addEventListener('keydown',e=>{ if(fan&&e.key==='Escape') fanClose(); });
 document.addEventListener('pointerdown',e=>{ const b=e.target.closest('#sp-next'); if(!b||b.disabled||fan) return; lpStop(); lpSkip=false;
-  lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },1000));
-  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },2000));
-  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([30,30,60]); }catch(er){} fanOpen(); },3000));
+  lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },500));
+  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },1250));
+  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([30,30,60]); }catch(er){} fanOpen(); },2000));
 });
 for(const ev of ['pointerup','pointercancel','pointerleave']) document.addEventListener(ev,e=>{ if(lpT.length&&(!e.target.closest||e.target.closest('#sp-next')||ev!=='pointerleave')) lpStop(); },true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#sp-next')) e.preventDefault(); });   // Handy: kein Menü beim langen Drücken
