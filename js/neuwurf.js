@@ -1,29 +1,9 @@
-// ===================== Neue Karte gedrückt halten: Karte, Armeen und Deck neu =====================
+// ===================== Neues Spiel: Video beim Neu-Würfeln =====================
 (function(){
 const HOLD=900, btn=$('gen'); btn.style.setProperty('--hold',HOLD+'ms');
 // Text in ein span packen, damit er über dem roten Balken liegt
 if(!btn.querySelector('span.gen-l')){ const sp=document.createElement('span'); sp.className='gen-l'; while(btn.firstChild) sp.appendChild(btn.firstChild); btn.appendChild(sp); }
-let t=null, fired=false;
-function stop(){ clearTimeout(t); t=null; btn.classList.remove('charging'); }
-btn.addEventListener('pointerdown',e=>{
-  if(e.button>0) return; fired=false; stop();
-  void btn.offsetWidth; btn.classList.add('charging');
-  t=setTimeout(()=>{
-    t=null; fired=true; btn.classList.remove('charging');
-    btn.classList.remove('fired'); void btn.offsetWidth; btn.classList.add('fired');
-    if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
-    if(typeof Sounds!=='undefined') try{ Sounds.play('dice', nextDiceVariant()); }catch(e){}
-    btn.onclick&&btn.onclick();          // neue Karte (und ggf. Lobby erstellen)
-    genArmies();                          // neue Armeen -> Deck startet neu
-    if(window.spielReset) spielReset();
-    if(window.netChanged) netChanged();
-    showToast('Alles neu: Karte, Armeen und Deck');
-  },HOLD);
-});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>{ if(t) stop(); }));
-btn.addEventListener('contextmenu',e=>e.preventDefault());
-// Nach dem langen Drücken keinen zusätzlichen normalen Klick auslösen
-window.addEventListener('click',e=>{ if(fired && e.target.closest&&e.target.closest('#gen')){ e.stopPropagation(); e.preventDefault(); fired=false; } },true);
+// Gedrückthalten wird nicht mehr gebraucht: ein normaler Klick auf „Neues Spiel“ macht schon alles neu (Karte, Armeen, Deck)
 // ---------- Video beim Neu-Würfeln: grüner Hintergrund wird live entfernt ----------
 let rv=null, rcv=null, rctx=null, rRAF=0, rBox=null;
 function primeReroll(){
