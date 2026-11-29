@@ -305,3 +305,26 @@ html[data-theme="dark"] .re-ort{color:#a9a486}
 @media (prefers-reduced-motion:reduce){ .gp-next.lp-1,.gp-next.lp-2{animation:none;filter:brightness(1.3)} }
 .gp-next.lp-done{animation:lpDone .42s cubic-bezier(.3,1.6,.5,1)}
 @keyframes lpDone{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+
+/* Fächer-Menü am Weiter-Pfeil (3 s gedrückt halten) */
+.gp-next.fan-hidden{transform:scale(.2) rotate(-90deg)!important;opacity:0;pointer-events:none;transition:transform .25s ease,opacity .2s}
+.sp-fan{position:fixed;inset:0;z-index:9000}
+.sp-fan-bg{position:absolute;inset:0;background:radial-gradient(circle at 100% 100%,rgba(0,0,0,.45),rgba(0,0,0,.15) 60%,transparent);opacity:0;transition:opacity .3s}
+.sp-fan.open .sp-fan-bg{opacity:1}
+.sp-fbtn{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%!important;padding:0;display:grid;place-items:center;cursor:pointer;
+  border:3px solid #1b1d14!important;box-shadow:0 4px 0 #1b1d14,0 6px 14px rgba(0,0,0,.5)!important;
+  transform:translate(0,0) scale(.2) rotate(-120deg);opacity:0;
+  transition:transform .42s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*55ms),opacity .2s calc(var(--i)*55ms)}
+.sp-fan.open .sp-fbtn{transform:translate(var(--dx),var(--dy)) scale(1) rotate(0);opacity:1}
+.sp-fan.closing .sp-fbtn{transition:transform .3s cubic-bezier(.6,-.4,.8,.6) calc((3 - var(--i))*40ms),opacity .25s calc((3 - var(--i))*40ms)}
+.sp-fbtn svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sp-fbtn.f-plus{background:radial-gradient(circle at 35% 30%,#7fb4ff,#2a5fc8 70%)!important;color:#fff}
+.sp-fbtn.f-back{background:radial-gradient(circle at 35% 30%,#ffc070,#e07418 70%)!important;color:#fff}
+.sp-fbtn.f-skull{background:radial-gradient(circle at 35% 30%,#ff7a6a,#c0201a 70%)!important}
+.sp-fbtn.f-skull svg{width:40px;height:40px;stroke:none}
+.sp-fbtn.f-extra{background:radial-gradient(circle at 35% 30%,#c8ccc4,#7a7f78 70%)!important;color:#2a2c26}
+.sp-fbtn.f-extra svg{fill:currentColor;stroke:none}
+.sp-fbtn.hit{animation:fanHit .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fanHit{0%{transform:translate(var(--dx),var(--dy)) scale(1)}40%{transform:translate(var(--dx),var(--dy)) scale(1.25)}100%{transform:translate(var(--dx),var(--dy)) scale(1)}}
+@media (max-width:640px){ .sp-fbtn{width:58px;height:58px;margin:-29px 0 0 -29px} .sp-fbtn svg{width:30px;height:30px} }
+@media (prefers-reduced-motion:reduce){ .sp-fbtn,.sp-fan-bg{transition:none!important} }

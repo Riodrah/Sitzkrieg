@@ -351,13 +351,39 @@ render();
 // Trefferwurf/Durchschlag auf der Spielkarte antippen: Tabelle aus dem Regelwerk im Fenster (ohne Zurück-Knopf)
 document.addEventListener('click',e=>{ const p=e.target.closest('#tab-spiel .gcard button.pen'); if(!p||typeof openRef!=='function') return; e.stopPropagation(); openRef(p.dataset.ref,p.dataset.v); popBack=null; document.getElementById('pen-back')?.remove(); $('pop').hidden=false; $('pop-x').focus(); });
 
-// Pfeil lange drücken: ab 1 s wackelt er (ab 2,5 s stärker), nach 4 s geht es eine Karte zurück
+// Pfeil 3 s gedrückt halten: ab 1 s wackelt er, nach 3 s springen vier runde Knöpfe heraus (Fächer nach links oben)
 let lpT=[], lpSkip=false;
 function lpStop(){ lpT.forEach(clearTimeout); lpT=[]; const b=$('sp-next'); if(b) b.classList.remove('lp-1','lp-2'); }
-document.addEventListener('pointerdown',e=>{ const b=e.target.closest('#sp-next'); if(!b||b.disabled) return; lpStop(); lpSkip=false;
+const SKULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.2-8 7.3 0 2.4 1.2 4.4 3 5.6V19c0 .6.4 1 1 1h1.5v-2h1v2h3v-2h1v2H16c.6 0 1-.4 1-1v-3.1c1.8-1.2 3-3.2 3-5.6C20 6.2 16.4 3 12 3z" fill="#111"/><circle cx="8.8" cy="11" r="2.1" fill="#d23a2a"/><circle cx="15.2" cy="11" r="2.1" fill="#d23a2a"/><path d="M12 13.2l-1.2 2.3h2.4z" fill="#d23a2a"/></svg>';
+const FAN=[   // Reihenfolge von oben nach links
+  {k:'plus', cls:'f-plus', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', t:'Plus'},
+  {k:'back', cls:'f-back', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>', t:'Eine Karte zurück'},
+  {k:'skull', cls:'f-skull', html:SKULL, t:'Totenkopf'},
+  {k:'extra', cls:'f-extra', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/></svg>', t:'Noch frei'}];
+let fan=null;
+function fanOpen(){
+  const nb=$('sp-next'); if(!nb||fan) return; const r=nb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=Math.max(100,r.width*1.35);
+  fan=document.createElement('div'); fan.className='sp-fan';
+  fan.innerHTML='<div class="sp-fan-bg"></div>'+FAN.map((f,i)=>{ const a=(270-i*30)*Math.PI/180;   // 270° = oben … 180° = links
+    return `<button type="button" class="sp-fbtn ${f.cls}" data-f="${f.k}" title="${f.t}" aria-label="${f.t}" style="left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*R}px;--dy:${Math.sin(a)*R}px;--i:${i}">${f.html}</button>`; }).join('');
+  document.body.appendChild(fan); nb.classList.add('fan-hidden');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>fan&&fan.classList.add('open')));
+  try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){}
+}
+function fanClose(){ if(!fan) return; const f=fan; fan=null; f.classList.remove('open'); f.classList.add('closing');
+  setTimeout(()=>{ f.remove(); const nb=$('sp-next'); if(nb){ nb.classList.remove('fan-hidden','lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } },380); }
+window.spielFanClose=fanClose;
+document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest('.sp-fbtn');
+  if(!b){ if(e.target.closest('.sp-fan')) fanClose(); return; }
+  e.stopPropagation(); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+  if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }
+  else { try{ if(typeof Sounds!=='undefined') Sounds.play('button'); }catch(er){} }   // Plus, Totenkopf, freier Knopf: Funktion folgt
+},true);
+document.addEventListener('keydown',e=>{ if(fan&&e.key==='Escape') fanClose(); });
+document.addEventListener('pointerdown',e=>{ const b=e.target.closest('#sp-next'); if(!b||b.disabled||fan) return; lpStop(); lpSkip=false;
   lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },1000));
-  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },2500));
-  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([40,40,80]); }catch(er){} if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} const nb=$('sp-next'); if(nb){ nb.classList.remove('lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } } },4000));   // Klick + Knopf einmal kurz groß
+  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },2000));
+  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([30,30,60]); }catch(er){} fanOpen(); },3000));
 });
 for(const ev of ['pointerup','pointercancel','pointerleave']) document.addEventListener(ev,e=>{ if(lpT.length&&(!e.target.closest||e.target.closest('#sp-next')||ev!=='pointerleave')) lpStop(); },true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#sp-next')) e.preventDefault(); });   // Handy: kein Menü beim langen Drücken
