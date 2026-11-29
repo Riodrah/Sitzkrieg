@@ -144,7 +144,7 @@ function genArmies(code){
     for(let i=0;i<400;i++){ armies.al=rollArmy(); if(matches(armies.de,armies.al)){ ok=true; break; } }
   }
   renderArmy('de'); renderArmy('al');
-  if(window.spielArmies) spielArmies();   // Deck bleibt; startet nur beim Gedrückthalten von „Neue Karte“ neu
+  if(window.spielReset) spielReset(); else if(window.spielArmies) spielArmies();   // neue Armeen: Spiel startet neu (Runde 1, neues Deck)
 }
 function setFair(on){
   fairOn=on; try{ localStorage.setItem('sitzkrieg-fair',on?'1':'0'); }catch(e){}

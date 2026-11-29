@@ -36,7 +36,7 @@ function syncDeck(){
   S.deck=zip(per, S.cur?(S.cur.side==='de'?'al':'de'):(kept[0]?kept[0].side:'de'));
 }
 const objList=()=>{ const ms=typeof missionSetup==='function'?missionSetup():null; return ms&&ms.objInfo?ms.objInfo:[]; };
-window.spielReset=()=>{ reset(); render(); };
+window.spielReset=()=>{ reset(); if(typeof HIST!=='undefined') HIST.length=0; render(); if(window.netChanged) netChanged(); };   // auch der Zurück-Verlauf beginnt neu
 // Armeen neu gewürfelt: Deck und Runde bleiben. Fahrzeugkarten von Fahrzeugen, die es nicht mehr gibt, fliegen raus;
 // neue Fahrzeuge kommen ab der nächsten Runde ins Deck.
 window.spielArmies=()=>{ if(S.sig!==sigNow()) return render();
