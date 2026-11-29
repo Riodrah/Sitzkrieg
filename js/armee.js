@@ -219,19 +219,18 @@ document.addEventListener('click',e=>{
 
 // ---------- Popup mit den Fahrzeug-Werten aus dem Regelwerk ----------
 const VEH_SECTION={schwer:'schwerer-panzer',leicht:'leichter-panzer',trans:'transporter',krad:'kraftrad',flieger:'kampfflieger-werte',art:'flakgeschuetz'};
-function openVeh(key,slot){
+function openVeh(key){
   const v=VEHICLES.find(x=>x.key===key); if(!v) return;
   const card=VEH_SECTION[key] && document.getElementById(VEH_SECTION[key]);
-  $('pop-k').textContent='Fahrzeug'; $('pop-t').textContent=v.name;   /* Kopf bleibt für Vorlesen/Zurück, wird aber ausgeblendet: Name steht wie bei den Trupps unter dem Modell */
-  const art=slot&&slot.querySelector('.slot-art'), head=`<div class="pu-head veh-head" data-veh="${key}"><span class="pu-fig veh">${art?art.innerHTML:''}</span><h4>${v.name}<small class="pop-sub">Fahrzeug</small></h4></div>`;
+  $('pop-k').textContent=''; $('pop-t').innerHTML=v.name+'<small class="pop-sub">Fahrzeug</small>';   /* Fahrzeug steht unter dem Namen */
   if(card){
     const c=card.cloneNode(true); c.querySelector('h2')?.remove(); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.querySelectorAll('.rw3d').forEach(n=>n.remove());   /* Regelwerk-Bilder (beide Seiten) nicht mitnehmen: oben erscheint das angetippte Fahrzeug der richtigen Seite */
-    $('pop-body').innerHTML=head; $('pop-body').append(...c.childNodes); $('pop-d').hidden=true; markPen($('pop-body'));
+    $('pop-body').innerHTML=''; $('pop-body').append(...c.childNodes); $('pop-d').hidden=true; markPen($('pop-body'));
   } else { $('pop-body').innerHTML=''; $('pop-d').textContent='Für dieses Fahrzeug gibt es im Regelwerk noch keinen Abschnitt mit Werten.'; $('pop-d').hidden=false; }
-  $('pop').classList.add('wide','nohead'); $('pop').hidden=false; $('pop-x').focus();
+  $('pop').classList.add('wide'); $('pop').classList.remove('nohead'); $('pop').hidden=false; $('pop-x').focus();
 }
-document.addEventListener('click',e=>{ const s=e.target.closest('.slot[data-veh]'); if(s) openVeh(s.dataset.veh,s); });
-document.addEventListener('keydown',e=>{ const s=e.target.closest&&e.target.closest('.slot[data-veh]'); if(s&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openVeh(s.dataset.veh,s); } });
+document.addEventListener('click',e=>{ const s=e.target.closest('.slot[data-veh]'); if(s) openVeh(s.dataset.veh); });
+document.addEventListener('keydown',e=>{ const s=e.target.closest&&e.target.closest('.slot[data-veh]'); if(s&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openVeh(s.dataset.veh); } });
 
 // ---------- Popup mit den Waffenwerten eines Trupps ----------
 const WEAPONS_OF=Object.fromEntries(RULES.spezialeinheiten.map(s=>[s.key,s.waffen]));   // aus js/regeln.js

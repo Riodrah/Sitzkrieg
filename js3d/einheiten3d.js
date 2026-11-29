@@ -471,7 +471,7 @@ const SOUND_OF = { rif: 'gewehr', sniper: 'scharf', shotgun: 'schrot', mg: 'mg',
 let lastSlot = null;   // zuletzt angetippter Armee-Eintrag (für das Fahrzeug-Popup)
 document.addEventListener('click', e => { if (e.target.closest('.slot[data-squad]')) lastSlot = null; const s = e.target.closest('.slot[data-veh]'); if (s) lastSlot = { key: s.dataset.veh, side: s.closest('.army')?.classList.contains('al') ? 'al' : 'de', t: performance.now(), el: s }; }, true);
 // Fahrzeug-Popup? Nur wenn der letzte Klick ein Fahrzeug war UND das Popup gerade ein Fahrzeug zeigt (schnelles Durchklicken: kein altes Bild)
-const vehPop = ls => !!ls && performance.now() - ls.t < 1500 && !!document.querySelector('#pop-body .veh-head');
+const vehPop = ls => !!ls && performance.now() - ls.t < 1500 && !!document.querySelector('#pop-t .pop-sub');
 async function popupTurntable() {
   const popEl = document.getElementById('pop'); if (!popEl || popEl.hidden) { pop3 = null; return; }
   if (lite()) {   // 2D-Modus: keine Drehbühne; beim Fahrzeug stattdessen das kleine Bild aus der Übersicht oben ins Popup
@@ -480,13 +480,12 @@ async function popupTurntable() {
     if (body && art && !body.querySelector('.pic2d')) { const h = document.createElement('div'); h.className = 'turn-host pic2d'; h.append(art.cloneNode(true)); body.prepend(h); }
     return;
   }
-  const isVeh = vehPop(lastSlot);   // Fahrzeug: Bühne immer oben links ins Raster, nicht am kleinen Bild in der Namenszeile
-  let img = isVeh ? null : [...popEl.querySelectorAll('img.f3d')].find(i => URLKEY.has(i.getAttribute('src'))), key, side, host;
+  let img = [...popEl.querySelectorAll('img.f3d')].find(i => URLKEY.has(i.getAttribute('src'))), key, side, host;
   if (img) { [key, side] = URLKEY.get(img.getAttribute('src')); host = img;
     if ((img.clientHeight || 0) < 90) {   // kleines Symbol im Popup: Bühne groß oben drüber
       const body = popEl.querySelector('.pop-card'), first = body && body.querySelector('.pu-unit, #pop-body'); if (!first) return;
       host = body.querySelector('.turn-host'); if (!host) { host = document.createElement('div'); host.className = 'turn-host'; first.before(host); } } }
-  else if (isVeh) {   // Fahrzeug: Bühne oben ins Popup setzen
+  else if (vehPop(lastSlot)) {   // Fahrzeug: Bühne oben ins Popup setzen
     const body = document.getElementById('pop-body'); if (!body || body.querySelector('.turn-host')) return;
     host = document.createElement('div'); host.className = 'turn-host'; body.prepend(host); key = lastSlot.key; side = lastSlot.side;
   } else return;
