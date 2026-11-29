@@ -380,7 +380,8 @@ function fanOpen(){
   try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){}
 }
 function fanClose(){ if(!fan) return; const f=fan; fan=null; f.classList.remove('open'); f.classList.add('closing');
-  setTimeout(()=>{ f.remove(); const nb=$('sp-next'); if(nb){ nb.classList.remove('fan-hidden','lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } },380); }
+  setTimeout(()=>{ const nb=$('sp-next'); if(nb) nb.classList.remove('fan-hidden'); },300);   // Weiter-Knopf taucht auf, während die letzte Kugel hineinrollt
+  setTimeout(()=>{ f.remove(); const nb=$('sp-next'); if(nb){ nb.classList.remove('fan-hidden','lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } },470); }
 window.spielFanClose=fanClose;
 document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest('.sp-fbtn');
   if(!b){ if(e.target.closest('.sp-fan')) fanClose(); return; }

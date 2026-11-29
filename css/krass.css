@@ -48,9 +48,9 @@ h1::before,h1::after{color:#e0573f!important;-webkit-text-stroke:1px var(--ink-k
 @keyframes stampIn{0%{transform:rotate(-14deg) scale(2.2);opacity:0}60%{transform:rotate(-3deg) scale(.92);opacity:1}100%{transform:rotate(-4deg) scale(1)}}
 
 /* ---------- Knöpfe: Tuschekontur + harter Comic-Schatten, sinken beim Drücken ein ---------- */
-button:not(.gp-next):not(.pop-x):not(.wf){border:2.5px solid var(--ink-k)!important;box-shadow:var(--hard-s)!important;
+button:not(.gp-next):not(.pop-x):not(.wf):not(.sp-fbtn){border:2.5px solid var(--ink-k)!important;box-shadow:var(--hard-s)!important;
   transition:transform .07s ease-out,box-shadow .07s ease-out,filter .1s!important}
-button:not(.gp-next):not(.pop-x):not(.wf):not(:disabled):active{transform:translate(3px,3px)!important;box-shadow:0 0 0 var(--ink-k)!important}
+button:not(.gp-next):not(.pop-x):not(.wf):not(.sp-fbtn):not(:disabled):active{transform:translate(3px,3px)!important;box-shadow:0 0 0 var(--ink-k)!important}
 button.big,#gen{font-size:1.25rem!important;letter-spacing:.12em!important;
   background:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px),linear-gradient(#77823f,#454d22)!important;
   color:#fbf2d0!important;text-shadow:2px 2px 0 var(--ink-k);box-shadow:5px 5px 0 var(--ink-k)!important}
