@@ -371,7 +371,7 @@ const FAN=[   // Reihenfolge von oben nach links
   {k:'extra', cls:'f-extra', html:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/></svg>', t:'Noch frei'}];
 let fan=null, killing=false;
 function fanOpen(){
-  const nb=$('sp-next'); if(!nb||fan) return; const r=nb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=Math.max(100,r.width*1.35);
+  const nb=$('sp-next'); if(!nb||fan) return; const r=nb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=Math.max(170,r.width*1.95);   // größere Kugeln mit Abstand
   fan=document.createElement('div'); fan.className='sp-fan';
   fan.innerHTML='<div class="sp-fan-bg"></div>'+FAN.map((f,i)=>{ const a=(270-i*30)*Math.PI/180;   // 270° = oben … 180° = links
     return `<button type="button" class="sp-fbtn ${f.cls}" data-f="${f.k}" title="${f.t}" aria-label="${f.t}" style="left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*R}px;--dy:${Math.sin(a)*R}px;--i:${i}">${f.html}</button>`; }).join('');
