@@ -41,8 +41,13 @@ window.spielReset=()=>{ reset(); render(); };
 // neue Fahrzeuge kommen ab der nächsten Runde ins Deck.
 window.spielArmies=()=>{ if(S.sig!==sigNow()) return render();
   if(S.end===null) syncDeck(); render(); };
+// Verlauf für „Zurück“ (Pfeil 5 s gedrückt halten): Spielstand vor jedem Aufdecken merken
+const HIST=[];
+window.spielUndo=()=>undo();
+function undo(){ if(!HIST.length) return false; Object.assign(S,JSON.parse(HIST.pop())); S.newRound=false; render(); if(window.netChanged) netChanged(); return true; }
 function draw(){
   if($('sp-next')&&$('sp-next').disabled) return;
+  HIST.push(JSON.stringify(S)); if(HIST.length>80) HIST.shift();
   if(S.sig!==sigNow()) reset();
   S.newRound=false;
   // Deck leer: erst das Rundenende (jedes Missionsziel einzeln), danach neue Runde
@@ -306,7 +311,7 @@ function render(){
     ${card||`<p class="gp-info">${info}</p>`}
     <button class="big gp-next" id="sp-next" aria-label="Nächste Karte aufdecken" title="Nächste Karte aufdecken">${ARROW}</button>
   </div>`;
-  $('sp-next').onclick=draw;
+  $('sp-next').onclick=()=>{ if(lpSkip){ lpSkip=false; return; } draw(); };   // nach langem Drücken kein Aufdecken
   const gc=el.querySelector('.gcard');
   if(gc&&typeof markPen==='function') markPen(gc);   // Trefferwurf/Durchschlag antippbar wie im Armee-Popup
   // Neue Karte (oder neuer Rundenende-Bildschirm): kurz umdrehen. Bei bloßem Neuzeichnen (Lobby, Seitenwahl) nicht.
@@ -340,3 +345,14 @@ render();
 
 // Trefferwurf/Durchschlag auf der Spielkarte antippen: Tabelle aus dem Regelwerk im Fenster (ohne Zurück-Knopf)
 document.addEventListener('click',e=>{ const p=e.target.closest('#tab-spiel .gcard button.pen'); if(!p||typeof openRef!=='function') return; e.stopPropagation(); openRef(p.dataset.ref,p.dataset.v); popBack=null; document.getElementById('pen-back')?.remove(); $('pop').hidden=false; $('pop-x').focus(); });
+
+// Pfeil lange drücken: ab 1 s wackelt er (ab 3 s stärker), nach 5 s geht es eine Karte zurück
+let lpT=[], lpSkip=false;
+function lpStop(){ lpT.forEach(clearTimeout); lpT=[]; const b=$('sp-next'); if(b) b.classList.remove('lp-1','lp-2'); }
+document.addEventListener('pointerdown',e=>{ const b=e.target.closest('#sp-next'); if(!b||b.disabled) return; lpStop(); lpSkip=false;
+  lpT.push(setTimeout(()=>{ lpSkip=true; b.classList.add('lp-1'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(er){} },1000));
+  lpT.push(setTimeout(()=>{ b.classList.add('lp-2'); },3000));
+  lpT.push(setTimeout(()=>{ lpStop(); try{ navigator.vibrate&&navigator.vibrate([40,40,80]); }catch(er){} if(window.spielUndo) spielUndo(); },5000));
+});
+for(const ev of ['pointerup','pointercancel','pointerleave']) document.addEventListener(ev,e=>{ if(lpT.length&&(!e.target.closest||e.target.closest('#sp-next')||ev!=='pointerleave')) lpStop(); },true);
+document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#sp-next')) e.preventDefault(); });   // Handy: kein Menü beim langen Drücken
