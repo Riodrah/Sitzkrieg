@@ -280,7 +280,7 @@ const RULES={
   },
   {
    "name": "Unbeugsam",
-   "text": "Der General selbst zählt als Deckung und kann als diese von eigenen Trupps genutzt werden. Der Feind erhält nie Deckung durch ihn."
+   "text": "Der General selbst zählt als Deckung und kann als diese von eigenen Trupps genutzt werden. Der Feind erhält nie Deckung durch ihn. Der General selbst ist auch immer in Deckung."
   }
  ],
  "felderweiterungen": [
