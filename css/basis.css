@@ -393,3 +393,4 @@ body.no-game #tab-gen .bar::after,body.no-game #tab-mission::before,body.no-game
   border:2px dashed currentColor;border-radius:10px;opacity:.75}
 body.no-game #tab-gen .bar::after{content:"Noch keine Karte – tippe auf „🎲 Neues Spiel“."}
 body.no-game #tab-spiel{min-height:0}
+.size-set .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}   /* Normal/Episch oben in den Einstellungen */

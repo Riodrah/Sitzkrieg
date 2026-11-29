@@ -22,7 +22,7 @@
 </script>
 <!-- Schriften fest eingebettet (SIL Open Font License): Stardos Stencil, Special Elite, Courier Prime -->
 <link rel="stylesheet" href="css/schriften.css?v=d0f53fa5cb">
-<link rel="stylesheet" href="css/basis.css?v=24c40a2f46">
+<link rel="stylesheet" href="css/basis.css?v=f47e1de592">
 <link rel="stylesheet" href="css/app.css?v=7e1f9f9b3b">
 
 <link rel="stylesheet" href="css/spiel.css?v=de8a459ae8">
@@ -94,10 +94,6 @@
       <option value="3x6">Normal (3×6)</option>
       <option value="3x8" selected>Episch (3×8)</option>
     </select>
-    <div class="seg" role="group" aria-label="Kartengröße">
-      <button class="sec" data-size="3x6">Normal</button>
-      <button class="sec" data-size="3x8">Episch</button>
-    </div>
     <button class="sec" id="rot">↻ Drehen</button>
   </div>
   <div id="msg"></div>
@@ -109,6 +105,12 @@
 
   <details class="noprint settings">
     <summary>⚙️ Einstellungen</summary>
+    <section class="sgroup size-set"><h3>📐 Kartengröße</h3>
+      <div class="seg" role="group" aria-label="Kartengröße">
+        <button class="sec" data-size="3x6">Normal</button>
+        <button class="sec" data-size="3x8">Episch</button>
+      </div>
+    </section>
     <div class="sgrid">
       <section class="sgroup sg-g">
         <h3>🌲 Grün <span class="ssum" id="sum-g"></span></h3>
