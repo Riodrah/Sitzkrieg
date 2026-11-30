@@ -451,7 +451,7 @@ document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest
     if(gc){ const h=document.createElement('span'); h.className='bullet-hole'; h.style.left=(30+Math.random()*40)+'%'; h.style.top=(18+Math.random()*22)+'%'; h.style.setProperty('--r',(Math.random()*360)+'deg'); gc.appendChild(h);
       setTimeout(()=>gc.classList.add('k-red'),180); setTimeout(()=>gc.classList.add('k-fall'),650); }
     setTimeout(()=>{ killing=false; if(window.spielKill) spielKill(); },gc?1400:0); return; }
-  if(b.dataset.f==='dice'){ fanClose(); if(window.diceOpen) setTimeout(diceOpen,250); return; }
+  if(b.dataset.f==='dice'){ fanClose(); if(window.diceToggle) setTimeout(diceToggle,250); return; }
   if(b.dataset.f==='plus'){ fanClose(); if(window.spielPlus) setTimeout(spielPlus,250); return; }
   if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }
   else { try{ if(typeof Sounds!=='undefined') Sounds.play('button'); }catch(er){} }   // Plus, Totenkopf, freier Knopf: Funktion folgt
