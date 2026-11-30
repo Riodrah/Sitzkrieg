@@ -643,3 +643,4 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 @media (min-width:900px){ #tab-gen #gen{width:280px} #tab-gen details.settings:not([open]){width:280px;margin-left:auto!important;margin-right:auto!important} #tab-gen details.settings:not([open])>summary{justify-content:center;text-align:center} }
 /* Breit-/TV-Ansicht: Zähler direkt neben den Feldnamen statt ganz rechts */
 @media (min-width:900px){ .settings .srow{grid-template-columns:28px minmax(0,290px) 110px;justify-content:start} }
+@media (min-width:900px){ .settings .sgrid{grid-template-columns:repeat(2,max-content);justify-content:start} }   /* Land/Stadt-Kästen nur so breit wie ihr Inhalt */
