@@ -644,4 +644,5 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 /* Breit-/TV-Ansicht: Zähler direkt neben den Feldnamen statt ganz rechts */
 @media (min-width:900px){ .settings .srow{grid-template-columns:28px minmax(0,290px) 110px;justify-content:start} }
 @media (min-width:900px){ .settings .sgrid{grid-template-columns:repeat(2,max-content);justify-content:start} }   /* Land/Stadt-Kästen nur so breit wie ihr Inhalt */
-@media (min-width:900px){ .settings>.size-set,.settings>.army-set{display:inline-block!important;vertical-align:top;width:auto!important;min-width:280px;box-sizing:border-box} .settings>.size-set{margin-right:14px!important} .settings>.size-set,.settings>.army-set{margin-top:6px!important} }   /* Kartengröße und Armee nebeneinander */
+/* Kartengröße und Armee stehen mit Land/Stadt im selben Raster: gleiche Breite, gleiche Abstände, oben gleich hoch */
+.sgrid>.size-set,.sgrid>.army-set{align-self:stretch;margin:0!important}
