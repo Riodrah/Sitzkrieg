@@ -498,5 +498,6 @@ sw.onclick = e => { e.stopPropagation(); on = !on; try { localStorage.setItem(KE
 function apply() { document.body.classList.toggle('map3d-on', on); document.documentElement.classList.toggle('v3d', on); sw.textContent = on ? '3D' : '2D'; sw.title = on ? '3D-Ansicht – tippen für 2D' : '2D-Ansicht – tippen für 3D'; if (on) requestAnimationFrame(build); else if (typeof render === 'function') requestAnimationFrame(() => render()); }   // 2D neu vermessen
 let t = null; new MutationObserver(() => { if (!on) return; clearTimeout(t); t = setTimeout(build, 30); }).observe(map, { childList: true });
 apply();
+document.documentElement.classList.remove('boot');   // Knöpfe stehen jetzt an ihrem Platz
 
 EXT_HOOK.fn = extProp; EXT_HOOK.obj = objDeco;

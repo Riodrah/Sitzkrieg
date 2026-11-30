@@ -18,6 +18,8 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t);
   // 3D-Figuren kommen gleich: alte Zeichnungen bis dahin nicht zeigen (Notfall: nach 12 s doch)
+  // Start: „Neues Spiel“ und „Drehen“ erst zeigen, wenn karte3d.js sie an ihren Platz gesetzt hat (Notfall: nach 12 s doch)
+  document.documentElement.classList.add('boot'); setTimeout(function(){ document.documentElement.classList.remove('boot'); },12000);
   // 3D-Karte gewählt: 2D-Karte von Anfang an verbergen (sonst blitzt sie beim Start kurz auf, bis das 3D-Modul geladen ist)
   try{ if(window.WebGLRenderingContext&&localStorage.getItem('sitzkrieg-3d')==='1') document.documentElement.classList.add('v3d'); }catch(e){}
   if(window.WebGLRenderingContext){ document.documentElement.classList.add('lego3d-wait'); setTimeout(function(){ document.documentElement.classList.remove('lego3d-wait'); if(!document.body.classList.contains('map3d-on')) document.documentElement.classList.remove('v3d'); },12000); } })();
@@ -25,7 +27,7 @@
 <!-- Schriften fest eingebettet (SIL Open Font License): Stardos Stencil, Special Elite, Courier Prime -->
 <link rel="stylesheet" href="css/schriften.css?v=d0f53fa5cb">
 <link rel="stylesheet" href="css/basis.css?v=d30c9b63d8">
-<link rel="stylesheet" href="css/app.css?v=79542291ff">
+<link rel="stylesheet" href="css/app.css?v=0c268f04fe">
 
 <link rel="stylesheet" href="css/spiel.css?v=35853f39d2">
 <link rel="stylesheet" href="css/krass.css?v=7a73145469">
@@ -569,7 +571,7 @@
 <script src="js/krass.js?v=7248b0143c"></script>
 <script src="vendor/gsap.min.js"></script>
 <script type="module" src="js3d/einheiten3d.js?v=c64ecdf9a3"></script>
-<script type="module" src="js3d/karte3d.js?v=0c1c101c0d"></script>
+<script type="module" src="js3d/karte3d.js?v=c287db256c"></script>
 <script>
 // App-Modus: Offline-Speicher aktivieren (nur wenn die Seite über eine Web-Adresse geladen wird)
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
