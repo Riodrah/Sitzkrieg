@@ -403,7 +403,7 @@ const pieceOf = name => typeof PIECES !== 'undefined' ? PIECES.find(x => x.name 
 async function roundEnd() {
   const ic = document.querySelector('#tab-spiel .gcard.rend:not(.refire) .re-ic'); if (!ic || ic.dataset.d3) return; ic.dataset.d3 = '1';
   const name = (ic.parentElement.querySelector('.gc-name')?.textContent || '').replace('⚑', '').trim(), p = pieceOf(name);
-  const key = OBJ_KEY[name] || (p ? 'feld:' + p.key : null); if (!key) return;
+  const key = name === 'Abtrünnige' ? 'feld:flach|Abtrünnige' : OBJ_KEY[name] || (p ? 'feld:' + p.key : null); if (!key) return;
   // sofort ein Standbild zeigen, dann durch die Drehbühne ersetzen
   const slot = ic.querySelector('.re-emo, .re-art'); getPhoto(key, sideOf(key), 260).then(u => { if (slot && slot.isConnected && !ic.querySelector('canvas')) slot.innerHTML = `<img class="fig f3d veh" src="${u}" alt="" draggable="false">`; });
   if (still || !slot || lite()) return;   // 2D-Modus: Standbild

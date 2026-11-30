@@ -35,6 +35,8 @@ function syncDeck(){
   const per={de:kept.filter(c=>c.side==='de'),al:kept.filter(c=>c.side==='al')};
   S.deck=zip(per, S.cur?(S.cur.side==='de'?'al':'de'):(kept[0]?kept[0].side:'de'));
 }
+const AB_ID='abtruennige';
+const hasAb=()=>{ const ms=typeof missionSetup==='function'?missionSetup():null; return !!(ms&&ms.exts&&ms.exts.some(e=>e.name==='Abtrünnige'))&&!(S.dead||[]).includes(AB_ID); };
 const objList=()=>{ const ms=typeof missionSetup==='function'?missionSetup():null; return ms&&ms.objInfo?ms.objInfo:[]; };
 window.spielReset=()=>{ reset(); if(typeof HIST!=='undefined') HIST.length=0; try{ overShown=''; }catch(e){}
   document.querySelectorAll('.sk-modal').forEach(m=>m.remove()); if(window.spielFanClose) spielFanClose(); window.scrollTo&&document.body.classList.contains('on-spiel')&&window.scrollTo({top:0});   // Spiel-Bildschirm ganz zurücksetzen (Sieg-/Nachschub-Fenster, Fächer)
@@ -47,12 +49,13 @@ window.spielArmies=()=>{ if(S.sig!==sigNow()) return render();
 const HIST=[];
 window.spielUndo=()=>undo();
 // Totenkopf: gezeigte Einheit scheidet aus (auch für alle kommenden Runden), dann gleich die nächste Karte. Zurück holt sie wieder.
-window.spielCanKill=()=>S.end===null&&!!S.cur&&!!S.cur.id;
-window.spielKill=()=>{ if(S.end!==null||!S.cur||!S.cur.id) return false; const snap=JSON.stringify(S);
+window.spielCanKill=()=>S.end===-0.5||(S.end===null&&!!S.cur&&!!S.cur.id);
+window.spielKill=()=>{ if(S.end===-0.5){ const snap=JSON.stringify(S); S.dead=[...(S.dead||[]),AB_ID]; draw(); HIST[HIST.length-1]=snap; return true; }   // Abtrünnige ausgeschieden
+  if(S.end!==null||!S.cur||!S.cur.id) return false; const snap=JSON.stringify(S);
   S.dead=[...(S.dead||[]),S.cur.id]; S.deck=S.deck.filter(c=>c.id!==S.cur.id); draw(); HIST[HIST.length-1]=snap; return true; };
 // Zurück blättert nur: ausgeschiedene Einheiten (Totenkopf) bleiben ausgeschieden – ihre Karten werden übersprungen
 function undo(){ const dead=S.dead||[]; let i=HIST.length-1, st=null;
-  for(;i>=0;i--){ const c=JSON.parse(HIST[i]); if(c.cur&&c.cur.id&&dead.includes(c.cur.id)) continue; st=c; break; }
+  for(;i>=0;i--){ const c=JSON.parse(HIST[i]); if(c.cur&&c.cur.id&&dead.includes(c.cur.id)) continue; if(c.end===-0.5&&dead.includes('abtruennige')) continue; st=c; break; }
   if(!st) return false; HIST.length=i;
   st.dead=[...dead]; st.deck=(st.deck||[]).filter(c=>!dead.includes(c.id)); st.played=(st.played||[]).filter(id=>!dead.includes(id));
   Object.assign(S,st); S.newRound=false; render(); if(window.netChanged) netChanged(); return true; }
@@ -65,7 +68,8 @@ function draw(){
   if(!S.deck.length){
     const n=objList().length;
     if(S.end===null){ S.end=-1; S.cur=null; render(); if(window.netChanged) netChanged(); return; }   // -1 = Rauch & Feuer
-    if(S.end!==null && S.end<n-1){ S.end++; render(); if(window.netChanged) netChanged(); return; }
+    const nx=S.end===-1&&hasAb()?-0.5:(S.end<0?0:S.end+1);   // Rauch und Feuer → Abtrünnige → Missionsziele
+    if(S.end!==null && nx<=n-1){ S.end=nx; render(); if(window.netChanged) netChanged(); return; }
     S.end=null; S.round++; S.deck=buildDeck(); S.played=[]; S.newRound=true;
   }
   takeCard(); render(); if(window.netChanged) netChanged();
@@ -107,6 +111,17 @@ const FIRE_ART=`<svg class="fire-art" viewBox="0 0 320 190" aria-hidden="true">
   </g>
   <g fill="#ffcf5a"><circle class="sp sp1" cx="124" cy="96" r="2"/><circle class="sp sp2" cx="204" cy="84" r="2.4"/><circle class="sp sp3" cx="178" cy="62" r="1.8"/><circle class="sp sp4" cx="140" cy="70" r="1.6"/></g>
 </svg>`;
+function abHTML(){
+  const src=document.getElementById('abtruennige'); let txt='';
+  if(src){ const c=src.cloneNode(true); c.querySelector('h2')?.remove(); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); txt=c.innerHTML; }
+  return `<div class="gcard rend reab">
+    <div class="gc-top">★ Rundenende · Runde ${S.round}</div>
+    <div class="re-body">
+      <div class="re-ic"><span class="re-emo">🏴</span></div>
+      <h3 class="gc-name">Abtrünnige</h3>
+      <div class="re-ab">${txt}</div>
+    </div></div>`;
+}
 function fireHTML(){
   return `<div class="gcard rend refire">
     <div class="gc-top">★ Rundenende · Runde ${S.round}</div>
@@ -129,6 +144,7 @@ function objIcon(o){
 }
 window.objIcon=objIcon;
 function endHTML(){
+  if(S.end===-0.5) return abHTML();
   if(S.end<0) return fireHTML();
   const L=objList(), i=S.end, o=L[i]; if(!o) return '';
   const row=objRow(o.name);
