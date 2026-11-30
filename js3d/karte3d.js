@@ -317,7 +317,12 @@ function setup(box) {
       if (L.sway.length || L.sweep.length || L.flutter.length || L.wave.length || L.puffs.length) S3.dirty = true;
     }
     for (const f of S3.flags) { waveFlag(f.userData.cloth, t + (f.userData.ph || 0)); S3.dirty = true; }
-    if (S3.now || (S3.dirty && t - (S3.lastT || 0) > 1 / 31)) { r.render(scene, cam); S3.dirty = S3.now = false; S3.lastT = t; if (S3.warm) { S3.warm = false; S3.dropT0 = performance.now() / 1000; S3.box.style.visibility = ''; } } })();   // Rauch, Fahnen, Bäume: 30 Bilder/s reichen; Drehen/Zoomen sofort
+    if (S3.now || (S3.dirty && t - (S3.lastT || 0) > 1 / 31)) { r.render(scene, cam); S3.dirty = S3.now = false; S3.lastT = t; if (S3.warm) { S3.warm = false; S3.dropT0 = performance.now() / 1000 + DROP_WAIT; S3.box.style.visibility = ''; buildSound(); } } })();   // Rauch, Fahnen, Bäume: 30 Bilder/s reichen; Drehen/Zoomen sofort
+}
+const DROP_WAIT = 1;   // leere Karte 1 s zeigen, dann beginnt der Aufbau
+function buildSound() {   // Bau-Geräusch startet mit dem ersten fallenden Stein und läuft bis zum letzten
+  const drops = S3.drops, end = Math.max(0, ...drops.map(d => d.end || 0));
+  setTimeout(() => { if (S3.drops !== drops || typeof Sounds === 'undefined' || !Sounds.buildStart) return; try { Sounds.buildStart(); Sounds.buildHold(end - .2); } catch (e) { } }, DROP_WAIT * 1000);
 }
 function stepDrops(t) {
   let busy = false;
@@ -465,7 +470,6 @@ function build0() {
       for (const s of dr.sprites) s.visible = false;
     }
     S3.dropT0 = performance.now() / 1000; S3.warm = true; S3.box.style.visibility = 'hidden'; stepDrops(0);   // erst zeigen, wenn das erste Bild fertig ist (beim ersten Mal kompiliert die Grafikkarte alles) – sonst sieht man die Karte schon halb aufgebaut
-    try { if (typeof Sounds !== 'undefined' && Sounds.buildHold) Sounds.buildHold(Math.max(...S3.drops.map(d => d.end)) - .2); } catch (e) { }   // Bau-Geräusch läuft bis zum letzten Stein
   }
   if (!S3.drops.length) bake(board);   // ohne Aufbau-Animation sofort zusammenfassen
   // Kamera: Anflug von schräg oben
@@ -473,7 +477,8 @@ function build0() {
   const endPos = port ? new THREE.Vector3(0, dist * .66, dist * .56) : new THREE.Vector3(0, dist * .62, dist * .62);
   if (port) board.rotation.y = HALF;
   S3.ctl.target.copy(target);
-  if (window.gsap && !matchMedia('(prefers-reduced-motion:reduce)').matches) { S3.cam.position.set(endPos.x - dist * .6, endPos.y * 1.6, endPos.z + dist * .4); gsap.to(S3.cam.position, { x: endPos.x, y: endPos.y, z: endPos.z, duration: 1.1, ease: 'power3.out', onUpdate: () => { S3.cam.lookAt(target); S3.now = true; } }); }
+  if (S3.drops.length) S3.cam.position.copy(endPos);   // neue Karte: Kamera steht gleich richtig, die leere Platte ist zu sehen, dann fallen die Steine
+  else if (window.gsap && !matchMedia('(prefers-reduced-motion:reduce)').matches) { S3.cam.position.set(endPos.x - dist * .6, endPos.y * 1.6, endPos.z + dist * .4); gsap.to(S3.cam.position, { x: endPos.x, y: endPos.y, z: endPos.z, duration: 1.1, ease: 'power3.out', onUpdate: () => { S3.cam.lookAt(target); S3.now = true; } }); }
   else S3.cam.position.copy(endPos);
   S3.cam.lookAt(target); S3.dirty = true;
 }

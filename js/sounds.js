@@ -81,7 +81,7 @@ document.addEventListener('click',e=>{
   if(el.closest('.tabs')) n='menu';
   // Neue Karte: Geräusch vom Klemmbaustein-Bauen
   const is3d=(()=>{ try{ return localStorage.getItem('sitzkrieg-3d')==='1'; }catch(e){ return false; } })();   // Bau-Geräusch nur im 3D-Modus, sonst Würfel
-  if(el.id==='gen'||(el.id==='fab'&&!document.body.classList.contains('on-mission'))){ if(is3d) Sounds.buildStart(); else Sounds.play('dice', nextDiceVariant()); return; }
+  if(el.id==='gen'||(el.id==='fab'&&!document.body.classList.contains('on-mission'))){ if(!is3d) Sounds.play('dice', nextDiceVariant()); return; }   // 3D: Bau-Geräusch startet die Karte selbst, wenn die Steine fallen
    // Wechsel Normal/Episch: Karte baut sich neu auf
   if(el.id==='fab'||el.id==='army-gen'||el.id==='dp-roll'){ Sounds.play('dice', nextDiceVariant()); return; }
   if(el.id==='rot'){ Sounds.play('chair', nextVariant('chair')); return; }
