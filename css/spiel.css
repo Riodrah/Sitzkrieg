@@ -373,3 +373,5 @@ button.sec:not(:disabled):active,button.big:not(:disabled):not(.gp-next):active,
 .pu-head h4 .pop-sub{display:block;margin-top:2px;font-family:var(--type);font-size:.8rem;letter-spacing:.04em;text-transform:none;color:var(--stamp);opacity:.9;font-weight:400}   /* „Spezialeinheit“ / „6 Trupps“ unter dem Namen */
 .pu-head.solo{display:none}   /* ein Abschnitt: Name steht schon oben im Kopf */
 .pop-card h3#pop-t{color:#efe3b4}   /* Namen im Popup im gelblichen Weiß wie die übrige Schrift */
+/* Light Mode: Popup-Titel schwarz (das gelbliche Weiß ist auf hellem Papier nicht lesbar) */
+html[data-theme="light"] .pop-card h3#pop-t{color:#1a1a14!important;-webkit-text-stroke:0!important;text-shadow:none!important}
