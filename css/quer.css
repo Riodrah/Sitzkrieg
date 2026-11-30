@@ -44,7 +44,6 @@
 /* ---------- Handy quer im Fernseher-Modus (index.html setzt html.tv-quer): Spielkacheln breit ---------- */
 html.tv-quer main{max-width:min(96vw,1240px)!important}
 html.tv-quer #tab-spiel{max-width:none!important}
-html.tv-quer .gp{max-width:calc(100% - 150px)!important}
 /* runde Knöpfe unten rechts (Weiter-Pfeil und Fächer) groß */
 html.tv-quer .gp-next{width:136px!important;height:136px!important;right:calc(18px + env(safe-area-inset-right))!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}
 html.tv-quer .gp-next svg{width:66px!important;height:66px!important}
@@ -52,4 +51,4 @@ html.tv-quer body button.sp-fbtn{width:108px!important;height:108px!important;ma
 html.tv-quer .sp-fbtn svg{width:56px!important;height:56px!important}
 html.tv-quer .sp-fbtn.f-skull svg{width:68px!important;height:68px!important}
 html.tv-quer body .sp-fbtn.f-dice svg{width:62px!important;height:62px!important}
-html.tv-quer .gp{max-width:calc(100% - 190px)!important}
+html.tv-quer .gp{max-width:100%!important}
