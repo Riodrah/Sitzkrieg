@@ -1,3 +1,18 @@
+function hyDE(s){ // weiche Trennstellen (­) nach einfachen deutschen Silbenregeln, nur in langen Wörtern
+  const FEST={Kartograf:'Kar|to|graf',Improvisieren:'Im|pro|vi|sie|ren',Unsterblich:'Un|sterb|lich',Erstschlag:'Erst|schlag',Kraftrad:'Kraft|rad'};   // Ausnahmen, die die einfache Regel falsch trennt
+  return String(s).replace(/[A-Za-zÄÖÜäöüß]{8,}/g,w=>{
+    if(FEST[w]) return FEST[w].split('|').join('­');
+    const V=/[aeiouyäöüAEIOUYÄÖÜ]/, units=['sch','ch','ck','ph','qu','ß'];
+    const tok=[]; for(let i=0;i<w.length;){ const lw=w.slice(i).toLowerCase(); let u=units.find(x=>lw.startsWith(x)); if(!u&&V.test(w[i])&&/^(ei|ie|au|eu|äu|ai)/.test(lw)) u=lw.slice(0,2); u=u||w[i]; tok.push(w.slice(i,i+u.length)); i+=u.length; }
+    const isV=t=>V.test(t[0]); let out='', last=-9;
+    for(let i=0;i<tok.length;i++){
+      // Trennen vor dem letzten Konsonanten vor einem Vokal, wenn davor schon ein Vokal stand
+      if(i>1&&isV(tok[i])===false&&i+1<tok.length&&isV(tok[i+1])&&tok.slice(0,i).some(isV)&&tok.slice(i+1).filter(isV).length>=1&&i-last>=2&&i>=2&&tok.length-i>=2){ const pre=tok.slice(0,i).join(''); if(pre.length>=2&&w.length-pre.length>=2){ out+='\u00AD'; last=i; } }
+      out+=tok[i];
+    }
+    return out; });
+}
+
 // ---------- Mission: zufällige Armeen ----------
 // Umbenannte Generalsfähigkeiten (für alte Speicherstände)
 const GEN_RENAMED={Verschanzer:'Besetzen',Improvisator:'Improvisieren',Infiltrator:'Flankieren',Unsterblicher:'Unsterblich'};
@@ -108,13 +123,13 @@ function renderArmy(side){
 </div>
     <ol class="slots">${a.map((u,i)=>isPure(u)?(i!==firstPure?'':`<li class="slot inf rif-group" data-squad="${i}" data-side="${side}" role="button" tabindex="0" title="Waffenwerte anzeigen" style="animation-delay:${i*45}ms">
         <span class="slot-no">${i+1}</span><span class="slot-art duo five">${RIF.repeat(RIFLEMEN)}</span>
-        <span><span class="slot-name">${pureN}× ${RIFLEMEN} Gewehrschützen</span></span></li>`)
+        <span><span class="slot-name">${pureN}× ${RIFLEMEN} ${hyDE('Gewehrschützen')}</span></span></li>`)
       :u.veh?`<li class="slot veh" data-veh="${u.key}" role="button" tabindex="0" title="Werte anzeigen" style="animation-delay:${i*45}ms">
         <span class="slot-no">${i+1}</span><span class="slot-art">${A[u.key]}</span>
-        <span><span class="slot-name">${u.name}</span></span></li>`
+        <span><span class="slot-name">${hyDE(u.name)}</span></span></li>`
       :`<li class="slot inf" data-squad="${i}" data-side="${side}" role="button" tabindex="0" title="Waffenwerte anzeigen" style="animation-delay:${i*45}ms">
         <span class="slot-no">${i+1}</span><span class="slot-art duo">${u.units.length?u.units.map(x=>A[x.key]).join(''):RIF+RIF}</span>
-        <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${x.name}<br><span class="gabil has-crest" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen"><span class="gab-crest">${crestSVG(x.abil.name)}</span>${x.abil.name}</span>`:x.name).join('<br>'):'Gewehrschützen'}</span>
+        <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${hyDE(x.name)}<br><span class="gabil has-crest" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen"><span class="gab-crest">${crestSVG(x.abil.name)}</span><span class="gab-t">${hyDE(x.abil.name)}</span></span>`:hyDE(x.name)).join('<br>'):'Gewehrschützen'}</span>
         ${rifOf(u)?`<span class="squad"><b>${u.units.length?'+ ':''}${rifOf(u)} Gewehrschützen</b><span class="men">${('<span class="mini">'+RIF+'</span>').repeat(rifOf(u))}</span></span>`:''}</span></li>`).join('')}</ol>`;
 }
 // Faire Armeen: beide Seiten bekommen dieselben Fahrzeuge

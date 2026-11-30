@@ -52,3 +52,12 @@ html.tv-quer .sp-fbtn svg{width:48px!important;height:48px!important}
 html.tv-quer .sp-fbtn.f-skull svg{width:58px!important;height:58px!important}
 html.tv-quer body .sp-fbtn.f-dice svg{width:53px!important;height:53px!important}
 html.tv-quer .gp{max-width:100%!important}
+/* Hochformat (Handy): runde Knöpfe unten rechts gleich groß wie im Querformat */
+@media (orientation:portrait){
+  .gp-next{width:116px!important;height:116px!important;right:calc(14px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
+  .gp-next svg{width:56px!important;height:56px!important}
+  body button.sp-fbtn{width:92px!important;height:92px!important;margin:-46px 0 0 -46px!important}
+  .sp-fbtn svg{width:48px!important;height:48px!important}
+  .sp-fbtn.f-skull svg{width:58px!important;height:58px!important}
+  body .sp-fbtn.f-dice svg{width:53px!important;height:53px!important}
+}
