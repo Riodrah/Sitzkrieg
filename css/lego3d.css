@@ -148,3 +148,7 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 .gcard.rend .gc-top .gc-info{white-space:nowrap}
 #map-wrap + .bar{margin:14px 0 14px}   /* Neues-Spiel-Leiste unter der Karte */
 #tab-gen details.settings + .bar{margin:14px 0 4px}
+/* Kartenfeld-Fenster: das 2D-Symbol nie aufblitzen lassen, bis das 3D-Bild da ist (Platz bleibt reserviert) */
+#pop.feld .fi-head:not([data-d3]) img,#pop.feld .fi-head.fi-3d img:not(.f3d){visibility:hidden}
+#pop.feld .fi-head:not([data-d3]){min-height:120px}
+#pop.feld.wait3d{visibility:hidden!important}   /* Kartenfeld-Fenster wartet auf das 3D-Bild */

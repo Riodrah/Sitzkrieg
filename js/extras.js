@@ -98,7 +98,7 @@ if(window.renderSpiel) renderSpiel();
     const oi=ms?ms.objectives.indexOf(x):-1, obj=oi>=0?ms.objInfo[oi]:null;
     const ex=ms&&ms.exts?ms.exts.find(e=>e.p===x):null; $('pop').dataset.ext=ex?ex.name:''; $('pop').dataset.obj=obj?((obj.flex?obj.name:'')+'|'+String(typeof OBJ_COL!=='undefined'?OBJ_COL[oi%OBJ_COL.length]:'#b3261a').replace('#','')):'';   // 3D-Modell zeigt die Erweiterung mit
     const f=(RULES.felder||{})[x.p.key]||{};
-    $('pop-k').textContent='Kartenfeld'; $('pop-t').textContent=x.p.name; $('pop-d').hidden=true; $('pop').classList.remove('wide','nohead','plain'); $('pop').classList.add('feld');
+    $('pop-k').textContent='Kartenfeld'; $('pop-t').textContent=x.p.name; $('pop-d').hidden=true; $('pop').classList.remove('wide','nohead','plain'); $('pop').classList.add('feld'); $('pop').classList.toggle('wait3d',!!window.field3d);
     const icon=EMOJI_IMG[x.p.icon.replace('️','')], img=icon?`<div class="fi-head"><img src="${icon}" alt=""></div>`:'';
     if(!f.regel&&!obj&&!ex){ $('pop-body').innerHTML=img; $('pop').classList.add('plain'); $('pop').hidden=false; $('pop-x').focus(); return; }   // nichts Besonderes: nur der Name
     let h=img;

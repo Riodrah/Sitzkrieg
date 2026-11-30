@@ -412,17 +412,24 @@ async function roundEnd() {
 }
 new MutationObserver(roundEnd).observe(document.getElementById('tab-spiel'), { childList: true });
 // Kartenansicht: Feld antippen – im Popup dreht sich das 3D-Modell des Feldes statt des Emoji-Bildes
+// Kartenfeld-Fenster erst zeigen, wenn das 3D-Bild steht (höchstens 1,5 s warten)
+window.field3d = true;
+function revealPop(pop, head) {
+  const t0 = performance.now(), go = () => { if (!pop.classList.contains('wait3d')) return; if (!head || !head.isConnected || head.querySelector('canvas, img.f3d') || performance.now() - t0 > 1500) pop.classList.remove('wait3d'); else requestAnimationFrame(go); };
+  go();
+}
 function fieldPopup3d() {
   const pop = document.getElementById('pop'); if (!pop || pop.hidden || !pop.classList.contains('feld')) return;
-  const head = pop.querySelector('#pop-body .fi-head'); if (!head || head.dataset.d3) return; head.dataset.d3 = '1';
-  const p = pieceOf(document.getElementById('pop-t')?.textContent.trim()); if (!p) return;
-  const ex = pop.dataset.ext || '', ob = pop.dataset.obj || '', key = 'feld:' + p.key + (ex || ob ? '|' + ex : '') + (ob ? '|' + ob : '');   // Felderweiterung und Missionsziel im Modell head.classList.add('fi-3d');
+  const head = pop.querySelector('#pop-body .fi-head'); if (!head) { pop.classList.remove('wait3d'); return; } if (head.dataset.d3) return; head.dataset.d3 = '1';
+  const p = pieceOf(document.getElementById('pop-t')?.textContent.trim()); if (!p) { pop.classList.remove('wait3d'); return; }
+  revealPop(pop, head);
+  const ex = pop.dataset.ext || '', ob = pop.dataset.obj || '', key = 'feld:' + p.key + (ex || ob ? '|' + ex : '') + (ob ? '|' + ob : ''); head.classList.add('fi-3d');   // Felderweiterung und Missionsziel im Modell
   getPhoto(key, 'de', 240).then(u => { if (head.isConnected && !head.querySelector('canvas')) head.innerHTML = `<img class="fig f3d veh" src="${u}" alt="" draggable="false">`; });
   if (still || lite()) return;   // 2D-Modus: Standbild
   const w = Math.min(340, Math.max(200, (head.clientWidth || pop.querySelector('.pop-card')?.clientWidth || 300) - 8)), h = Math.round(w * .62);
   fieldStage.show(head, key, w, h);
 }
-{ const pop = document.getElementById('pop'); if (pop) new MutationObserver(() => setTimeout(fieldPopup3d, 20)).observe(pop, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); }
+{ const pop = document.getElementById('pop'); if (pop) new MutationObserver(() => fieldPopup3d()).observe(pop, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); }
 
 // Bild antippen: Aktion der 3D-Szene erneut abspielen
 document.addEventListener('click', e => { const a = e.target.closest('#tab-spiel .gcard .gc-art'); if (a && view && view.art === a) act(view); });
