@@ -637,3 +637,5 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 /* Rasterpunkte hinter den Figuren */
 .gc-art,.slot-art,.pu-fig{position:relative;isolation:isolate}
 /* Rasterpunkte hinter den Figuren entfernt (Figuren dafür größer) */
+/* Breit-/TV-Ansicht: Kartengröße als kompakte Knöpfe wie die Armee-Schalter darunter */
+@media (min-width:900px){ .settings .size-set .seg{display:inline-flex!important;width:auto!important;max-width:none} .settings .size-set .seg button{flex:0 0 auto!important;width:auto!important;min-width:120px;padding-left:18px;padding-right:18px} }
