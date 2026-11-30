@@ -11,7 +11,7 @@ const RULES={
   "wald": {"name": "Wald", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung und blockiert die Sichtlinie."},
   "flach": {"name": "Flachland", "regel": ""},
   "zug": {"name": "Zug", "regel": "Die Waggons geben Deckung und blockieren die Sichtlinie."},
-  "farm": {"name": "Farm", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie. Der Acker ist unwegsames Gelände (halbe Bewegung)."},
+  "farm": {"name": "Farm", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie."},
   "turm": {"name": "Wachturm", "regel": "Gibt Deckung und ist eine erhöhte Position."},
   "bunker": {"name": "Bunker", "regel": "Gibt Deckung und blockiert die Sichtlinie."},
   "strand": {"name": "Strand", "regel": "Wasser ist unpassierbar."},
