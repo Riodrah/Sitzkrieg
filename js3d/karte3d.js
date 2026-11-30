@@ -474,7 +474,7 @@ function build0() {
   if (!S3.drops.length) bake(board);   // ohne Aufbau-Animation sofort zusammenfassen
   // Kamera: Anflug von schräg oben
   const asp = box.clientWidth / Math.max(1, box.clientHeight), target = new THREE.Vector3(0, 0, 0), dist = Math.max(W, D) * (port ? 1.95 : 1.05 * Math.max(1, 1.8 / asp));   // Abstand passt sich dem Fenster an (auch gedreht)
-  const endPos = port ? new THREE.Vector3(0, dist * .66, dist * .56) : new THREE.Vector3(0, dist * .62, dist * .62);
+  const endPos = port ? new THREE.Vector3(dist * .64, dist * .6, dist * .76) : new THREE.Vector3(dist * .62, dist * .48, dist * .64);   // leicht schräg von der Seite: wirkt räumlicher beim Aufbau
   if (port) board.rotation.y = HALF;
   S3.ctl.target.copy(target);
   if (S3.drops.length) S3.cam.position.copy(endPos);   // neue Karte: Kamera steht gleich richtig, die leere Platte ist zu sehen, dann fallen die Steine
