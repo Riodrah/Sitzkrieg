@@ -392,6 +392,8 @@ function modal(html,cls=''){ const m=document.createElement('div'); m.className=
   m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.pop-x')) m.remove(); }); document.body.appendChild(m); return m; }
 function artOf(side,key){ if(key==='rif') return (typeof RIFLEMAN_FACTION!=='undefined'&&RIFLEMAN_FACTION[side])||(typeof RIFLEMAN!=='undefined'?RIFLEMAN:''); const A=(typeof ART_FACTION!=='undefined'&&ART_FACTION[side])||(typeof ART!=='undefined'?ART:{}); return A[key]||''; }
 let lastSide='de';
+const rif5=side=>artOf(side,'rif').repeat(typeof RIFLEMEN!=='undefined'?RIFLEMEN:5);   // Trupp: 5 Figuren nebeneinander
+const SK_DIE='<svg class="sk-die" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#f4f0e6" stroke="#1b1d14" stroke-width="1.4"/><g fill="#1b1d14"><circle cx="8.3" cy="8.3" r="1.7"/><circle cx="15.7" cy="8.3" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8.3" cy="15.7" r="1.7"/><circle cx="15.7" cy="15.7" r="1.7"/></g></svg>';
 window.spielPlus=()=>{
   let side=S.cur&&S.cur.side||lastSide;   // Team der gezeigten Karte (am Rundenende: zuletzt gezeigte Einheit)
   const m=modal('<h3>Nachschub anfordern</h3><div class="sk-sides"></div><div class="sk-choice"></div>','sk-plus');
@@ -399,13 +401,13 @@ window.spielPlus=()=>{
     const rif=aliveCards(side).filter(c=>c.kind==='rif').length, free=freeSpecials(side), canRif=rif<MAX_RIF_SQUADS;
     m.querySelector('.sk-sides').innerHTML=['de','al'].map(sd=>'<button type="button" class="sec'+(sd===side?' on':'')+'" data-sd="'+sd+'">'+SIDE_NAME[sd]+'</button>').join('');
     m.querySelector('.sk-choice').innerHTML=
-      '<button type="button" class="sk-opt" data-add="rif"'+(canRif?'':' disabled')+'><span class="sk-art">'+artOf(side,'rif')+'</span><b>5 Gewehrschützen</b><small>'+(canRif?rif+' von '+MAX_RIF_SQUADS+' Trupps':'Limit von '+MAX_RIF_SQUADS+' Trupps erreicht')+'</small></button>'+
-      '<button type="button" class="sk-opt" data-add="spec"'+(free.length?'':' disabled')+'><span class="sk-art sk-q">?</span><b>Spezialtrupp</b><small>'+(free.length?'zufällig aus '+free.length+' freien':'keine freie Spezialeinheit')+'</small></button>';
+      '<button type="button" class="sk-opt" data-add="rif"'+(canRif?'':' disabled')+'><span class="sk-art sk-five">'+rif5(side)+'</span><b>'+(typeof hyDE==='function'?hyDE('Gewehrschützen'):'Gewehrschützen')+'</b><small>'+(canRif?rif+' von '+MAX_RIF_SQUADS+' Trupps':'Limit von '+MAX_RIF_SQUADS+' Trupps erreicht')+'</small></button>'+
+      '<button type="button" class="sk-opt" data-add="spec"'+(free.length?'':' disabled')+'><span class="sk-art sk-q">'+SK_DIE+'<span>?</span></span><b>Spezialtrupp</b><small>'+(free.length?'zufällig aus '+free.length+' freien':'keine freie Spezialeinheit')+'</small></button>';
   };
   draw2();
   m.addEventListener('click',e=>{ const sd=e.target.closest('[data-sd]'); if(sd){ side=sd.dataset.sd; draw2(); return; }
     const b=e.target.closest('.sk-opt'); if(!b||b.disabled) return;
-    if(b.dataset.add==='rif'){ armies[side].push({veh:false,rif:typeof RIFLEMEN!=='undefined'?RIFLEMEN:5,units:[]}); done(m,side,'5 Gewehrschützen',artOf(side,'rif')); return; }
+    if(b.dataset.add==='rif'){ armies[side].push({veh:false,rif:typeof RIFLEMEN!=='undefined'?RIFLEMEN:5,units:[]}); done(m,side,'Gewehrschützen',rif5(side),false,true); return; }
     // Spezialtrupp: kurz durch die freien Einheiten „würfeln“, dann eine zeigen
     const free=freeSpecials(side); if(!free.length) return; const pick=free[Math.floor(Math.random()*free.length)];
     const ch=m.querySelector('.sk-choice'); ch.innerHTML='<div class="sk-roll"><span class="sk-art"></span><b></b></div>'; const art=ch.querySelector('.sk-art'), nm=ch.querySelector('b');
@@ -415,10 +417,10 @@ window.spielPlus=()=>{
     tick();
   });
 };
-function done(m,side,name,art,keep){ if(typeof renderArmy==='function') renderArmy(side); if(window.netChanged) netChanged(); else if(window.saveStand) saveStand();
+function done(m,side,name,art,keep,plural){ if(typeof renderArmy==='function') renderArmy(side); if(window.netChanged) netChanged(); else if(window.saveStand) saveStand();
   try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){}
-  const ch=m.querySelector('.sk-choice'); if(!keep) ch.innerHTML='<div class="sk-roll hit"><span class="sk-art">'+(art||'')+'</span><b>'+name+'</b></div>';
-  ch.insertAdjacentHTML('beforeend','<p class="sk-ok">✔ '+name+' kommt ab der nächsten Runde für die '+PL[side]+' ins Deck.</p>');
+  const ch=m.querySelector('.sk-choice'); if(!keep) ch.innerHTML='<div class="sk-roll hit"><span class="sk-art'+(plural?' sk-five':'')+'">'+(art||'')+'</span><b>'+name+'</b></div>';
+  ch.insertAdjacentHTML('beforeend','<p class="sk-ok">✔ '+name+(plural?' kommen':' kommt')+' ab der nächsten Runde für die '+PL[side]+' ins Deck.</p>');
   m.querySelector('.sk-sides').remove(); }
 
 // ===== Spielende: eine Seite hat nur noch 3 oder weniger Karten =====

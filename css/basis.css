@@ -409,3 +409,17 @@ body.no-game #map-tools{display:none!important}   /* Drehen-Knopf erst mit Karte
 .fi-pts li{position:relative;padding-left:18px;margin:4px 0;line-height:1.45}
 .fi-pts li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;background:#d9b44a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 body.no-game :is(#tab-spiel,#tab-mission){background:none!important;border:0!important;box-shadow:none!important}   /* vor dem ersten Spiel: nur der Hinweiskasten, kein breiter Rahmen dahinter (TV-/Breitansicht) */
+/* Nachschub-Fenster: passt sich jeder Bildschirmgröße an */
+.sk-plus .pop-card{width:min(460px,calc(100vw - 24px))!important;max-width:none!important;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:18px clamp(12px,4vw,22px)!important}
+.sk-plus .pop-card h3{font-size:clamp(1.05rem,5.2vw,1.6rem)!important;padding-right:46px;margin:2px 0 12px!important;line-height:1.15;overflow-wrap:break-word}
+.sk-plus .sk-choice{gap:clamp(8px,2.5vw,12px)}
+.sk-plus .sk-opt{min-width:0;padding:10px 6px!important}
+.sk-plus .sk-opt b{font-size:clamp(.8rem,3.6vw,1rem);hyphens:auto;overflow-wrap:break-word;max-width:100%}
+.sk-five{gap:0}
+.sk-five{overflow:hidden}
+.sk-five :is(svg,img){flex:0 0 42%;width:42%!important;max-width:none!important;height:100%!important;margin:0 -12.5%;object-fit:contain}   /* Bilder haben viel Rand: stark überlappen, damit die Figuren groß sind */
+.sk-roll .sk-five{max-width:300px;margin:0 auto}
+/* Spezialtrupp: Würfel halb verdeckt hinter dem Fragezeichen */
+.sk-q{position:relative}
+.sk-q>span{position:relative;z-index:1;text-shadow:2px 2px 0 #1b1d14}
+.sk-q .sk-die{position:absolute;left:50%;top:50%;width:64px!important;height:64px!important;transform:translate(-30%,-58%) rotate(16deg);opacity:.45;z-index:0;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
