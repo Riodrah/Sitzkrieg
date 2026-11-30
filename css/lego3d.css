@@ -155,4 +155,4 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 .turn-host.pic2d.inf .pu-fig{width:auto!important;min-width:0;background:none!important;border:0!important;box-shadow:none!important;display:flex;justify-content:center;align-items:flex-end;gap:4px;height:170px}   /* 2D: Einheitenbild groß oben im Popup */
 .turn-host.pic2d.inf .pu-fig img{height:100%!important;width:auto!important;max-width:100%;object-fit:contain}
 /* 2D: Fahrzeugbild nie größer als der Bildbereich der Karte (sonst oben abgeschnitten) */
-.gc-art.veh img.fig{max-height:100%;max-width:100%;object-fit:contain}
+.gc-art.veh img.fig{width:auto!important;height:auto!important;max-width:min(320px,90%);max-height:100%}
