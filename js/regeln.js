@@ -20,7 +20,7 @@ const RULES={
   "hafen": {"name": "Hafen", "regel": "Wasser ist unpassierbar. Die Kisten geben Deckung."},
   "see": {"name": "See", "regel": "Unwegsames Gelände (halbe Bewegung)."},
   "strasse": {"name": "Leere Straße", "regel": ""},
-  "ruine": {"name": "Ruine", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung."},
+  "ruine": {"name": "Ruine", "regel": "Gibt Deckung."},
   "kirche": {"name": "Kirche", "regel": "Die Kirche gibt Deckung und blockiert die Sichtlinie. Der Kirchturm ist eine erhöhte Position."}
  },
  "armee": {
