@@ -483,8 +483,8 @@ async function popupTurntable() {
   let img = [...popEl.querySelectorAll('img.f3d')].find(i => URLKEY.has(i.getAttribute('src'))), key, side, host;
   if (img) { [key, side] = URLKEY.get(img.getAttribute('src')); host = img;
     if ((img.clientHeight || 0) < 90) {   // kleines Symbol im Popup: Bühne groß oben drüber
-      const body = popEl.querySelector('.pop-card'), first = body && body.querySelector('.pu-unit, #pop-body'); if (!first) return;
-      host = body.querySelector('.turn-host'); if (!host) { host = document.createElement('div'); host.className = 'turn-host'; first.before(host); } } }
+      const body = popEl.querySelector('#pop-body'), first = body && body.querySelector('.pu-unit'); if (!body) return;   // Bühne immer IN den Inhalt (wird beim nächsten Popup mit ersetzt)
+      host = body.querySelector('.turn-host'); if (!host) { host = document.createElement('div'); host.className = 'turn-host'; if (first) first.before(host); else body.prepend(host); } } }
   else if (vehPop(lastSlot)) {   // Fahrzeug: Bühne oben ins Popup setzen
     const body = document.getElementById('pop-body'); if (!body || body.querySelector('.turn-host')) return;
     host = document.createElement('div'); host.className = 'turn-host'; body.prepend(host); key = lastSlot.key; side = lastSlot.side;
