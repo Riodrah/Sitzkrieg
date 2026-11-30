@@ -560,13 +560,29 @@ async function kaminStart() {
   } catch (e) { }
 }
 function kaminStop() { if (!KAMIN) return; const { src, g } = KAMIN, c = FCTX; KAMIN = null; try { g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + .6); src.stop(c.currentTime + .7); } catch (e) { } }
+// 2D-Modus: ein einziges Bild der 3D-Feuerszene (Flammen, Rauchsäule, Glut) – einmal gerendert, dann wiederverwendet
+let fireStillURL = null;
+function fireStill(wrap) {
+  if (wrap.querySelector('img.fire3d')) return;
+  const put = u => { if (!wrap.isConnected || wrap.querySelector('img.fire3d')) return; const i = new Image(); i.className = 'fire3d'; i.alt = ''; i.draggable = false; i.src = u; wrap.classList.add('has3d'); wrap.appendChild(i); };
+  if (fireStillURL) return put(fireStillURL);
+  if (!THREE) { heavy().then(() => fireStill(wrap)); return; }
+  const w = Math.max(200, wrap.clientWidth || 320), h = 190, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(2); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.setSize(w, h, false);
+  const sc = fireScene(), cam = new THREE.PerspectiveCamera(30, w / h); cam.position.set(0, 2.0, 4.6); cam.lookAt(0, .65, 0);
+  const t = 1.7; sc.light.intensity = 5.6;
+  sc.puffs.forEach((p, n) => { const k = ((n / sc.puffs.length) + .05) % 1; p.m.position.set(p.x + Math.sin(t * 1.3 + p.w) * .12 * k + k * .35, .7 + k * 2.1, p.z); p.m.scale.setScalar(.6 + k * 1.1); p.m.visible = k > .02 && k < .97; });
+  sc.embers.forEach((e, n) => { const a = .3 + n * .12, x = Math.sin(n * 2.4) * .3, vx = Math.cos(n * 1.7) * .3; e.m.position.set(x + vx * a, .3 + a * 1.1 - a * a * .25, Math.sin(n * 3.1) * .15); });
+  r.render(sc.scene, cam); fireStillURL = r.domElement.toDataURL('image/png'); r.dispose(); r.forceContextLoss?.();
+  put(fireStillURL);
+}
 function mountFire() {
   const wrap = document.querySelector('#tab-spiel .gcard.refire .fire-wrap'); if (!wrap) { fire3 = null; kaminStop(); return; }
   if (fire3 && fire3.wrap === wrap) return;
-  if (lite()) { kaminStop(); fire3 = null; wrap.classList.remove('has3d'); wrap.querySelector('canvas.fire3d')?.remove(); return; }   // 2D-Modus: gezeichnetes Feuer statt 3D
+  if (lite()) { kaminStop(); fire3 = null; wrap.querySelector('canvas.fire3d')?.remove(); fireStill(wrap); return; }   // 2D-Modus: Standbild des 3D-Feuers, keine Animation
   if (!THREE) { heavy().then(mountFire); return; }
   if (!FR) { FR = new THREE.WebGLRenderer({ antialias: true, alpha: true }); FR.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); FR.outputColorSpace = THREE.SRGBColorSpace; FR.toneMapping = THREE.NeutralToneMapping; FR.toneMappingExposure = 1; FR.domElement.className = 'fire3d'; }
-  wrap.classList.add('has3d'); wrap.appendChild(FR.domElement);
+  wrap.querySelector('img.fire3d')?.remove(); wrap.classList.add('has3d'); wrap.appendChild(FR.domElement);
   const w = Math.max(200, wrap.clientWidth), h = Math.max(140, wrap.clientHeight); FR.setSize(w, h, false);
   const sc = fireScene(), cam = new THREE.PerspectiveCamera(30, w / h); cam.position.set(0, 2.0, 4.6); cam.lookAt(0, .65, 0);
   const me = fire3 = { wrap, ...sc, cam, last: performance.now(), t0: performance.now() };
