@@ -113,7 +113,7 @@ const FIRE_ART=`<svg class="fire-art" viewBox="0 0 320 190" aria-hidden="true">
 </svg>`;
 function abHTML(){
   const src=document.getElementById('abtruennige'); let txt='';
-  if(src){ const c=src.cloneNode(true); c.querySelector('h2')?.remove(); [...c.querySelectorAll('p')].find(x=>x.textContent.includes('keinem Spieler'))?.remove(); [...c.querySelectorAll('p')].find(x=>x.textContent.includes('nur noch einen'))?.remove(); const l2=c.querySelectorAll('li')[1]; if(l2) l2.innerHTML=l2.innerHTML.replace(/\.\s*$/,' (sofern es noch einen 2. Trupp gibt).'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); txt=c.innerHTML; }
+  if(src){ const c=src.cloneNode(true); c.querySelector('h2')?.remove(); [...c.querySelectorAll('p')].find(x=>x.textContent.includes('keinem Spieler'))?.remove(); [...c.querySelectorAll('p')].find(x=>x.textContent.includes('nur noch einen'))?.remove(); const l2=c.querySelectorAll('li')[1]; if(l2) l2.innerHTML=l2.innerHTML.replace('; diesmal','. Diesmal').replace(/\.\s*$/,' (sofern es noch einen 2. Trupp gibt).'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); txt=c.innerHTML; }
   return `<div class="gcard rend reab">
     <div class="gc-top">★ Rundenende · Runde ${S.round}</div>
     <div class="re-body">
