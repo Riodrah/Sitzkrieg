@@ -306,7 +306,7 @@ function setup(box) {
   new ResizeObserver(resize).observe(box); resize();
   (function loop() { requestAnimationFrame(loop); if (!S3 || box.offsetParent === null || document.hidden) return; const t = performance.now() / 1000; ctl.update();
     for (const pf of S3.smokes) { const k = (t * .22 + pf.ph) % 1; pf.m.position.set(pf.x0 + Math.sin(t * .8 + pf.wob) * .18 * k, .3 + k * (pf.h || 1.6), pf.z0 + k * .25); pf.m.scale.setScalar((pf.s0 || .7) + k * 1.4); pf.m.visible = !(S3.drops && S3.drops.length); S3.dirty = true; }   // Rauch steigt auf (während des Aufbaus versteckt)
-    if (S3.drops && S3.drops.length) stepDrops(t - S3.dropT0);   // Aufbau Stein für Stein
+    if (S3.drops && S3.drops.length) { if (S3.warm) S3.dirty = true; stepDrops(S3.warm ? 0 : t - S3.dropT0); }   // Aufbau Stein für Stein
     const L = S3.live; if (L) {
       for (const o of L.sway) { o.rotation.z = Math.sin(t * 1.3 + o.userData.sway) * .04; o.rotation.x = Math.cos(t * 1.1 + o.userData.sway) * .025; }
       for (const o of L.sweep) o.rotation.y = Math.sin(t * .6) * 1.1;
@@ -317,7 +317,7 @@ function setup(box) {
       if (L.sway.length || L.sweep.length || L.flutter.length || L.wave.length || L.puffs.length) S3.dirty = true;
     }
     for (const f of S3.flags) { waveFlag(f.userData.cloth, t + (f.userData.ph || 0)); S3.dirty = true; }
-    if (S3.now || (S3.dirty && t - (S3.lastT || 0) > 1 / 31)) { r.render(scene, cam); S3.dirty = S3.now = false; S3.lastT = t; } })();   // Rauch, Fahnen, Bäume: 30 Bilder/s reichen; Drehen/Zoomen sofort
+    if (S3.now || (S3.dirty && t - (S3.lastT || 0) > 1 / 31)) { r.render(scene, cam); S3.dirty = S3.now = false; S3.lastT = t; if (S3.warm) { S3.warm = false; S3.dropT0 = performance.now() / 1000; S3.box.style.visibility = ''; } } })();   // Rauch, Fahnen, Bäume: 30 Bilder/s reichen; Drehen/Zoomen sofort
 }
 function stepDrops(t) {
   let busy = false;
@@ -464,7 +464,7 @@ function build0() {
       dr.end = dr.d * 1.6 + span + .4;
       for (const s of dr.sprites) s.visible = false;
     }
-    S3.dropT0 = performance.now() / 1000; stepDrops(0);
+    S3.dropT0 = performance.now() / 1000; S3.warm = true; S3.box.style.visibility = 'hidden'; stepDrops(0);   // erst zeigen, wenn das erste Bild fertig ist (beim ersten Mal kompiliert die Grafikkarte alles) – sonst sieht man die Karte schon halb aufgebaut
     try { if (typeof Sounds !== 'undefined' && Sounds.buildHold) Sounds.buildHold(Math.max(...S3.drops.map(d => d.end)) - .2); } catch (e) { }   // Bau-Geräusch läuft bis zum letzten Stein
   }
   if (!S3.drops.length) bake(board);   // ohne Aufbau-Animation sofort zusammenfassen
