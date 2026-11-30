@@ -40,3 +40,8 @@
   .gc-art{height:clamp(190px,22vh,300px)!important}
   #regelwerk{max-width:min(78vw,1200px)!important}
 }
+
+/* ---------- Handy quer im Fernseher-Modus (index.html setzt html.tv-quer): Spielkacheln breit ---------- */
+html.tv-quer main{max-width:min(96vw,1240px)!important}
+html.tv-quer #tab-spiel{max-width:none!important}
+html.tv-quer .gp{max-width:calc(100% - 150px)!important}
