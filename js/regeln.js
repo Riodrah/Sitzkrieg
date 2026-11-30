@@ -17,7 +17,7 @@ const RULES={
   "strand": {"name": "Strand", "regel": "Wasser ist unpassierbar."},
   "wohn": {"name": "Wohnhaus", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie. Das obere Stockwerk ist eine erhöhte Position."},
   "graben": {"name": "Graben", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung."},
-  "hafen": {"name": "Hafen", "regel": "Wasser ist unpassierbar. Die Kisten geben Deckung."},
+  "hafen": {"name": "Hafen", "regel": "Wasser ist unpassierbar. Das Schiff selbst ist auch unpassierbar."},
   "see": {"name": "See", "regel": "Unwegsames Gelände (halbe Bewegung)."},
   "strasse": {"name": "Leere Straße", "regel": ""},
   "ruine": {"name": "Ruine", "regel": "Gibt Deckung."},
@@ -287,34 +287,34 @@ const RULES={
   {
    "name": "Auto",
    "icon": "🚗",
-   "effekt": "Das Auto gewährt Deckung"
+   "effekt": "Das Auto gewährt Deckung."
   },
   {
    "name": "Kutsche",
    "icon": "🐴",
-   "effekt": "Die Kutsche gewährt Deckung"
+   "effekt": "Die Kutsche gewährt Deckung."
   },
   {
    "name": "Jeep",
    "icon": "🚙",
-   "effekt": "Der Jeep gewährt Deckung"
+   "effekt": "Der Jeep gewährt Deckung."
   },
   {
    "name": "Stacheldraht",
    "icon": "➰",
-   "effekt": "Personenminen und unwegsames Gelände",
+   "effekt": "Personenminen und unwegsames Gelände.",
    "link": "stacheldraht"
   },
   {
    "name": "Wrack",
    "icon": "✈️",
-   "effekt": "Deckung und dauerhafter Rauch",
+   "effekt": "Deckung und dauerhafter Rauch.",
    "link": "flugzeugwrack"
   },
   {
    "name": "Abtrünnige",
    "icon": "🏴",
-   "effekt": "2 neutrale Trupps mit je 7 Gewehrschützen",
+   "effekt": "2 neutrale Trupps mit je 7 Gewehrschützen.",
    "link": "abtruennige"
   }
  ],
@@ -344,63 +344,63 @@ const RULES={
   "tabelle": [
    {
     "name": "Hafen",
-    "ziel": "1 Gewehrschützen-Trupp dauerhaft +1 Trefferbonus",
-    "ueber": "1 Gewehrschützen-Trupp dauerhaft +1 Durchschlagsbonus"
+    "ziel": "1 Gewehrschützen-Trupp dauerhaft +1 Trefferbonus.",
+    "ueber": "1 Gewehrschützen-Trupp dauerhaft +1 Durchschlagsbonus."
    },
    {
     "name": "Kirche",
-    "ziel": "2 Gewehrschützen zurückbekommen",
-    "ueber": "2 Lebenspunkte einer Spezialeinheit heilen"
+    "ziel": "2 Gewehrschützen zurückbekommen.",
+    "ueber": "2 Lebenspunkte einer Spezialeinheit heilen."
    },
    {
     "name": "Transporter",
-    "ziel": "1 Gewehrschützen zurückbekommen",
-    "ueber": "1 neuer Gewehrschützen-Trupp erscheint am Transporter"
+    "ziel": "1 Gewehrschützen zurückbekommen.",
+    "ueber": "1 neuer Gewehrschützen-Trupp erscheint am Transporter."
    },
    {
     "name": "Zug",
-    "ziel": "1 Lebenspunkt einer Spezialeinheit heilen",
-    "ueber": "1 neue Spezialeinheit erscheint am Zug"
+    "ziel": "1 Lebenspunkt einer Spezialeinheit heilen.",
+    "ueber": "1 neue Spezialeinheit erscheint am Zug."
    },
    {
     "name": "Farm",
-    "ziel": "1 Fahrzeug bewegen",
-    "ueber": "1 Fahrzeug aktivieren"
+    "ziel": "1 Fahrzeug bewegen.",
+    "ueber": "1 Fahrzeug aktivieren."
    },
    {
     "name": "Wohnhaus",
-    "ziel": "1 Infanterietrupp bewegen",
-    "ueber": "1 Infanterietrupp aktivieren"
+    "ziel": "1 Infanterietrupp bewegen.",
+    "ueber": "1 Infanterietrupp aktivieren."
    },
    {
     "name": "Bunker",
-    "ziel": "2 MG-Angriffe auf einen Trupp bis zu 2 Felder vor dem Bunker",
-    "ueber": "4 MG-Angriffe auf Trupps bis zu 2 Felder vor dem Bunker"
+    "ziel": "2 MG-Angriffe auf einen Trupp bis zu 2 Felder vor dem Bunker.",
+    "ueber": "4 MG-Angriffe auf Trupps bis zu 2 Felder vor dem Bunker."
    },
    {
     "name": "Graben",
-    "ziel": "1 Granaten-Angriff auf ein Ziel bis zu 1 Feld entfernt",
-    "ueber": "2 Granaten-Angriffe auf Ziele bis zu 1 Feld entfernt"
+    "ziel": "1 Granaten-Angriff auf ein Ziel bis zu 1 Feld entfernt.",
+    "ueber": "2 Granaten-Angriffe auf Ziele bis zu 1 Feld entfernt."
    },
    {
     "name": "Wachturm",
-    "ziel": "1 Scharfschützen-Angriff auf einen Trupp bis zu 2 Felder entfernt",
-    "ueber": "3 Scharfschützen-Angriffe auf Trupps bis zu 2 Felder entfernt"
+    "ziel": "1 Scharfschützen-Angriff auf einen Trupp bis zu 2 Felder entfernt.",
+    "ueber": "3 Scharfschützen-Angriffe auf Trupps bis zu 2 Felder entfernt."
    },
    {
     "name": "Artillerie",
-    "ziel": "1 Panzerfaust-Angriff auf einen Trupp bis zu 2 Felder entfernt",
-    "ueber": "2 Panzerfaust-Angriffe auf einen Trupp bis zu 2 Felder entfernt"
+    "ziel": "1 Panzerfaust-Angriff auf einen Trupp bis zu 2 Felder entfernt.",
+    "ueber": "2 Panzerfaust-Angriffe auf einen Trupp bis zu 2 Felder entfernt."
    },
    {
     "name": "Flak",
-    "ziel": "1 Mörser-Angriff auf ein Ziel bis zu 3 Felder entfernt",
-    "ueber": "1 Mörser-Angriff mit Gr. Scheibe auf ein Ziel bis zu 3 Felder entfernt"
+    "ziel": "1 Mörser-Angriff auf ein Ziel bis zu 3 Felder entfernt.",
+    "ueber": "1 Mörser-Angriff mit Gr. Scheibe auf ein Ziel bis zu 3 Felder entfernt."
    },
    {
     "name": "Kampfflieger",
-    "ziel": "1 Luftschlag-MG-Angriff des Kampffliegers irgendwo auf dem Spielfeld",
-    "ueber": "1 Bomben-Angriff des Kampffliegers irgendwo auf dem Spielfeld"
+    "ziel": "1 Luftschlag-MG-Angriff des Kampffliegers irgendwo auf dem Spielfeld.",
+    "ueber": "1 Bomben-Angriff des Kampffliegers irgendwo auf dem Spielfeld."
    }
   ]
  }

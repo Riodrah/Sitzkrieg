@@ -139,7 +139,7 @@ function endHTML(){
       <div class="re-ic">${objIcon(o)}</div>
       <h3 class="gc-name"><span class="re-flag">⚑</span> ${o.name}</h3>
       <div class="tw"><table class="rt kv re-tab">
-        <tr><th>1–3</th><td>Nichts passiert</td></tr>
+        <tr><th>1–3</th><td>Nichts passiert.</td></tr>
         <tr><th>4–5 · Zieleffekt</th><td>${row.ziel}</td></tr>
         <tr><th>6 · Übereffekt</th><td>${row.ueber}</td></tr>
       </table></div>

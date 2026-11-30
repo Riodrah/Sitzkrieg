@@ -106,7 +106,7 @@ if(window.renderSpiel) renderSpiel();
     if(obj){
       const row=(RULES.missionsziele.tabelle||[]).find(r=>r.name===obj.name);
       h+=`<h4 class="fi-h">⚑ Missionsziel${obj.flex?`: ${obj.name}`:''}</h4>`;
-      if(row) h+=`<div class="tw"><table class="rt kv"><tr><th>1–3</th><td>Nichts passiert</td></tr><tr><th>4–5 · Zieleffekt</th><td>${row.ziel}</td></tr><tr><th>6 · Übereffekt</th><td>${row.ueber}</td></tr></table></div>`;
+      if(row) h+=`<div class="tw"><table class="rt kv"><tr><th>1–3</th><td>Nichts passiert.</td></tr><tr><th>4–5 · Zieleffekt</th><td>${row.ziel}</td></tr><tr><th>6 · Übereffekt</th><td>${row.ueber}</td></tr></table></div>`;
     }
     if(ex){
       const fe=(RULES.felderweiterungen||[]).find(e=>e.name===ex.name);
