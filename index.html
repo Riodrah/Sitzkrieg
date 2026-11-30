@@ -18,7 +18,9 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t);
   // 3D-Figuren kommen gleich: alte Zeichnungen bis dahin nicht zeigen (Notfall: nach 12 s doch)
-  if(window.WebGLRenderingContext){ document.documentElement.classList.add('lego3d-wait'); setTimeout(function(){ document.documentElement.classList.remove('lego3d-wait'); },12000); } })();
+  // 3D-Karte gewählt: 2D-Karte von Anfang an verbergen (sonst blitzt sie beim Start kurz auf, bis das 3D-Modul geladen ist)
+  try{ if(window.WebGLRenderingContext&&localStorage.getItem('sitzkrieg-3d')==='1') document.documentElement.classList.add('v3d'); }catch(e){}
+  if(window.WebGLRenderingContext){ document.documentElement.classList.add('lego3d-wait'); setTimeout(function(){ document.documentElement.classList.remove('lego3d-wait'); if(!document.body.classList.contains('map3d-on')) document.documentElement.classList.remove('v3d'); },12000); } })();
 </script>
 <!-- Schriften fest eingebettet (SIL Open Font License): Stardos Stencil, Special Elite, Courier Prime -->
 <link rel="stylesheet" href="css/schriften.css?v=d0f53fa5cb">
@@ -27,7 +29,7 @@
 
 <link rel="stylesheet" href="css/spiel.css?v=35853f39d2">
 <link rel="stylesheet" href="css/krass.css?v=7a73145469">
-<link rel="stylesheet" href="css/lego3d.css?v=3653e72dab">
+<link rel="stylesheet" href="css/lego3d.css?v=dda3540915">
 <link rel="stylesheet" href="css/quer.css?v=974d50dc79">
 </head>
 <body>
@@ -567,7 +569,7 @@
 <script src="js/krass.js?v=7248b0143c"></script>
 <script src="vendor/gsap.min.js"></script>
 <script type="module" src="js3d/einheiten3d.js?v=c64ecdf9a3"></script>
-<script type="module" src="js3d/karte3d.js?v=a30e06ef91"></script>
+<script type="module" src="js3d/karte3d.js?v=0f76305f0a"></script>
 <script>
 // App-Modus: Offline-Speicher aktivieren (nur wenn die Seite über eine Web-Adresse geladen wird)
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
