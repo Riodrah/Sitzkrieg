@@ -152,3 +152,7 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 #pop.feld .fi-head:not([data-d3]) img,#pop.feld .fi-head.fi-3d img:not(.f3d){visibility:hidden}
 #pop.feld .fi-head:not([data-d3]){min-height:120px}
 #pop.feld.wait3d{visibility:hidden!important}   /* Kartenfeld-Fenster wartet auf das 3D-Bild */
+.turn-host.pic2d.inf .pu-fig{width:auto!important;min-width:0;background:none!important;border:0!important;box-shadow:none!important;display:flex;justify-content:center;align-items:flex-end;gap:4px;height:170px}   /* 2D: Einheitenbild groß oben im Popup */
+.turn-host.pic2d.inf .pu-fig img{height:100%!important;width:auto!important;max-width:100%;object-fit:contain}
+/* 2D: Fahrzeugbild nie größer als der Bildbereich der Karte (sonst oben abgeschnitten) */
+.gc-art.veh img.fig{max-height:100%;max-width:100%;object-fit:contain}

@@ -485,6 +485,8 @@ async function popupTurntable() {
     pop3 = null; popEl.querySelectorAll('.turn-host:not(.pic2d)').forEach(h => h.remove());
     const body = document.getElementById('pop-body'), art = vehPop(lastSlot) && lastSlot.el.querySelector('.slot-art');
     if (body && art && !body.querySelector('.pic2d')) { const h = document.createElement('div'); h.className = 'turn-host pic2d'; h.append(art.cloneNode(true)); body.prepend(h); }
+    const fig = body && !body.querySelector('.pic2d') && body.querySelector('.pu-head.solo .pu-fig');   // Einheit (General, Spezialeinheit, Gewehrschützen): Bild aus der verborgenen Kopfzeile groß oben zeigen
+    if (fig) { const h = document.createElement('div'); h.className = 'turn-host pic2d inf'; h.append(fig.cloneNode(true)); (body.querySelector('.pu-unit') || body.firstChild)?.before(h); }
     return;
   }
   let img = [...popEl.querySelectorAll('img.f3d')].find(i => URLKEY.has(i.getAttribute('src'))), key, side, host;
