@@ -408,3 +408,4 @@ body.no-game #map-tools{display:none!important}   /* Drehen-Knopf erst mit Karte
 .fi-pts{margin:6px 0 4px;padding:0;list-style:none}
 .fi-pts li{position:relative;padding-left:18px;margin:4px 0;line-height:1.45}
 .fi-pts li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;background:#d9b44a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+body.no-game :is(#tab-spiel,#tab-mission){background:none!important;border:0!important;box-shadow:none!important}   /* vor dem ersten Spiel: nur der Hinweiskasten, kein breiter Rahmen dahinter (TV-/Breitansicht) */
