@@ -166,6 +166,8 @@ syncVehButtons(); renderPoolInfo();
 function syncGenButtons(){ document.querySelectorAll('[data-gen]').forEach(b=>b.classList.toggle('on',+b.dataset.gen===genCount)); }
 document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{ genCount=+b.dataset.gen; try{ localStorage.setItem('sitzkrieg-generale',String(genCount)); }catch(e){} syncGenButtons(); renderPoolInfo(); genArmies(); });
 syncGenButtons();
+// „Standard wiederherstellen“: 3 Fahrzeuge, 2 Generäle, faire Armeen – nur die Einstellung, die Armeen entstehen erst mit „Neues Spiel“ neu
+window.armyDefaults=()=>{ vehN=3; genCount=2; try{ localStorage.setItem('sitzkrieg-fahrzeug-anzahl','3'); localStorage.setItem('sitzkrieg-generale','2'); }catch(e){} setFair(true); syncVehButtons(); syncGenButtons(); renderPoolInfo(); };
 
 // ---------- Popup mit Erklärung der Generals-Fähigkeit ----------
 function openAbil(name){
