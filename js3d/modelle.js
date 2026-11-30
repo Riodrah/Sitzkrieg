@@ -324,7 +324,7 @@ function soldier(side, kind = 'rif', opt = {}) {
       P(d, CY(.022, .022, len, 10), DGR, 0, -len / 2, 0);                       // Stange
       P(d, RB(.06, .14, .06, .015), BLK, 0, .02, 0);                             // Griff in der Hand
       P(d, RB(.1, .07, .05, .015), 0x4d5240, 0, -.22, .04);                      // Anzeigekasten
-      const disc = P(d, CY(.17, .17, .035, 24), 0x4d5240, 0, -len, 0); disc.rotation.x = -Math.atan2(dir.z, -dir.y) * .9;
+      const disc = P(d, CY(.17, .17, .035, 24), 0x4d5240, 0, -len, 0); disc.quaternion.copy(d.quaternion).invert();   // Suchscheibe liegt flach über dem Boden, egal wie die Stange geneigt ist
       u.armR.userData.hand.attach(d); u.detector = d; break;
     }
     case 'mech': {
