@@ -23,16 +23,15 @@
     var c=(s<600&&quer)?'width='+w+', initial-scale='+k+', minimum-scale='+k+', maximum-scale='+k+', viewport-fit=cover':base;
     if(m.getAttribute('content')!==c) m.setAttribute('content',c);
     document.documentElement.classList.toggle('tv-quer',c!==base); }
-  // Vollbild im Querformat: Statusleiste und Home-/Zurück-Leiste ausblenden. Browser erlauben das nur nach einer Berührung,
-  // darum beim ersten Antippen im Querformat. Zurück ins Hochformat: Vollbild wieder aus. Selbst verlassen: bis zum nächsten Drehen in Ruhe lassen.
-  var de=document.documentElement, fsOk=!!(de.requestFullscreen||de.webkitRequestFullscreen), mineFs=false, userLeft=false;
+  // Vollbild auf Touch-Geräten (hoch und quer): Statusleiste und Home-/Zurück-Leiste ausblenden. Browser erlauben das nur nach einer Berührung,
+  // darum beim ersten Antippen. Selbst verlassen: bis zum nächsten Drehen in Ruhe lassen. (Als installierte App startet sie laut Manifest gleich im Vollbild.)
+  var de=document.documentElement, fsOk=!!(de.requestFullscreen||de.webkitRequestFullscreen)&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches), mineFs=false, userLeft=false;
   function isFs(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
-  function goFs(){ if(!fsOk||isFs()||userLeft||!de.classList.contains('tv-quer')) return;
+  function goFs(){ if(!fsOk||isFs()||userLeft) return;
     try{ var p=de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):de.webkitRequestFullscreen(); mineFs=true; if(p&&p.catch) p.catch(function(){ mineFs=false; }); }catch(e){} }
-  function leaveFs(){ if(isFs()&&mineFs){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} } mineFs=false; }
-  document.addEventListener('fullscreenchange',function(){ if(!isFs()&&mineFs&&de.classList.contains('tv-quer')) userLeft=true; if(!isFs()) mineFs=false; });
+  document.addEventListener('fullscreenchange',function(){ if(!isFs()&&mineFs) userLeft=true; if(!isFs()) mineFs=false; });
   addEventListener('pointerup',goFs,true); addEventListener('touchend',goFs,true);
-  var fit0=fit; fit=function(){ var was=de.classList.contains('tv-quer'); fit0(); var now=de.classList.contains('tv-quer'); if(was!==now){ userLeft=false; if(!now) leaveFs(); } };
+  var fit0=fit; fit=function(){ var was=de.classList.contains('tv-quer'); fit0(); if(was!==de.classList.contains('tv-quer')) userLeft=false; };
   fit(); addEventListener('orientationchange',function(){ setTimeout(fit,60); }); addEventListener('resize',fit);
   if(window.screen.orientation&&screen.orientation.addEventListener) screen.orientation.addEventListener('change',fit); })();
 </script>
