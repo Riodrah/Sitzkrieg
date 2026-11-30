@@ -92,6 +92,10 @@ if(window.renderSpiel) renderSpiel();
 
 // ---------- Kartenfeld antippen -> passende Regeln zu genau diesem Feld ----------
 (function(){
+  // mehrere Sätze als Aufzählung, ein einzelner bleibt ein Absatz
+  const pts=(t,cls,extra)=>{ const a=String(t||'').split(/(?<=\.)\s+(?=[A-ZÄÖÜ0-9])/).filter(Boolean); extra=extra||'';
+    if(a.length<2) return `<p${cls?` class="${cls}"`:''}>${a[0]||''}${extra}</p>`;
+    return `<ul class="fi-pts${cls?' '+cls:''}">${a.map((x,i)=>`<li>${x}${i===a.length-1?extra:''}</li>`).join('')}</ul>`; };
   function openField(pi){
     const x=current&&current.pieces[pi]; if(!x) return;
     const ms=typeof missionSetup==='function'?missionSetup():null;
@@ -102,7 +106,7 @@ if(window.renderSpiel) renderSpiel();
     const icon=EMOJI_IMG[x.p.icon.replace('️','')], img=icon?`<div class="fi-head"><img src="${icon}" alt=""></div>`:'';
     if(!f.regel&&!obj&&!ex){ $('pop-body').innerHTML=img; $('pop').classList.add('plain'); $('pop').hidden=false; $('pop-x').focus(); return; }   // nichts Besonderes: nur der Name
     let h=img;
-    if(f.regel) h+=`<p class="fi-rule">${f.regel}</p>`;
+    if(f.regel) h+=pts(f.regel,'fi-rule');
     if(obj){
       const row=(RULES.missionsziele.tabelle||[]).find(r=>r.name===obj.name);
       h+=`<h4 class="fi-h">⚑ Missionsziel${obj.flex?`: ${obj.name}`:''}</h4>`;
@@ -110,7 +114,7 @@ if(window.renderSpiel) renderSpiel();
     }
     if(ex){
       const fe=(RULES.felderweiterungen||[]).find(e=>e.name===ex.name);
-      h+=`<h4 class="fi-h">${ex.icon} Felderweiterung: ${ex.name}</h4><p>${fe?fe.effekt:''}${fe&&fe.link?` <span class="rlink" data-r="${fe.link}" role="button" tabindex="0">Regeln</span>`:''}</p>`;
+      h+=`<h4 class="fi-h">${ex.icon} Felderweiterung: ${ex.name}</h4>`+pts(fe?fe.effekt:'','',fe&&fe.link?` <span class="rlink" data-r="${fe.link}" role="button" tabindex="0">Regeln</span>`:'');
     }
     $('pop-body').innerHTML=h; if(window.linkRules) linkRules($('pop-body'));
     $('pop').classList.remove('wide','nohead'); $('pop').hidden=false; $('pop-x').focus();

@@ -10,18 +10,18 @@ const RULES={
  "felder": {
   "wald": {"name": "Wald", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung."},
   "flach": {"name": "Flachland", "regel": ""},
-  "zug": {"name": "Zug", "regel": "Der Zug gibt Deckung und blockiert die Sichtlinie."},
-  "farm": {"name": "Farm", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie."},
+  "zug": {"name": "Zug", "regel": "Der Zug gibt Deckung. Blockiert die Sichtlinie."},
+  "farm": {"name": "Farm", "regel": "Das Gebäude gibt Deckung. Blockiert die Sichtlinie."},
   "turm": {"name": "Wachturm", "regel": "Ist eine erhöhte Position."},
-  "bunker": {"name": "Bunker", "regel": "Gibt Deckung und blockiert die Sichtlinie."},
+  "bunker": {"name": "Bunker", "regel": "Gibt Deckung. Blockiert die Sichtlinie."},
   "strand": {"name": "Strand", "regel": "Wasser ist unpassierbar."},
-  "wohn": {"name": "Wohnhaus", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie. Das obere Stockwerk ist eine erhöhte Position."},
+  "wohn": {"name": "Wohnhaus", "regel": "Das Gebäude gibt Deckung. Blockiert die Sichtlinie. Das obere Stockwerk ist eine erhöhte Position."},
   "graben": {"name": "Graben", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung."},
   "hafen": {"name": "Hafen", "regel": "Wasser ist unpassierbar. Das Schiff selbst ist auch unpassierbar."},
   "see": {"name": "See", "regel": "Unwegsames Gelände (halbe Bewegung)."},
   "strasse": {"name": "Leere Straße", "regel": ""},
   "ruine": {"name": "Ruine", "regel": "Gibt Deckung."},
-  "kirche": {"name": "Kirche", "regel": "Die Kirche gibt Deckung und blockiert die Sichtlinie. Der Kirchturm ist eine erhöhte Position."}
+  "kirche": {"name": "Kirche", "regel": "Die Kirche gibt Deckung. Blockiert die Sichtlinie. Der Kirchturm ist eine erhöhte Position."}
  },
  "armee": {
   "normal": {"spezialeinheiten": 6, "trupps": 6},
@@ -302,13 +302,13 @@ const RULES={
   {
    "name": "Stacheldraht",
    "icon": "➰",
-   "effekt": "Personenminen und unwegsames Gelände.",
+   "effekt": "Personenminen. Unwegsames Gelände.",
    "link": "stacheldraht"
   },
   {
    "name": "Wrack",
    "icon": "✈️",
-   "effekt": "Deckung und dauerhafter Rauch.",
+   "effekt": "Deckung. Dauerhafter Rauch.",
    "link": "flugzeugwrack"
   },
   {
