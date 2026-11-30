@@ -15,7 +15,7 @@ const RULES={
   "turm": {"name": "Wachturm", "regel": "Gibt Deckung und ist eine erhöhte Position."},
   "bunker": {"name": "Bunker", "regel": "Gibt Deckung und blockiert die Sichtlinie."},
   "strand": {"name": "Strand", "regel": "Wasser ist unpassierbar."},
-  "wohn": {"name": "Wohnhaus", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie."},
+  "wohn": {"name": "Wohnhaus", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie. Das obere Stockwerk ist eine erhöhte Position."},
   "graben": {"name": "Graben", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung."},
   "hafen": {"name": "Hafen", "regel": "Wasser ist unpassierbar. Die Kisten geben Deckung."},
   "see": {"name": "See", "regel": "Unwegsames Gelände (halbe Bewegung)."},
