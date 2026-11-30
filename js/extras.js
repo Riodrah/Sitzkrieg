@@ -92,9 +92,9 @@ if(window.renderSpiel) renderSpiel();
 
 // ---------- Kartenfeld antippen -> passende Regeln zu genau diesem Feld ----------
 (function(){
-  // mehrere Sätze als Aufzählung, ein einzelner bleibt ein Absatz
+  // Regeln immer als Aufzählung (auch ein einzelner Punkt), ohne Schlusspunkt
   const pts=(t,cls,extra)=>{ const a=String(t||'').split(/(?<=\.)\s+(?=[A-ZÄÖÜ0-9])/).filter(Boolean); extra=extra||'';
-    if(a.length<2) return `<p${cls?` class="${cls}"`:''}>${a[0]||''}${extra}</p>`;
+    if(!a.length) return `<p${cls?` class="${cls}"`:''}>${a[0]||''}${extra}</p>`;
     return `<ul class="fi-pts${cls?' '+cls:''}">${a.map((x,i)=>`<li>${x.replace(/\.\s*$/,'')}${i===a.length-1?extra:''}</li>`).join('')}</ul>`; };
   function openField(pi){
     const x=current&&current.pieces[pi]; if(!x) return;
