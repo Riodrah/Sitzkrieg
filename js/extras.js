@@ -95,7 +95,7 @@ if(window.renderSpiel) renderSpiel();
   // mehrere Sätze als Aufzählung, ein einzelner bleibt ein Absatz
   const pts=(t,cls,extra)=>{ const a=String(t||'').split(/(?<=\.)\s+(?=[A-ZÄÖÜ0-9])/).filter(Boolean); extra=extra||'';
     if(a.length<2) return `<p${cls?` class="${cls}"`:''}>${a[0]||''}${extra}</p>`;
-    return `<ul class="fi-pts${cls?' '+cls:''}">${a.map((x,i)=>`<li>${x}${i===a.length-1?extra:''}</li>`).join('')}</ul>`; };
+    return `<ul class="fi-pts${cls?' '+cls:''}">${a.map((x,i)=>`<li>${x.replace(/\.\s*$/,'')}${i===a.length-1?extra:''}</li>`).join('')}</ul>`; };
   function openField(pi){
     const x=current&&current.pieces[pi]; if(!x) return;
     const ms=typeof missionSetup==='function'?missionSetup():null;
