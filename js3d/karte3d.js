@@ -473,9 +473,9 @@ function build0() {
   }
   if (!S3.drops.length) bake(board);   // ohne Aufbau-Animation sofort zusammenfassen
   // Kamera: Anflug von schräg oben
-  const asp = box.clientWidth / Math.max(1, box.clientHeight), target = new THREE.Vector3(0, 0, 0), dist = Math.max(W, D) * (port ? 1.95 : 1.05 * Math.max(1, 1.8 / asp));   // Abstand passt sich dem Fenster an (auch gedreht)
-  const endPos = port ? new THREE.Vector3(dist * .56, dist * .52, dist * .66) : new THREE.Vector3(dist * .55, dist * .43, dist * .57);   // leicht schräg von der Seite: wirkt räumlicher beim Aufbau
-  if (port) board.rotation.y = HALF;
+  const asp = box.clientWidth / Math.max(1, box.clientHeight), target = new THREE.Vector3(0, 0, 0), dist = Math.max(W, D) * 1.95 * (asp > 1.1 ? Math.max(.6, 1.1 / asp) : 1);   // immer derselbe Blickwinkel, nur der Abstand passt sich dem Fenster an   // Abstand passt sich dem Fenster an (auch gedreht)
+  const endPos = new THREE.Vector3(dist * .56, dist * .52, dist * .66);   // schräg von der Seite, flach: in jedem Format derselbe Ausgangsblick
+  board.rotation.y = HALF;
   S3.ctl.target.copy(target);
   if (S3.drops.length) S3.cam.position.copy(endPos);   // neue Karte: Kamera steht gleich richtig, die leere Platte ist zu sehen, dann fallen die Steine
   else if (window.gsap && !matchMedia('(prefers-reduced-motion:reduce)').matches) { S3.cam.position.set(endPos.x - dist * .6, endPos.y * 1.6, endPos.z + dist * .4); gsap.to(S3.cam.position, { x: endPos.x, y: endPos.y, z: endPos.z, duration: 1.1, ease: 'power3.out', onUpdate: () => { S3.cam.lookAt(target); S3.now = true; } }); }
