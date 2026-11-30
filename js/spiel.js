@@ -199,6 +199,7 @@ function playFx(gc,c,replay){
   art.classList.remove('anim','replay'); [...art.classList].filter(k=>k.startsWith('anim-')||k.startsWith('g-')).forEach(k=>art.classList.remove(k));
   art.querySelectorAll('.fxl').forEach(n=>n.remove()); gc.classList.remove('fx-shake','flip-in','no-flip'); void art.offsetWidth;
   const kind=c.kind==='rif'?'rif':c.kind==='veh'?c.key:(c.unit?c.unit.key:''); if(!kind) return;
+  if(!is3dOn()&&c.kind!=='veh'){ gc.classList.add(replay?'no-flip':'flip-in'); return; }   // 2D: Trupps ohne Animation (nur Fahrzeuge schießen)
   const abil=kind==='general'&&c.unit&&c.unit.abil?c.unit.abil.name:'';
   art.classList.add('anim','anim-'+kind); if(replay) art.classList.add('replay');
   if(abil) art.classList.add('g-'+abil.normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase());
@@ -237,6 +238,7 @@ function genBody(art,fx,layer,im,mz,AW,AH,src){
 async function fx2dAim(art,fx,layer,kind){
   const imgs=[...art.querySelectorAll('img.f3d')]; if(!imgs.length||!window.fig2dMuzzle){ layer.style.visibility=''; return; }
   try{
+    await Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{ i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true}); setTimeout(r,1500); })));   // erst messen, wenn das Bild seine echte Größe hat
     const mz=await Promise.all(imgs.map(i=>window.fig2dMuzzle(i))), AW=art.clientWidth, AH=art.clientHeight; if(!AW) throw 0;   // Layout-Maße: unabhängig vom Wackeln/Umdrehen der Karte
     const tgt=imgs.map((im,i)=>{ const m=mz[i]&&mz[i][0]; if(!m||!im.offsetWidth) return null; let L=0,T=0; for(let e=im;e&&e!==art;e=e.offsetParent){ L+=e.offsetLeft; T+=e.offsetTop; }
       return { x:(L+m.x*im.offsetWidth)/AW*100, y:(T+m.y*im.offsetHeight)/AH*100, bx:(L+(m.bx??m.x)*im.offsetWidth)/AW*100, by:(T+(m.by??m.y)*im.offsetHeight)/AH*100, rx:m.rx==null?null:(L+m.rx*im.offsetWidth)/AW*100, ry:m.ry==null?null:(T+m.ry*im.offsetHeight)/AH*100, a:m.a }; });
@@ -246,6 +248,7 @@ async function fx2dAim(art,fx,layer,kind){
     else if(kind==='grenade'){ const g=fx.find(f=>f.t==='sh'); if(g) src.push({x:g.x,y:g.y}); }   // Granate fliegt aus der Hand
     else for(const f of fx) if(f.t==='flash'&&!src.some(s=>s.x===f.x&&s.y===f.y)&&(!GEN||Math.hypot(f.x-67,f.y-22)<14)) src.push({x:f.x,y:f.y});   // General: nur der eigene Schuss (Pistole/MG), nicht die Schüsse anderer Trupps
     if(GEN) genBody(art,fx,layer,imgs[0],mz[0],AW,AH,src);
+    if(VEH2D.has(kind)) vehDust(art,fx,layer,imgs[0],AW,AH);   // Staub an Rädern/Ketten des echten Bildes
     if(!src.length) throw 0;
     const pairs=[]; if(src.length===imgs.length){ const ss=[...src].sort((a,b)=>a.x-b.x); ss.forEach((s,i)=>tgt[i]&&pairs.push([s,tgt[i]])); } else if(tgt[0]) pairs.push([src[0],tgt[0]]);
     for(const [s] of pairs){ const t0=fx.find(f=>(f.t==='tr'||f.t==='fl')&&Math.hypot(f.x-s.x,f.y-s.y)<6); s.a0=t0?(t0.a||0):0; }
@@ -260,6 +263,14 @@ async function fx2dAim(art,fx,layer,kind){
       if(f.t==='tr'||f.t==='fl') els[i].style.setProperty('--a',(t.a+((f.a||0)-s.a0))+'deg'); });
   }catch(e){}
   layer.style.visibility='';
+}
+// Fahrzeuge: Staub (und Auspuffrauch) sind für das ganze Bildfeld gezeichnet – auf das echte Fahrzeugbild umrechnen, damit er an Rädern bzw. Ketten aufsteigt
+const VEH2D=new Set(['schwer','leicht','krad','trans']);
+function vehDust(art,fx,layer,im,AW,AH){
+  if(!im||!im.offsetWidth) return; let L=0,T=0; for(let e=im;e&&e!==art;e=e.offsetParent){ L+=e.offsetLeft; T+=e.offsetTop; }
+  const els=layer.querySelectorAll('.fx');
+  fx.forEach((f,i)=>{ if(!els[i]||!(f.t==='dust'||(f.t==='smoke'&&f.y>60))) return;
+    els[i].style.left=(L+Math.max(4,f.x)/100*im.offsetWidth)/AW*100+'%'; els[i].style.top=(T+Math.min(f.y,84)/100*im.offsetHeight)/AH*100+'%'; });
 }
 // Bild der Einheit antippen -> Animation nochmal
 document.addEventListener('click',e=>{ const a=e.target.closest('#tab-spiel .gcard .gc-art'); if(!a||S.end!==null||!S.cur) return; playFx(a.closest('.gcard'),S.cur,true); });
