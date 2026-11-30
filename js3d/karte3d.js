@@ -319,7 +319,7 @@ function setup(box) {
     for (const f of S3.flags) { waveFlag(f.userData.cloth, t + (f.userData.ph || 0)); S3.dirty = true; }
     if (S3.now || (S3.dirty && t - (S3.lastT || 0) > 1 / 31)) { r.render(scene, cam); S3.dirty = S3.now = false; S3.lastT = t; if (S3.warm) { S3.warm = false; S3.dropT0 = performance.now() / 1000 + DROP_WAIT; S3.box.style.visibility = ''; buildSound(); } } })();   // Rauch, Fahnen, Bäume: 30 Bilder/s reichen; Drehen/Zoomen sofort
 }
-const DROP_WAIT = 1;   // leere Karte 1 s zeigen, dann beginnt der Aufbau
+const DROP_WAIT = .5;   // leere Karte 0,5 s zeigen, dann beginnt der Aufbau
 function buildSound() {   // Bau-Geräusch startet mit dem ersten fallenden Stein und läuft bis zum letzten
   const drops = S3.drops, end = Math.max(0, ...drops.map(d => d.end || 0));
   setTimeout(() => { if (S3.drops !== drops || typeof Sounds === 'undefined' || !Sounds.buildStart) return; try { Sounds.buildStart(); Sounds.buildHold(end - .2); } catch (e) { } }, DROP_WAIT * 1000);
