@@ -225,6 +225,17 @@ function placeProp(g, e, w, d) {
   }
   if (best) { e.rotation.y = best.ry; e.position.set(best.x, e.position.y, best.z); } else { e.rotation.y = 0; e.position.set(x0, e.position.y, z0); }
 }
+// Missionsziel auf einem Feld: Fahne in der Zielfarbe, bei flexiblen Zielen das Modell dazu (Karte und Kartenfeld-Fenster)
+export function objDeco(g, flexName, oc) {
+  const f = flag(g, .02, new THREE.Color(oc ? (String(oc)[0] === '#' ? oc : '#' + oc) : '#b3261a').getHex()); f.scale.setScalar(1.35);
+  if (flexName === 'Artillerie') {   // Batterie: drei Geschütze versetzt wie im echten Aufbau, zielen zur Kartenmitte
+    const bat = G(); bat.position.set(-.15, .02, .1); bat.rotation.y = -g.position.z > 0 ? -HALF : HALF; g.add(bat);
+    for (const [x, z] of [[.05, -.5], [-.3, 0], [.12, .5]]) { const gun = buildUnit('art', 'de'); gun.scale.setScalar(.25); gun.position.set(x, 0, z); bat.add(gun); } }
+  if (flexName === 'Flak') { const fl = buildUnit('flak', 'de'); fl.scale.setScalar(.3); fl.position.set(-.2, .02, .2); fl.rotation.y = .6; g.add(fl); }
+  if (flexName === 'Transporter') { const tr = buildUnit('trans', 'de'); tr.scale.setScalar(.27); tr.position.set(-.15, .02, .2); tr.rotation.y = .5; g.add(tr); }
+  if (flexName === 'Kampfflieger') { const pl = buildUnit('flieger', 'al'); pl.userData.body.position.y = .74; pl.scale.setScalar(.27); pl.position.set(-.15, .02, .15); pl.rotation.y = .5; g.add(pl); }
+  return f;
+}
 export function extProp(g, name, w = 1.54, d = 1.54) {   // (auch für das 3D-Modell im Kartenfeld-Fenster, über EXT_HOOK)
   // Mehrteilige Erweiterungen: jedes Teil sucht sich einzeln einen freien Platz (die schon gesetzten zählen als belegt)
   if (/Abtr/.test(name)) { const parts = renegades(g); for (const p of parts) placeProp(g, p, w, d); return parts[0]; }
@@ -396,14 +407,8 @@ function build0() {
     t.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     const oi = ms ? ms.objectives.indexOf(x) : -1, ex = ms && ms.exts ? ms.exts.find(e => e.p === x) : null;
     if (oi >= 0) { const oc = typeof OBJ_COL !== 'undefined' ? OBJ_COL[oi % OBJ_COL.length] : '#b3261a', ot = typeof OBJ_TXT !== 'undefined' ? OBJ_TXT[oi % OBJ_TXT.length] : '#fff';   // Blau, Grün, Rot (+ Gelb, Pink)
-      const f = flag(g, .02, new THREE.Color(oc).getHex()); f.scale.setScalar(1.35); S3.flags.push(f); const o = ms.objInfo[oi];
-      const tg = tag('⚑ ' + (o.flex ? o.name : (x.p.name || 'Ziel')), oc, ot); tg.position.set(0, 2.3, 0); g.add(tg);
-      if (o.flex && o.name === 'Artillerie') {   // Batterie: drei Geschütze versetzt wie im echten Aufbau, zielen zur Kartenmitte
-        const bat = G(); bat.position.set(-.15, .02, .1); bat.rotation.y = -g.position.z > 0 ? -HALF : HALF; g.add(bat);
-        for (const [x, z] of [[.05, -.5], [-.3, 0], [.12, .5]]) { const gun = buildUnit('art', 'de'); gun.scale.setScalar(.25); gun.position.set(x, 0, z); bat.add(gun); } }
-      if (o.flex && o.name === 'Flak') { const fl = buildUnit('flak', 'de'); fl.scale.setScalar(.3); fl.position.set(-.2, .02, .2); fl.rotation.y = .6; g.add(fl); }
-      if (o.flex && o.name === 'Transporter') { const tr = buildUnit('trans', 'de'); tr.scale.setScalar(.27); tr.position.set(-.15, .02, .2); tr.rotation.y = .5; g.add(tr); }
-      if (o.flex && o.name === 'Kampfflieger') { const pl = buildUnit('flieger', 'al'); pl.userData.body.position.y = .74; pl.scale.setScalar(.27); pl.position.set(-.15, .02, .15); pl.rotation.y = .5; g.add(pl); } }
+      const o = ms.objInfo[oi]; const f = objDeco(g, o.flex ? o.name : '', oc); S3.flags.push(f);
+      const tg = tag('⚑ ' + (o.flex ? o.name : (x.p.name || 'Ziel')), oc, ot); tg.position.set(0, 2.3, 0); g.add(tg); }
     if (ex) { extProp(g, ex.name, w, d); const tg = tag(ex.name, '#ffffff', '#111111'); tg.position.set(0, oi >= 0 ? 1.8 : 1.6, .2); g.add(tg); }
     const rule = typeof RULES !== 'undefined' && RULES.felder && RULES.felder[x.p.key] && RULES.felder[x.p.key].regel;
     g.userData.pi = pi; g.userData.tap = true;
@@ -477,4 +482,4 @@ function apply() { document.body.classList.toggle('map3d-on', on); sw.textConten
 let t = null; new MutationObserver(() => { if (!on) return; clearTimeout(t); t = setTimeout(build, 30); }).observe(map, { childList: true });
 apply();
 
-EXT_HOOK.fn = extProp;
+EXT_HOOK.fn = extProp; EXT_HOOK.obj = objDeco;

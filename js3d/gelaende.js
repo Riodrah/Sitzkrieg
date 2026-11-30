@@ -672,10 +672,11 @@ function wald3(g, w, d) {
 const BIG = { zug: 1, graben: 1, hafen: 1, kirche: 1 };
 export const EXT_HOOK = { fn: null };   // karte3d.js trägt hier extProp ein (Felderweiterungen bauen)
 export function fieldModel(key0) {
-  const [key, ext] = String(key0).split('|');
+  const [key, ext, obj, col] = String(key0).split('|');
   const g = G(), w = BIG[key] ? 3.2 - .06 : 1.6 - .06, d = 1.6 - .06;
   brick(g, w, .08, d, TERRAIN[key] || 0x86a84a, 0, .04, 0);
   const t = G(); t.position.y = .105; g.add(t); terrain(key, t, w, d);
+  if (col && EXT_HOOK.obj) { const n0 = g.children.length; try { const f = EXT_HOOK.obj(g, obj || '', col); if (f) f.scale.setScalar(.55); } catch (e) { } for (const c of g.children.slice(n0)) c.position.y += .08; }   // Missionsziel: Fahne + Modell
   if (ext && EXT_HOOK.fn) { const n0 = g.children.length; try { EXT_HOOK.fn(g, ext, w, d); } catch (e) { } for (const c of g.children.slice(n0)) c.position.y += .08; }   // Felderweiterung auf die Platte setzen
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.userData.type = 'veh'; g.userData.field = true;
