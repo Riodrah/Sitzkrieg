@@ -397,3 +397,5 @@ body.no-game #tab-spiel{min-height:0}
 body.no-game #tab-gen .bar::before,body.no-game #tab-mission::before,body.no-game #tab-spiel::before{box-sizing:border-box;max-width:min(420px,100%);background:rgba(70,92,118,.5);color:#efe3b4;opacity:1;border-color:rgba(239,227,180,.75)}   /* Hinweis: immer in der Kachel, bläulicher Hintergrund */
 body.no-game #tab-gen .bar::before{max-width:none}
 #tab-mission .pool-info{display:none!important}   /* Vorrat ausgeblendet */
+body.no-game #tab-gen .bar::before{display:none!important;content:none!important}   /* unter Karte kein Hinweiskasten */
+body.no-game #map-tools{display:none!important}   /* Drehen-Knopf erst mit Karte */
