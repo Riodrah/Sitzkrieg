@@ -646,3 +646,5 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 @media (min-width:900px){ .settings .sgrid{grid-template-columns:repeat(2,max-content);justify-content:start} }   /* Land/Stadt-Kästen nur so breit wie ihr Inhalt */
 /* Kartengröße und Armee stehen mit Land/Stadt im selben Raster: gleiche Breite, gleiche Abstände, oben gleich hoch */
 .sgrid>.size-set,.sgrid>.army-set{align-self:stretch;margin:0!important}
+/* Breit-/TV-Ansicht: Armee-Schalter sauber untereinander (gleich breite Beschriftung, gleiche Gesamtbreite) */
+@media (min-width:900px){ .army-set .seg.flyer{grid-template-columns:124px repeat(4,46px)!important} .army-set .seg.flyer.fair{grid-template-columns:124px repeat(2,92px)!important} }
