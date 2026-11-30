@@ -9,11 +9,23 @@ import { lights, envFor } from './foto.js';
 import { TERRAIN, terrain, G, HALF, sandbag, R, EXT_HOOK } from './gelaende.js';
 
 const CELL = 1.6, GAP = .06;
+// Stoff im Wind: Wellen laufen vom Mast weg und werden zum freien Ende hin größer, böiger Wind, das Ende flattert und hängt leicht durch
+export function waveFlag(cloth, t) {
+  const geo = cloth.geometry, p = geo.attributes.position;
+  if (!geo.userData.base) geo.userData.base = Float32Array.from(p.array);
+  const b = geo.userData.base, gust = .65 + .35 * Math.sin(t * .7) * Math.sin(t * 1.9 + 1.3);
+  for (let i = 0; i < p.count; i++) {
+    const bx = b[i * 3], by = b[i * 3 + 1], u = (bx + .25) / .5, v = by / .32, a = u * (.4 + .6 * u);
+    const z = (Math.sin(u * 7.5 - t * 6.2 + v * 1.4) * .07 + Math.sin(u * 13 - t * 9.7 - v * 2.2) * .018 * u) * a * (.6 + .6 * gust);
+    p.setXYZ(i, bx - Math.abs(z) * .35, by - u * u * .05 * (1.2 - gust) + Math.sin(u * 5 - t * 4.1) * .008 * u, z);
+  }
+  p.needsUpdate = true; geo.computeVertexNormals();
+}
 function flag(g, y = 0, col = 0xc91a1a) {
   const f = G(); f.position.set(.55, y, -.55); g.add(f);
   brick(f, .05, 1.4, .05, 0xd8d0bc, 0, .7, 0, { studs: false });
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(.5, .32, 8, 1), new THREE.MeshStandardMaterial({ color: col, side: THREE.DoubleSide, roughness: .5 })); cloth.position.set(.26, 1.24, 0); f.add(cloth);
-  f.userData.cloth = cloth; return f;
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(.5, .32, 14, 6), new THREE.MeshStandardMaterial({ color: col, side: THREE.DoubleSide, roughness: .5 })); cloth.position.set(.26, 1.24, 0); f.add(cloth);
+  f.userData.cloth = cloth; f.userData.ph = Math.random() * 20; return f;
 }
 // Stacheldraht-Rolle wie im echten Aufbau: graue Drahtspirale zwischen zwei Kreuzen aus dunkelorangen 1x4-Platten (Noppen nach außen)
 const WIRE_ORANGE = 0x9c5812, WIRE_GREY = 0x9ca1a5;
@@ -304,7 +316,7 @@ function setup(box) {
         pf.m.position.set(pf.p0.x + pf.ox * k * 3 - k * .16 + Math.sin(t * 1.3 + pf.wob) * pf.sw * 1.2 * k, pf.p0.y + k * .85, pf.p0.z + pf.oz * k * 3 + Math.cos(t * 1.1 + pf.wob) * pf.sw * .9 * k); pf.m.scale.setScalar(.6 + k * .8); pf.m.visible = k > .02 && k < .97 && !(S3.drops && S3.drops.length); }
       if (L.sway.length || L.sweep.length || L.flutter.length || L.wave.length || L.puffs.length) S3.dirty = true;
     }
-    for (const f of S3.flags) { const p = f.userData.cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .25; p.setZ(i, Math.sin(t * 5 + x * 9) * .05 * x * 2); } p.needsUpdate = true; S3.dirty = true; }
+    for (const f of S3.flags) { waveFlag(f.userData.cloth, t + (f.userData.ph || 0)); S3.dirty = true; }
     if (S3.now || (S3.dirty && t - (S3.lastT || 0) > 1 / 31)) { r.render(scene, cam); S3.dirty = S3.now = false; S3.lastT = t; } })();   // Rauch, Fahnen, Bäume: 30 Bilder/s reichen; Drehen/Zoomen sofort
 }
 function stepDrops(t) {
