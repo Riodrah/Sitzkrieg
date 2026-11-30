@@ -199,7 +199,7 @@ function playFx(gc,c,replay){
   art.classList.remove('anim','replay'); [...art.classList].filter(k=>k.startsWith('anim-')||k.startsWith('g-')).forEach(k=>art.classList.remove(k));
   art.querySelectorAll('.fxl').forEach(n=>n.remove()); gc.classList.remove('fx-shake','flip-in','no-flip'); void art.offsetWidth;
   const kind=c.kind==='rif'?'rif':c.kind==='veh'?c.key:(c.unit?c.unit.key:''); if(!kind) return;
-  if(!is3dOn()&&c.kind!=='veh'){ gc.classList.add(replay?'no-flip':'flip-in'); return; }   // 2D: Trupps ohne Animation (nur Fahrzeuge schießen)
+  if(!is3dOn()){ gc.classList.add(replay?'no-flip':'flip-in'); return; }   // 2D: keine Schuss-Animationen (weder Trupps noch Fahrzeuge)
   const abil=kind==='general'&&c.unit&&c.unit.abil?c.unit.abil.name:'';
   art.classList.add('anim','anim-'+kind); if(replay) art.classList.add('replay');
   if(abil) art.classList.add('g-'+abil.normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase());
