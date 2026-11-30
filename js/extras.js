@@ -114,7 +114,7 @@ if(window.renderSpiel) renderSpiel();
     }
     if(ex){
       const fe=(RULES.felderweiterungen||[]).find(e=>e.name===ex.name);
-      h+=`<h4 class="fi-h">${ex.icon} Felderweiterung: ${ex.name}</h4>`+pts(fe?fe.effekt:'','',fe&&fe.link?` <span class="rlink" data-r="${fe.link}" role="button" tabindex="0">Regeln</span>`:'');
+      h+=`<h4 class="fi-h">${ex.icon} Felderweiterung: ${ex.name}</h4>`+pts(fe?fe.effekt:'');
     }
     $('pop-body').innerHTML=h; if(window.linkRules) linkRules($('pop-body'));
     $('pop').classList.remove('wide','nohead'); $('pop').hidden=false; $('pop-x').focus();
