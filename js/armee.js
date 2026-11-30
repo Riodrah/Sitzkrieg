@@ -174,8 +174,8 @@ function openAbil(name){
   $('pop-body').innerHTML=`<div class="pop-crest">${crestSVG(a.name)}</div>`; $('pop').classList.remove('wide','nohead'); $('pop').hidden=false; $('pop-x').focus();
 }
 function closePop(){ document.querySelectorAll('#pop .pop-card > .turn-host').forEach(h=>h.remove()); $('pop').hidden=true; $('pop').classList.remove('plain','feld'); popBack=null; }
-document.addEventListener('click',e=>{ const b=e.target.closest('.gabil'); if(b){ openAbil(b.dataset.abil); } });
-document.addEventListener('keydown',e=>{ const b=e.target.closest&&e.target.closest('.gabil'); if(b&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openAbil(b.dataset.abil); } if(e.key==='Escape') closePop(); });
+document.addEventListener('click',e=>{ const b=e.target.closest('.gabil'); if(b&&!b.closest('.slot[data-squad]')){ openAbil(b.dataset.abil); } });   // in der Armee-Liste öffnet die Fähigkeit den General selbst
+document.addEventListener('keydown',e=>{ const b=e.target.closest&&e.target.closest('.gabil'); if(b&&!b.closest('.slot[data-squad]')&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openAbil(b.dataset.abil); } if(e.key==='Escape') closePop(); });
 $('pop-x').onclick=closePop;
 $('pop').addEventListener('click',e=>{ if(e.target.id==='pop') closePop(); });
 
@@ -260,5 +260,5 @@ function openSquad(side,idx){
   $('pop-k').textContent=''; $('pop-t').innerHTML=(sl.units.length?sl.units.map(u=>u.name).join(' & '):`${rifOf(sl)} Gewehrschützen`)+`<small class="pop-sub">${sub}</small>`;   /* Name + Art oben links in der Ecke, wie bei den Fahrzeugen */
   $('pop-d').hidden=true; $('pop-body').innerHTML=html; markPen($('pop-body')); $('pop').classList.add('wide'); $('pop').classList.remove('nohead'); $('pop').hidden=false; $('pop-x').focus();
 }
-document.addEventListener('click',e=>{ if(e.target.closest('.gabil')) return; const s=e.target.closest('.slot[data-squad]'); if(s) openSquad(s.dataset.side,+s.dataset.squad); });
-document.addEventListener('keydown',e=>{ const s=e.target.closest&&e.target.closest('.slot[data-squad]'); if(s&&!e.target.closest('.gabil')&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openSquad(s.dataset.side,+s.dataset.squad); } });
+document.addEventListener('click',e=>{ const s=e.target.closest('.slot[data-squad]'); if(s) openSquad(s.dataset.side,+s.dataset.squad); });
+document.addEventListener('keydown',e=>{ const s=e.target.closest&&e.target.closest('.slot[data-squad]'); if(s&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openSquad(s.dataset.side,+s.dataset.squad); } });
