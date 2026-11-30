@@ -118,7 +118,7 @@ function renderArmy(side){
         ${rifOf(u)?`<span class="squad"><b>${u.units.length?'+ ':''}${rifOf(u)} Gewehrschützen</b><span class="men">${('<span class="mini">'+RIF+'</span>').repeat(rifOf(u))}</span></span>`:''}</span></li>`).join('')}</ol>`;
 }
 // Faire Armeen: beide Seiten bekommen dieselben Fahrzeuge
-let fairOn=true; try{ fairOn=localStorage.getItem('sitzkrieg-fair')!=='0'; }catch(e){}
+let fairOn=true;   // immer faire Armeen: beide Seiten bekommen dieselben Fahrzeugtypen (kein Schalter mehr)
 const vehCount=a=>a.filter(x=>x.veh).length;
 function genArmies(code){
   if(typeof code!=='number' || !isFinite(code)) code=null;
@@ -126,7 +126,7 @@ function genArmies(code){
     armyBase=Math.floor(Math.random()*1e6); armyFair=fairOn; vehMask=vehMaskNow();
     armyCode=null; rollMission();
   } else {
-    code=Math.floor(code); const cb=Math.floor(code/12); armyBase=cb%1e6; vehMask=Math.floor(cb/1e6)&31; armyFair=!!(code&1);
+    code=Math.floor(code); const cb=Math.floor(code/12); armyBase=cb%1e6; vehMask=Math.floor(cb/1e6)&31; armyFair=true;
     armyCode=null; rollMission();
   }
   armyCode=encodeArmy(); updateSeed();
@@ -147,7 +147,7 @@ function genArmies(code){
   if(window.spielReset) spielReset(); else if(window.spielArmies) spielArmies();   // neue Armeen: Spiel startet neu (Runde 1, neues Deck)
 }
 function setFair(on){
-  fairOn=on; try{ localStorage.setItem('sitzkrieg-fair',on?'1':'0'); }catch(e){}
+  fairOn=true;
   document.querySelectorAll('.fair button').forEach(b=>b.classList.toggle('on',(b.dataset.fair==='1')===on));
 }
 document.querySelectorAll('.fair button').forEach(b=>b.onclick=()=>{ setFair(b.dataset.fair==='1'); genArmies(); });
