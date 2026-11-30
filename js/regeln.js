@@ -287,17 +287,17 @@ const RULES={
   {
    "name": "Auto",
    "icon": "🚗",
-   "effekt": "Deckung"
+   "effekt": "Das Auto gewährt Deckung"
   },
   {
    "name": "Kutsche",
    "icon": "🐴",
-   "effekt": "Deckung"
+   "effekt": "Die Kutsche gewährt Deckung"
   },
   {
    "name": "Jeep",
    "icon": "🚙",
-   "effekt": "Deckung"
+   "effekt": "Der Jeep gewährt Deckung"
   },
   {
    "name": "Stacheldraht",
