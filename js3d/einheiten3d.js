@@ -282,6 +282,14 @@ function act(v) {
     case 'mine': {   // bücken, drei Minen legen, Gegner laufen los und treten drauf
       const body = d.body, ax = new THREE.Box3().setFromObject(v.root).max.x, mx = (ax + v.tpos.x) / 2 - .1;
       if (gs) { gs.to(body.rotation, { x: .55, duration: .35, ease: 'power2.out' }); gs.to(body.position, { y: -.12, duration: .35 }); gs.to(body.rotation, { x: 0, duration: .35, delay: 1.5 }); gs.to(body.position, { y: 0, duration: .35, delay: 1.5 }); }
+      // Metalldetektor beim Bücken nie in den Boden: Stange jedes Bild so weit nach oben schwenken, dass die Scheibe knapp über dem Boden bleibt
+      const det = d.detector, disc = det && det.userData.disc;
+      if (det && disc && gs) { const P = new THREE.Vector3(), floor = .075; let sgn = 0;   // über den Noppen der Bauplatte
+        const discY = () => { disc.getWorldPosition(P); v.stage.worldToLocal(P); return P.y; };
+        const keep = () => { det.rotation.x = det.userData.rx0; body.updateMatrixWorld(true); let y = discY(); if (y >= floor) return;
+          if (!sgn) { det.rotation.x += .1; body.updateMatrixWorld(true); sgn = discY() > y ? 1 : -1; det.rotation.x = det.userData.rx0; }
+          for (let k = 0; k < 40 && y < floor; k++) { det.rotation.x += sgn * .03; body.updateMatrixWorld(true); y = discY(); } };
+        gs.to({ k: 0 }, { k: 1, duration: 2.4, ease: 'none', onUpdate: keep, onComplete: () => { det.rotation.x = det.userData.rx0; } }); }
       const mines = v.targets.map((t, i) => ({ t, x: mx + (i % 2) * .15, z: t.position.z }));
       v.mineMeshes = [];
       mines.forEach((mn, i) => fx.at(.45 + i * .4, () => {
