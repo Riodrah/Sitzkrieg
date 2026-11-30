@@ -45,10 +45,10 @@
 html.tv-quer main{max-width:min(96vw,1240px)!important}
 html.tv-quer #tab-spiel{max-width:none!important}
 /* runde Knöpfe unten rechts (Weiter-Pfeil und Fächer) groß */
-html.tv-quer .gp-next{width:136px!important;height:136px!important;right:calc(18px + env(safe-area-inset-right))!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}
-html.tv-quer .gp-next svg{width:66px!important;height:66px!important}
-html.tv-quer body button.sp-fbtn{width:108px!important;height:108px!important;margin:-54px 0 0 -54px!important}
-html.tv-quer .sp-fbtn svg{width:56px!important;height:56px!important}
-html.tv-quer .sp-fbtn.f-skull svg{width:68px!important;height:68px!important}
-html.tv-quer body .sp-fbtn.f-dice svg{width:62px!important;height:62px!important}
+html.tv-quer .gp-next{width:116px!important;height:116px!important;right:calc(18px + env(safe-area-inset-right))!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}
+html.tv-quer .gp-next svg{width:56px!important;height:56px!important}
+html.tv-quer body button.sp-fbtn{width:92px!important;height:92px!important;margin:-46px 0 0 -46px!important}
+html.tv-quer .sp-fbtn svg{width:48px!important;height:48px!important}
+html.tv-quer .sp-fbtn.f-skull svg{width:58px!important;height:58px!important}
+html.tv-quer body .sp-fbtn.f-dice svg{width:53px!important;height:53px!important}
 html.tv-quer .gp{max-width:100%!important}
