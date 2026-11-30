@@ -36,7 +36,7 @@ async function swapArt() {
   await Promise.all(['de', 'al'].flatMap(side => [...need[side]].filter(k => k === 'rif' || KEYS.includes(k)).map(k => getPhoto(k, side, VEH.includes(k) ? 260 : 300).then(u => put(side, k, u)))));
   setTimeout(async () => { for (const side of ['de', 'al']) for (const k of KEYS) if (!need[side].has(k)) put(side, k, await getPhoto(k, side, VEH.includes(k) ? 260 : 300));
     try { renderArmy('de'); renderArmy('al'); } catch (e) { } }, 300);   // danach neu zeichnen (falls inzwischen neu gewürfelt wurde)
-  document.documentElement.classList.add('lego3d'); document.documentElement.classList.remove('lego3d-wait'); try { performance.mark('figuren-da'); } catch (e) { } veteranFix();
+  document.documentElement.classList.add('lego3d'); document.documentElement.classList.remove('lego3d-wait'); setTimeout(() => document.documentElement.classList.remove('load-hold'), 1000); try { performance.mark('figuren-da'); } catch (e) { } veteranFix();
   try { renderArmy('de'); renderArmy('al'); } catch (e) { }
   try { window.renderSpiel && renderSpiel(); } catch (e) { }
 }
@@ -438,7 +438,7 @@ new MutationObserver(() => attach(false)).observe(tab, { childList: true });
 function refit() { const v = view; if (!v) return; const r = { width: v.art.clientWidth, height: v.art.clientHeight }; if (r.width < 10 || r.height < 10) return; R.setSize(r.width, r.height, false); frame(v.cam, v.stage, r.width / r.height, 1.02, new THREE.Vector3(0, .42, 1)); v.base = v.cam.position.clone(); }
 new ResizeObserver(refit).observe(tab);
 
-const swapReady = swapArt().then(() => attach(false), e => { console.warn(e); document.documentElement.classList.remove('lego3d-wait'); });
+const swapReady = swapArt().then(() => attach(false), e => { console.warn(e); document.documentElement.classList.remove('lego3d-wait'); setTimeout(() => document.documentElement.classList.remove('load-hold'), 1000); });
 
 // ======== Regelwerk in 3D: Bilder der Einheiten, Fahrzeuge und Felder ========
 const URLKEY = new Map();   // Bild-URL -> [Schlüssel, Seite] (für die Drehbühne im Popup)
