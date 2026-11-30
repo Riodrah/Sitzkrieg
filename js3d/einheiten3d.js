@@ -416,7 +416,7 @@ function fieldPopup3d() {
   const pop = document.getElementById('pop'); if (!pop || pop.hidden || !pop.classList.contains('feld')) return;
   const head = pop.querySelector('#pop-body .fi-head'); if (!head || head.dataset.d3) return; head.dataset.d3 = '1';
   const p = pieceOf(document.getElementById('pop-t')?.textContent.trim()); if (!p) return;
-  const key = 'feld:' + p.key; head.classList.add('fi-3d');
+  const ex = pop.dataset.ext || '', key = 'feld:' + p.key + (ex ? '|' + ex : ''); head.classList.add('fi-3d');
   getPhoto(key, 'de', 240).then(u => { if (head.isConnected && !head.querySelector('canvas')) head.innerHTML = `<img class="fig f3d veh" src="${u}" alt="" draggable="false">`; });
   if (still || lite()) return;   // 2D-Modus: Standbild
   const w = Math.min(340, Math.max(200, (head.clientWidth || pop.querySelector('.pop-card')?.clientWidth || 300) - 8)), h = Math.round(w * .62);

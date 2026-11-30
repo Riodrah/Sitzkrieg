@@ -8,11 +8,11 @@
 const RULES={
   // Regeln je Geländeart: Text eintragen, dann erscheint er beim Antippen des Feldes auf der Karte
  "felder": {
-  "wald": {"name": "Wald", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung und blockiert die Sichtlinie."},
+  "wald": {"name": "Wald", "regel": "Unwegsames Gelände (halbe Bewegung). Gibt Deckung."},
   "flach": {"name": "Flachland", "regel": ""},
-  "zug": {"name": "Zug", "regel": "Die Waggons geben Deckung und blockieren die Sichtlinie."},
+  "zug": {"name": "Zug", "regel": "Der Zug gibt Deckung und blockiert die Sichtlinie."},
   "farm": {"name": "Farm", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie."},
-  "turm": {"name": "Wachturm", "regel": "Gibt Deckung und ist eine erhöhte Position."},
+  "turm": {"name": "Wachturm", "regel": "Ist eine erhöhte Position."},
   "bunker": {"name": "Bunker", "regel": "Gibt Deckung und blockiert die Sichtlinie."},
   "strand": {"name": "Strand", "regel": "Wasser ist unpassierbar."},
   "wohn": {"name": "Wohnhaus", "regel": "Das Gebäude gibt Deckung und blockiert die Sichtlinie. Das obere Stockwerk ist eine erhöhte Position."},

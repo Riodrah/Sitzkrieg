@@ -96,7 +96,7 @@ if(window.renderSpiel) renderSpiel();
     const x=current&&current.pieces[pi]; if(!x) return;
     const ms=typeof missionSetup==='function'?missionSetup():null;
     const oi=ms?ms.objectives.indexOf(x):-1, obj=oi>=0?ms.objInfo[oi]:null;
-    const ex=ms&&ms.exts?ms.exts.find(e=>e.p===x):null;
+    const ex=ms&&ms.exts?ms.exts.find(e=>e.p===x):null; $('pop').dataset.ext=ex?ex.name:'';   // 3D-Modell zeigt die Erweiterung mit
     const f=(RULES.felder||{})[x.p.key]||{};
     $('pop-k').textContent='Kartenfeld'; $('pop-t').textContent=x.p.name; $('pop-d').hidden=true; $('pop').classList.remove('wide','nohead','plain'); $('pop').classList.add('feld');
     const icon=EMOJI_IMG[x.p.icon.replace('️','')], img=icon?`<div class="fi-head"><img src="${icon}" alt=""></div>`:'';

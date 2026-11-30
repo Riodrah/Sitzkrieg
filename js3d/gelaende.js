@@ -670,10 +670,13 @@ function wald3(g, w, d) {
 
 // Ein einzelnes Feld als Modell (Bauplatte + Gelände), z. B. für das Bild am Rundenende
 const BIG = { zug: 1, graben: 1, hafen: 1, kirche: 1 };
-export function fieldModel(key) {
+export const EXT_HOOK = { fn: null };   // karte3d.js trägt hier extProp ein (Felderweiterungen bauen)
+export function fieldModel(key0) {
+  const [key, ext] = String(key0).split('|');
   const g = G(), w = BIG[key] ? 3.2 - .06 : 1.6 - .06, d = 1.6 - .06;
   brick(g, w, .08, d, TERRAIN[key] || 0x86a84a, 0, .04, 0);
   const t = G(); t.position.y = .105; g.add(t); terrain(key, t, w, d);
+  if (ext && EXT_HOOK.fn) { const n0 = g.children.length; try { EXT_HOOK.fn(g, ext, w, d); } catch (e) { } for (const c of g.children.slice(n0)) c.position.y += .08; }   // Felderweiterung auf die Platte setzen
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.userData.type = 'veh'; g.userData.field = true;
   return g;

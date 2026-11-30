@@ -6,7 +6,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { GF } from './glbfig.js';
 import { lights, envFor } from './foto.js';
-import { TERRAIN, terrain, G, HALF, sandbag, R } from './gelaende.js';
+import { TERRAIN, terrain, G, HALF, sandbag, R, EXT_HOOK } from './gelaende.js';
 
 const CELL = 1.6, GAP = .06;
 function flag(g, y = 0, col = 0xc91a1a) {
@@ -225,7 +225,7 @@ function placeProp(g, e, w, d) {
   }
   if (best) { e.rotation.y = best.ry; e.position.set(best.x, e.position.y, best.z); } else { e.rotation.y = 0; e.position.set(x0, e.position.y, z0); }
 }
-export function extProp(g, name, w = 1.54, d = 1.54) {
+export function extProp(g, name, w = 1.54, d = 1.54) {   // (auch für das 3D-Modell im Kartenfeld-Fenster, über EXT_HOOK)
   // Mehrteilige Erweiterungen: jedes Teil sucht sich einzeln einen freien Platz (die schon gesetzten zählen als belegt)
   if (/Abtr/.test(name)) { const parts = renegades(g); for (const p of parts) placeProp(g, p, w, d); return parts[0]; }
   if (/Stachel/.test(name)) { const parts = [wireRoll(g, -.55, .52, .12), wireRoll(g, 0, .45, -.08), wireRoll(g, -.28, .08, .25)]; for (const p of parts) placeProp(g, p, w, d); return parts[0]; }
@@ -476,3 +476,5 @@ sw.onclick = e => { e.stopPropagation(); on = !on; try { localStorage.setItem(KE
 function apply() { document.body.classList.toggle('map3d-on', on); sw.textContent = on ? '3D' : '2D'; sw.title = on ? '3D-Ansicht – tippen für 2D' : '2D-Ansicht – tippen für 3D'; if (on) requestAnimationFrame(build); else if (typeof render === 'function') requestAnimationFrame(() => render()); }   // 2D neu vermessen
 let t = null; new MutationObserver(() => { if (!on) return; clearTimeout(t); t = setTimeout(build, 30); }).observe(map, { childList: true });
 apply();
+
+EXT_HOOK.fn = extProp;
