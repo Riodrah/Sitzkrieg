@@ -122,3 +122,26 @@ if(window.renderSpiel) renderSpiel();
   $('map').addEventListener('click',e=>{ const c=e.target.closest('.cell[data-pi]'); if(c) openField(+c.dataset.pi); });
   $('map').addEventListener('keydown',e=>{ const c=e.target.closest&&e.target.closest('.cell[data-pi]'); if(c&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openField(+c.dataset.pi); } });
 })();
+
+// ---------- Zurück-Taste (Handy): schließt nicht die App, sonst wären Karte, Armeen und Spielstand weg ----------
+// Der Spielstand liegt bewusst nur in der Sitzung – er soll erst verschwinden, wenn die App komplett beendet wird (aus der Übersicht wischen).
+// Darum fangen wir „Zurück“ ab: erst offene Fenster schließen, sonst nur einen Hinweis zeigen. Browser erlauben das erst nach dem ersten Antippen.
+(function(){
+  if(!window.history||!history.pushState) return;
+  let armed=false, t=null;
+  const arm=()=>{ if(armed) return; armed=true; try{ history.pushState({skBack:1},''); }catch(e){} };
+  addEventListener('pointerdown',arm,true); addEventListener('keydown',arm,true);
+  const toast=txt=>{ let el=document.getElementById('back-toast'); if(!el){ el=document.createElement('div'); el.id='back-toast'; el.className='lb-toast'; el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
+    el.textContent=txt; el.classList.add('show'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('show'),2600); };
+  addEventListener('popstate',()=>{
+    if(!armed) return;
+    try{ history.pushState({skBack:1},''); }catch(e){}   // gleich wieder „scharf“ machen
+    const pop=document.getElementById('pop'), dice=document.getElementById('dice-pop'), fan=document.querySelector('.sp-fan:not(.closing)');
+    if(fan&&window.spielFanClose){ spielFanClose(); return; }
+    if(pop&&!pop.hidden){ document.getElementById('pop-x')?.click(); return; }
+    if(dice&&!dice.hidden){ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return; }
+    const net=document.getElementById('net-pop');
+    if(net&&!net.hidden){ document.getElementById('net-btn')?.click(); if(!net.hidden) net.hidden=true; return; }
+    toast('Zum Beenden die App in der Übersicht wegwischen – Zurück behält das Spiel');
+  });
+})();
