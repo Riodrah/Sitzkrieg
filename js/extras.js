@@ -127,21 +127,31 @@ if(window.renderSpiel) renderSpiel();
 // Der Spielstand liegt bewusst nur in der Sitzung – er soll erst verschwinden, wenn die App komplett beendet wird (aus der Übersicht wischen).
 // Darum fangen wir „Zurück“ ab: erst offene Fenster schließen, sonst nur einen Hinweis zeigen. Browser erlauben das erst nach dem ersten Antippen.
 (function(){
-  if(!window.history||!history.pushState) return;
-  let armed=false, t=null;
-  const arm=()=>{ if(armed) return; armed=true; try{ history.pushState({skBack:1},''); }catch(e){} };
-  addEventListener('pointerdown',arm,true); addEventListener('keydown',arm,true);
+  // Browser lassen „Zurück“ nur abfangen, wenn die Sperre nach einer Berührung gesetzt wurde. Darum bei JEDER Berührung neu „scharf“ machen,
+  // sobald die letzte Sperre verbraucht ist. Neuere Android-Browser: CloseWatcher (fängt die Zurück-Geste direkt ab), sonst ein Verlaufseintrag.
+  let t=null, fresh=false;
   const toast=txt=>{ let el=document.getElementById('back-toast'); if(!el){ el=document.createElement('div'); el.id='back-toast'; el.className='lb-toast'; el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
     el.textContent=txt; el.classList.add('show'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('show'),2600); };
-  addEventListener('popstate',()=>{
-    if(!armed) return;
-    try{ history.pushState({skBack:1},''); }catch(e){}   // gleich wieder „scharf“ machen
-    const pop=document.getElementById('pop'), dice=document.getElementById('dice-pop'), fan=document.querySelector('.sp-fan:not(.closing)');
+  function handle(){
+    const pop=document.getElementById('pop'), dice=document.getElementById('dice-pop'), fan=document.querySelector('.sp-fan:not(.closing)'), sk=document.querySelector('.sk-modal');
     if(fan&&window.spielFanClose){ spielFanClose(); return; }
+    if(sk){ sk.remove(); return; }
     if(pop&&!pop.hidden){ document.getElementById('pop-x')?.click(); return; }
     if(dice&&!dice.hidden){ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return; }
     const net=document.getElementById('net-pop');
     if(net&&!net.hidden){ document.getElementById('net-btn')?.click(); if(!net.hidden) net.hidden=true; return; }
     toast('Zum Beenden die App in der Übersicht wegwischen – Zurück behält das Spiel');
-  });
+  }
+  let arm;
+  if(typeof window.CloseWatcher==='function'&&window.matchMedia&&matchMedia('(pointer:coarse)').matches){   // nur Touch-Geräte (am PC würde sonst auch die Esc-Taste abgefangen)
+    let w=null;
+    const make=()=>{ try{ const cw=new CloseWatcher(); cw.onclose=()=>{ if(w===cw) w=null; fresh=false; handle(); w=make(); }; return cw; }catch(e){ return null; } };
+    arm=()=>{ if(fresh&&w) return; try{ w&&w.destroy(); }catch(e){} w=make(); fresh=!!w; };
+  } else if(window.history&&history.pushState){
+    arm=()=>{ if(fresh) return; try{ history.pushState({skBack:Date.now()},''); fresh=true; }catch(e){} };
+    addEventListener('popstate',()=>{   // ein „Zurück“ hat die Sperre verbraucht
+      fresh=false; try{ history.pushState({skBack:Date.now()},''); }catch(e){}   // gleich wieder sperren (zählt erst nach der nächsten Berührung sicher)
+      handle(); });
+  } else return;
+  for(const ev of ['pointerdown','touchstart','keydown','click']) addEventListener(ev,arm,{capture:true,passive:true});
 })();
