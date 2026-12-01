@@ -27,7 +27,9 @@
   // darum beim ersten Antippen. Selbst verlassen: bis zum nächsten Drehen in Ruhe lassen. (Als installierte App startet sie laut Manifest gleich im Vollbild.)
   var de=document.documentElement, fsOk=!!(de.requestFullscreen||de.webkitRequestFullscreen)&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches), mineFs=false, userLeft=false;
   function isFs(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
-  function goFs(){ if(!fsOk||isFs()||userLeft) return;
+  // Installierte App läuft schon im Vollbild (Manifest): dann NICHT nochmal anfordern – sonst blendet Android den Hinweis „Zum Beenden … ziehen“ ein
+  var appFs=!!(window.matchMedia&&matchMedia('(display-mode: fullscreen)').matches);
+  function goFs(){ if(!fsOk||appFs||isFs()||userLeft) return;
     try{ var p=de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):de.webkitRequestFullscreen(); mineFs=true; if(p&&p.catch) p.catch(function(){ mineFs=false; }); }catch(e){} }
   document.addEventListener('fullscreenchange',function(){ if(!isFs()&&mineFs) userLeft=true; if(!isFs()) mineFs=false; });
   addEventListener('pointerup',goFs,true); addEventListener('touchend',goFs,true);
