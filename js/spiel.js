@@ -407,21 +407,35 @@ window.spielPlus=()=>{
   draw2();
   m.addEventListener('click',e=>{ const sd=e.target.closest('[data-sd]'); if(sd){ side=sd.dataset.sd; draw2(); return; }
     const b=e.target.closest('.sk-opt'); if(!b||b.disabled) return;
-    if(b.dataset.add==='rif'){ armies[side].push({veh:false,rif:typeof RIFLEMEN!=='undefined'?RIFLEMEN:5,units:[]}); done(m,side,'Gewehrschützen',rif5(side),false,true); return; }
-    // Spezialtrupp: kurz durch die freien Einheiten „würfeln“, dann eine zeigen
+    if(b.dataset.add==='rif'){ lsend({type:'plus',side,k:'rif'}); armies[side].push({veh:false,rif:typeof RIFLEMEN!=='undefined'?RIFLEMEN:5,units:[]}); done(m,side,'Gewehrschützen',rif5(side),false,true); return; }
+    // Spezialtrupp: kurz durch die freien Einheiten „würfeln“, dann eine zeigen (der Mitspieler in der Lobby sieht genau denselben Wurf)
     const free=freeSpecials(side); if(!free.length) return; const pick=free[Math.floor(Math.random()*free.length)];
-    const ch=m.querySelector('.sk-choice'); ch.innerHTML='<div class="sk-roll"><span class="sk-art"></span><b></b></div>'; const art=ch.querySelector('.sk-art'), nm=ch.querySelector('b');
-    let i=0; const seq=[...free].sort(()=>Math.random()-.5); const steps=Math.max(8,seq.length*2);
-    const tick=()=>{ const u=i<steps-1?seq[i%seq.length]:pick; art.innerHTML=artOf(side,u.key); nm.textContent=u.name; try{ if(typeof Sounds!=='undefined') Sounds.play('dice',.9+Math.random()*.3,.5); }catch(er){}
-      if(++i<steps) setTimeout(tick,60+i*14); else { ch.querySelector('.sk-roll').classList.add('hit'); armies[side].push({veh:false,rif:0,units:[{...pick}]}); setTimeout(()=>done(m,side,pick.name,null,true),900); } };
-    tick();
+    const seq=[...free].sort(()=>Math.random()-.5);
+    lsend({type:'plus',side,k:'spec',seq:seq.map(u=>u.key),pick:pick.key});
+    rollSpec(m,side,seq,pick,false);
   });
 };
-function done(m,side,name,art,keep,plural){ if(typeof renderArmy==='function') renderArmy(side); if(window.netChanged) netChanged(); else if(window.saveStand) saveStand();
+const lsend=msg=>{ try{ if(window.lobby&&lobby.send&&lobby.state.open) lobby.send(msg); }catch(e){} };
+const specBy=k=>(typeof SPECIALS!=='undefined'?SPECIALS:[]).find(p=>p.key===k);
+function rollSpec(m,side,seq,pick,remote){
+  const ch=m.querySelector('.sk-choice'); ch.innerHTML='<div class="sk-roll"><span class="sk-art"></span><b></b></div>'; const art=ch.querySelector('.sk-art'), nm=ch.querySelector('b');
+  let i=0; const steps=Math.max(8,seq.length*2);
+    const tick=()=>{ const u=i<steps-1?seq[i%seq.length]:pick; art.innerHTML=artOf(side,u.key); nm.textContent=u.name; try{ if(typeof Sounds!=='undefined') Sounds.play('dice',.9+Math.random()*.3,.5); }catch(er){}
+      if(++i<steps) setTimeout(tick,60+i*14); else { ch.querySelector('.sk-roll').classList.add('hit'); if(!remote) armies[side].push({veh:false,rif:0,units:[{...pick}]}); setTimeout(()=>done(m,side,pick.name,null,true,false,remote),900); } };
+  tick();
+}
+// Lobby: der Mitspieler hat Nachschub angefordert – dasselbe Ergebnis (bzw. denselben Wurf) hier zeigen
+window.remotePlus=msg=>{ const side=msg.side==='al'?'al':'de';
+  document.querySelectorAll('.sk-plus').forEach(x=>x.remove());
+  const m=modal('<h3>Nachschub für die '+PL[side]+'</h3><div class="sk-choice"></div>','sk-plus');
+  if(msg.k==='rif'){ done(m,side,'Gewehrschützen',rif5(side),false,true,true); return; }
+  const pick=specBy(msg.pick); if(!pick){ m.remove(); return; }
+  const seq=(msg.seq||[]).map(specBy).filter(Boolean); rollSpec(m,side,seq.length?seq:[pick],pick,true); };
+function done(m,side,name,art,keep,plural,remote){ if(!remote){ if(typeof renderArmy==='function') renderArmy(side); if(window.netChanged) netChanged(); else if(window.saveStand) saveStand(); }
   try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){}
   const ch=m.querySelector('.sk-choice'); if(!keep) ch.innerHTML='<div class="sk-roll hit"><span class="sk-art'+(plural?' sk-five':'')+'">'+(art||'')+'</span><b>'+name+'</b></div>';
   ch.insertAdjacentHTML('beforeend','<p class="sk-ok">✔ '+name+(plural?' kommen':' kommt')+' ab der nächsten Runde für die '+PL[side]+' ins Deck.</p>');
-  m.querySelector('.sk-sides').remove(); }
+  m.querySelector('.sk-sides')?.remove(); }
 
 // ===== Spielende: eine Seite hat nur noch 3 oder weniger Karten =====
 let overShown='';
@@ -473,15 +487,19 @@ function fanClose(){ if(!fan) return; const f=fan; fan=null; f.classList.remove(
   setTimeout(()=>{ const nb=$('sp-next'); if(nb) nb.classList.remove('fan-hidden'); },300);   // Weiter-Knopf taucht auf, während die letzte Kugel hineinrollt
   setTimeout(()=>{ f.remove(); const nb=$('sp-next'); if(nb){ nb.classList.remove('fan-hidden','lp-done'); void nb.offsetWidth; nb.classList.add('lp-done'); } },470); }
 window.spielFanClose=fanClose;
+// Einschuss: Schuss, Loch in der Karte, Karte färbt sich rot und fällt nach unten weg – dann nächste Karte (after)
+function killFx(after){
+  const gc=document.querySelector('#tab-spiel .gcard'); try{ if(typeof Sounds!=='undefined') Sounds.play('scharf',.9,1.4); }catch(er){}
+  if(gc){ const h=document.createElement('span'); h.className='bullet-hole'; h.style.left=(30+Math.random()*40)+'%'; h.style.top=(18+Math.random()*22)+'%'; h.style.setProperty('--r',(Math.random()*360)+'deg'); gc.appendChild(h);
+    setTimeout(()=>gc.classList.add('k-red'),180); setTimeout(()=>gc.classList.add('k-fall'),650); }
+  if(after) setTimeout(after,gc?1400:0);
+}
+window.remoteKill=()=>{ if(window.spielFanClose) spielFanClose(); killFx(null); };   // Lobby: der Mitspieler hat die Einheit ausscheiden lassen
 document.addEventListener('click',e=>{ if(!fan) return; const b=e.target.closest('.sp-fbtn');
   if(!b){ if(e.target.closest('.sp-fan')) fanClose(); return; }
   e.stopPropagation(); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
   if(b.dataset.f==='skull'){ if(!window.spielCanKill||!spielCanKill()||killing) return; killing=true; fanClose();
-    // Einschuss: Schuss, Loch in der Karte, Karte färbt sich rot und fällt nach unten weg – dann nächste Karte
-    const gc=document.querySelector('#tab-spiel .gcard'); try{ if(typeof Sounds!=='undefined') Sounds.play('scharf',.9,1.4); }catch(er){}
-    if(gc){ const h=document.createElement('span'); h.className='bullet-hole'; h.style.left=(30+Math.random()*40)+'%'; h.style.top=(18+Math.random()*22)+'%'; h.style.setProperty('--r',(Math.random()*360)+'deg'); gc.appendChild(h);
-      setTimeout(()=>gc.classList.add('k-red'),180); setTimeout(()=>gc.classList.add('k-fall'),650); }
-    setTimeout(()=>{ killing=false; if(window.spielKill) spielKill(); },gc?1400:0); return; }
+    try{ if(window.lobby&&lobby.send&&lobby.state.open) lobby.send({type:'kill'}); }catch(er){} killFx(()=>{ killing=false; if(window.spielKill) spielKill(); }); return; }
   if(b.dataset.f==='dice'){ fanClose(); if(window.diceToggle) setTimeout(diceToggle,250); return; }
   if(b.dataset.f==='plus'){ fanClose(); if(window.spielPlus) setTimeout(spielPlus,250); return; }
   if(b.dataset.f==='back'){ if(window.spielUndo&&spielUndo()){ try{ if(typeof Sounds!=='undefined') Sounds.play('menu'); }catch(er){} } }

@@ -56,6 +56,8 @@ function onData(m){
   else if(m.type==='state') apply(m);
   else if(m.type==='side'&&window.lobbyPeerSide) lobbyPeerSide(m.side||'',!!m.swap);
   else if(m.type==='dice'&&window.remoteDice) remoteDice(m);
+  else if(m.type==='kill'&&window.remoteKill) remoteKill(m);   // Totenkopf-Animation beim Mitspieler
+  else if(m.type==='plus'&&window.remotePlus) remotePlus(m);   // Nachschub-Ergebnis beim Mitspieler
 }
 function attach(conn){
   if(NET.conn && NET.conn!==conn){ const old=NET.conn; NET.conn=null; try{ old.close(); }catch(e){} }
