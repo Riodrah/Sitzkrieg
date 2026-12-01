@@ -3,6 +3,7 @@
 const NET={peer:null,conn:null,role:null,code:null,applying:false,ts:0,timer:null,retry:0,lib:null,rejoin:false,relay:null,keepCode:false,idTries:0,giveUp:null};
 // Mehrere STUN-Server: hilft Handys hinter Router/Mobilfunk, sich direkt zu finden
 const PEER_OPT={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+let lbOn=false;   // Haken „Online Hosten“
 const PREFIX='sitzkrieg2d-lobby-', ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const store=(v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem('sitzkrieg-lobby2d')); localStorage.setItem('sitzkrieg-lobby2d',JSON.stringify(v)); }catch(e){ return null; } };
@@ -19,6 +20,7 @@ function ui(state,text){
   b.classList.toggle('live',on&&state==='on'); b.classList.toggle('wait',on&&state!=='on');
   const linked=!!(NET.conn&&NET.conn.open);
   $('lb-off').hidden=NET.role==='guest'||linked; $('lb-on').hidden=!on;
+  if(on&&!lbOn) setEnabled(true);   // wer per Code beitritt, ist auch online: Haken immer mitsetzen
   $('lb-on').classList.toggle('ok',state==='on');
   $('lb-code').textContent=NET.code||'––––';
   $('lb-status').title=text||'';
@@ -152,10 +154,9 @@ genBtn.onclick=e=>{ prevGen&&prevGen.call(genBtn,e); if(enabled()&&!NET.role){ h
 const _run=run; run=function(seed){ _run(seed); netChanged(); };
 const _gen=genArmies; genArmies=function(code){ _gen(code); netChanged(); };
 // Ein/Aus in den Karten-Einstellungen (Standard: aus)
-let lbOn=false;
 function enabled(){ return lbOn; }
 function setEnabled(on){
-  lbOn=on; $('lb-enable').checked=on; $('net-btn').classList.toggle('on',on); $('net-btn').setAttribute('aria-pressed',on);
+  lbOn=on; $('lb-enable').checked=on; $('net-pop').classList.toggle('lb-en',on);   // Team-Wahl nur mit Haken $('net-btn').classList.toggle('on',on); $('net-btn').setAttribute('aria-pressed',on);
   try{ localStorage.setItem('sitzkrieg-lobby-an',on?'1':'0'); }catch(e){}
   if(!on && NET.role) leave();
   if(on && !NET.role) setTimeout(()=>{ if(lbOn&&!NET.role) host(); },0);   // Code gleich erzeugen, ohne erst eine neue Karte zu würfeln
