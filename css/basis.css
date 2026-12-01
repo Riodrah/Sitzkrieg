@@ -440,3 +440,4 @@ body .net-pop .lb-off input{min-width:0;width:100%;box-sizing:border-box}
 .net-pop:not(.lb-online) :is(.np-host,.lb-off,.lb-on){display:none!important}   /* ohne „Online“ nur der Online-Haken */
 body .net-pop .np-seg:has(button.on) button:not(.on){opacity:.4!important;filter:grayscale(1)!important}   /* gewähltes Team hervorheben, das andere ausgrauen */
 .np-sws{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:10px} .np-sws .np-sw{margin-bottom:0}   /* Online und Hosten nebeneinander */
+body .net-pop .np-sws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} body .net-pop .np-sws .np-sw{padding-left:4px} body .net-pop .lb-off{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px} body .net-pop .lb-off button{min-width:0}   /* Haken, Team-Knöpfe und Code-Zeile in denselben zwei Spalten */
