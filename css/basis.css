@@ -423,3 +423,7 @@ body.no-game :is(#tab-spiel,#tab-mission){background:none!important;border:0!imp
 .sk-q{position:relative}
 .sk-q>span{position:relative;z-index:1;text-shadow:2px 2px 0 #1b1d14}
 .sk-q .sk-die{position:absolute;left:50%;top:50%;width:64px!important;height:64px!important;transform:translate(-30%,-58%) rotate(16deg);opacity:.45;z-index:0;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
+/* Lobby: Armee-Wappen links neben Deutsche/Alliierte */
+.np-seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+.np-seg .np-emb{display:inline-flex;width:22px;height:22px;flex:0 0 22px}
+.np-seg .np-emb svg{width:100%;height:100%}

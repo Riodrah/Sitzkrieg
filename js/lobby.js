@@ -1,6 +1,8 @@
 // ===================== Lobby: 2 Geräte live verbinden (PeerJS / WebRTC) =====================
 (function(){
-const NET={peer:null,conn:null,role:null,code:null,applying:false,ts:0,timer:null,retry:0,lib:null,rejoin:false};
+const NET={peer:null,conn:null,role:null,code:null,applying:false,ts:0,timer:null,retry:0,lib:null,rejoin:false,relay:null,keepCode:false,idTries:0,giveUp:null};
+// Mehrere STUN-Server: hilft Handys hinter Router/Mobilfunk, sich direkt zu finden
+const PEER_OPT={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 const PREFIX='sitzkrieg2d-lobby-', ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const store=(v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem('sitzkrieg-lobby2d')); localStorage.setItem('sitzkrieg-lobby2d',JSON.stringify(v)); }catch(e){ return null; } };
@@ -62,13 +64,14 @@ function onData(m){
 function attach(conn){
   if(NET.conn && NET.conn!==conn){ const old=NET.conn; NET.conn=null; try{ old.close(); }catch(e){} }
   NET.conn=conn;
-  conn.on('open',()=>{ NET.retry=0; ui('on','Verbunden'); if(NET.role==='guest'){ send({type:'hello',ts:NET.ts}); toast('Mit Lobby '+NET.code+' verbunden'); } if(window.sendMySide) sendMySide(); });
+  conn.on('open',()=>{ if(NET.conn!==conn) return; NET.retry=0; clearTimeout(NET.giveUp); ui('on','Verbunden'); if(NET.role==='guest'){ send({type:'hello',ts:NET.ts}); toast('Mit Lobby '+NET.code+' verbunden'); } if(window.sendMySide) sendMySide(); });
   conn.on('data',onData);
-  conn.on('close',()=>{ if(NET.conn===conn) NET.conn=null; if(window.lobbyPeerSide) lobbyPeerSide(''); lost(); });
+  conn.on('close',()=>{ if(NET.conn!==conn) return; NET.conn=null; if(window.lobbyPeerSide) lobbyPeerSide(''); lost(); });   // ersetzte Verbindungen (Ausweichweg → direkt) zählen nicht als Trennung
   conn.on('error',()=>{});
 }
 function lost(){
   if(!NET.role) return;
+  if(NET.conn&&NET.conn.open) return;
   if(NET.role==='host'){ ui('wait','Warte auf Freund …'); toast('Freund getrennt'); return; }
   ui('wait','Verbindung weg – verbinde neu …');
   if(NET.retry++<20) setTimeout(()=>{ if(NET.role==='guest'&&!(NET.conn&&NET.conn.open)) connectGuest(); },2500);
@@ -77,31 +80,50 @@ function lost(){
 function connectGuest(){
   if(!NET.peer||NET.peer.destroyed) return start();
   if(NET.peer.disconnected){ try{ NET.peer.reconnect(); }catch(e){} }
-  attach(NET.peer.connect(PREFIX+NET.code,{reliable:true}));
+  const c=NET.peer.connect(PREFIX+NET.code,{reliable:true});
+  if(NET.conn&&NET.conn.open&&NET.conn.relay){ c.on('open',()=>attach(c)); c.on('error',()=>{}); return; }   // läuft schon über den Ausweichweg: direkte Verbindung erst übernehmen, wenn sie steht
+  attach(c);
+}
+function startRelay(){
+  if(!window.lobbyRelay||!NET.role) return;
+  if(NET.relay&&NET.relay.code===NET.code&&NET.relay.role===NET.role) return;
+  if(NET.relay){ try{ NET.relay.stop(); }catch(e){} }
+  const role=NET.role, code=NET.code;
+  NET.relay=lobbyRelay(code,role,{
+    canAccept:()=>!(NET.conn&&NET.conn.open)||!!NET.conn.relay,
+    conn:c=>{ if(NET.role!==role||NET.code!==code) return; if(NET.conn&&NET.conn.open&&!NET.conn.relay) return; attach(c); },   // direkte Verbindung hat Vorrang
+    busy:()=>!!(NET.conn&&NET.conn.open&&!NET.conn.relay),
+    full:()=>{ toast('Diese Lobby ist schon voll'); leave(); } });
+  NET.relay.code=code; NET.relay.role=role;
 }
 async function start(){
-  try{ await loadLib(); }catch(e){ NET.role=null; remember(); ui('off'); toast('Kein Internet – Lobby nicht möglich'); return; }
+  startRelay();   // Ausweichweg über Server – klappt auch, wenn die direkte Verbindung nicht zustande kommt
+  try{ await loadLib(); }catch(e){ if(!NET.relay){ NET.role=null; remember(); ui('off'); toast('Kein Internet – Lobby nicht möglich'); } return; }
+  if(!NET.role) return;
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} }
-  const p=NET.role==='host'?new Peer(PREFIX+NET.code):new Peer(); NET.peer=p;
-  p.on('open',()=>{ if(NET.role==='host'){ ui('wait','Warte auf Freund …'); remember(); } else connectGuest(); });
+  const p=NET.role==='host'?new Peer(PREFIX+NET.code,PEER_OPT):new Peer(PEER_OPT); NET.peer=p;
+  p.on('open',()=>{ NET.idTries=0; if(NET.role==='host'){ NET.keepCode=true; if(!(NET.conn&&NET.conn.open)) ui('wait','Warte auf Freund …'); remember(); } else connectGuest(); });
   p.on('connection',c=>{
     if(NET.role!=='host') return;
-    if(NET.conn&&NET.conn.open&&NET.conn!==c){ c.on('open',()=>{ try{ c.send({type:'full'}); }catch(e){} setTimeout(()=>c.close(),500); }); return; }
+    if(NET.conn&&NET.conn.open&&NET.conn!==c&&!NET.conn.relay){ c.on('open',()=>{ try{ c.send({type:'full'}); }catch(e){} setTimeout(()=>c.close(),500); }); return; }
+    if(NET.conn&&NET.conn.open&&NET.conn.relay){ c.on('open',()=>attach(c)); return; }   // Freund kommt jetzt auch direkt: vom Ausweichweg umsteigen
     attach(c);
   });
   p.on('disconnected',()=>{ if(NET.peer===p&&!p.destroyed) setTimeout(()=>{ try{ p.reconnect(); }catch(e){} },1500); });
   p.on('error',err=>{
     const t=err&&err.type;
-    if(t==='unavailable-id'){ NET.code=newCode(); start(); }
-    else if(t==='peer-unavailable'){
+    if(t==='unavailable-id'){   // Code noch belegt – meist die eigene alte Sitzung nach einem App-Wechsel: denselben Code nochmal versuchen
+      if(NET.keepCode&&NET.idTries++<10){ setTimeout(()=>{ if(NET.role==='host') start(); },3000); return; }
+      NET.code=newCode(); NET.keepCode=false; NET.idTries=0; ui('wait','Warte auf Freund …'); start(); }
+    else if(t==='peer-unavailable'){   // direkt nicht erreichbar – der Ausweichweg versucht es weiter; erst nach 20 s aufgeben
       if(NET.retry>0&&NET.retry<20){ lost(); return; }
-      toast('Lobby '+NET.code+' nicht gefunden'); NET.role=null; NET.code=null; remember(); ui('off');
+      clearTimeout(NET.giveUp); NET.giveUp=setTimeout(()=>{ if(NET.role==='guest'&&!(NET.conn&&NET.conn.open)){ toast('Lobby '+NET.code+' nicht gefunden'); leave(); } },20000);
     } else if(['network','server-error','socket-error','socket-closed'].includes(t)){
       ui('wait','Netzwerkproblem – versuche erneut …'); setTimeout(()=>{ if(NET.role) start(); },3000);
     } else ui('wait','Fehler: '+(t||'unbekannt'));
   });
 }
-function host(code){ leave(true); NET.role='host'; NET.code=code||newCode(); NET.ts=0; ui('wait','Lobby wird erstellt …'); start(); }
+function host(code){ leave(true); NET.role='host'; NET.code=code||newCode(); NET.keepCode=!!code; NET.idTries=0; NET.ts=0; ui('wait','Lobby wird erstellt …'); start(); }
 function join(code){
   if(!lbOn) setEnabled(true);
   code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -109,11 +131,15 @@ function join(code){
   leave(true); NET.role='guest'; NET.code=code; NET.ts=0; NET.retry=0; ui('wait','Verbinde mit '+code+' …'); remember(); start();
 }
 function leave(silent){
-  NET.role=null; remember();
+  NET.role=null; remember(); clearTimeout(NET.giveUp);
+  if(NET.relay){ try{ NET.relay.stop(); }catch(e){} NET.relay=null; }
   if(NET.conn){ try{ NET.conn.close(); }catch(e){} NET.conn=null; }
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.code=null; ui('off');
 }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden||!NET.role) return;
+  const p=NET.peer; if(!p||p.destroyed) start(); else if(p.disconnected){ try{ p.reconnect(); }catch(e){ start(); } }
+  else if(NET.role==='guest'&&!(NET.conn&&NET.conn.open)) connectGuest(); });
 window.lobby={host,join,leave,send,get state(){ return {role:NET.role,code:NET.code,open:!!(NET.conn&&NET.conn.open)}; }};
 // Bedienung
 $('lb-join').onclick=()=>join($('lb-in').value);

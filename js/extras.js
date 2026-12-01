@@ -72,6 +72,8 @@ window.mySide=()=>me;
 window.lobbyLive=()=>!!(window.lobby&&lobby.state.open);
 const btns=[...document.querySelectorAll('[data-me]')];
 const NAME={de:'Deutsche',al:'Alliierte'};
+// Armee-Wappen links neben dem Namen
+if(typeof EMB!=='undefined') btns.forEach(b=>{ const v=b.dataset.me; if(EMB[v]) b.innerHTML='<span class="np-emb">'+EMB[v]+'</span><span>'+NAME[v]+'</span>'; });
 const OPP={de:'al',al:'de'};
 const sync=()=>btns.forEach(b=>{ const v=b.dataset.me; b.classList.toggle('on',v===me); const taken=!!v&&v===other; b.disabled=false; b.classList.toggle('taken',taken); b.title=taken?'Seite deines Freundes – antippen zum Tauschen':''; });
 const note=t=>{ const el=$('lb-toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2600); };
