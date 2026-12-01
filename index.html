@@ -36,6 +36,10 @@
   if(window.screen.orientation&&screen.orientation.addEventListener) screen.orientation.addEventListener('change',fit); })();
 </script>
 <script>
+// Kompletter Neustart der App (neue Sitzung): immer Dark Mode, Online und Hosten aus.
+// Ausnahme: die App wurde nur mit der Zurück-Taste geschlossen (gesicherter Spielstand) – dann geht es weiter wie vorher.
+(function(){ try{ if(!sessionStorage.getItem('sitzkrieg-sitzung')){ sessionStorage.setItem('sitzkrieg-sitzung','1');
+  if(!localStorage.getItem('sitzkrieg-zurueck')){ localStorage.setItem('sitzkrieg-theme','dark'); localStorage.setItem('sitzkrieg-lobby-an','0'); localStorage.removeItem('sitzkrieg-lobby2d'); } } }catch(e){} })();
 (function(){ var t=null; try{ t=localStorage.getItem('sitzkrieg-theme'); }catch(e){}
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t);
