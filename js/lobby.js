@@ -20,8 +20,8 @@ function ui(state,text){
   b.classList.toggle('live',on&&state==='on'); b.classList.toggle('wait',on&&state!=='on');
   const linked=!!(NET.conn&&NET.conn.open);
   $('lb-off').hidden=NET.role==='guest'||linked; $('lb-on').hidden=!on;
-  if(on&&!lbOn) setEnabled(true);
-  $('net-pop').classList.toggle('lb-guest',NET.role==='guest');   // beigetreten: Haken „Hosten“ ausblenden   // wer per Code beitritt, ist auch online: Haken immer mitsetzen
+  if(NET.role==='guest'&&!lbOn) setEnabled(true);   // wer per Code beitritt, ist auch online: Haken immer mitsetzen
+  $('net-pop').classList.toggle('lb-guest',NET.role==='guest');   // beigetreten: Haken „Hosten“ und Team-Wahl ausblenden
   $('lb-on').classList.toggle('ok',state==='on');
   $('lb-code').textContent=NET.code||'––––';
   $('lb-status').title=text||'';
@@ -57,6 +57,7 @@ function apply(m){
 function onData(m){
   if(!m||typeof m!=='object') return;
   if(m.type==='full'){ toast('Diese Lobby ist schon voll'); leave(); return; }
+  if(m.type==='bye'){ if(NET.role==='guest'){ toast('Der Gastgeber hat die Lobby beendet'); endGuest(); } return; }
   if(m.type==='hello'){ NET.ts=Math.max(NET.ts,m.ts|0)+1; send(snapshot()); toast('Dein Freund ist in der Lobby'); }
   else if(m.type==='state') apply(m);
   else if(m.type==='side'&&window.lobbyPeerSide) lobbyPeerSide(m.side||'',!!m.swap);
@@ -78,8 +79,10 @@ function lost(){
   if(NET.role==='host'){ ui('wait','Warte auf Freund …'); toast('Freund getrennt'); return; }
   ui('wait','Verbindung weg – verbinde neu …');
   if(NET.retry++<20) setTimeout(()=>{ if(NET.role==='guest'&&!(NET.conn&&NET.conn.open)) connectGuest(); },2500);
-  else ui('off','Verbindung verloren');
+  else { toast('Verbindung verloren'); endGuest(); }
 }
+// Gast ohne Verbindung: Lobby verlassen und „Hosten“ wieder anbieten (Haken aus)
+function endGuest(){ leave(); setEnabled(false); }
 function connectGuest(){
   if(!NET.peer||NET.peer.destroyed) return start();
   if(NET.peer.disconnected){ try{ NET.peer.reconnect(); }catch(e){} }
@@ -134,6 +137,7 @@ function join(code){
   leave(true); NET.role='guest'; NET.code=code; NET.ts=0; NET.retry=0; ui('wait','Verbinde mit '+code+' …'); remember(); start();
 }
 function leave(silent){
+  if(NET.role==='host'&&NET.conn&&NET.conn.open){ try{ NET.conn.send({type:'bye'}); }catch(e){} }   // Gastgeber beendet: dem Freund Bescheid geben
   NET.role=null; remember(); clearTimeout(NET.giveUp);
   if(NET.relay){ try{ NET.relay.stop(); }catch(e){} NET.relay=null; }
   if(NET.conn){ try{ NET.conn.close(); }catch(e){} NET.conn=null; }
@@ -159,7 +163,7 @@ function enabled(){ return lbOn; }
 function setEnabled(on){
   lbOn=on; $('lb-enable').checked=on; $('net-pop').classList.toggle('lb-en',on);   // Team-Wahl nur mit Haken $('net-btn').classList.toggle('on',on); $('net-btn').setAttribute('aria-pressed',on);
   try{ localStorage.setItem('sitzkrieg-lobby-an',on?'1':'0'); }catch(e){}
-  if(!on && NET.role) leave();
+  if(!on && NET.role){ if(NET.role==='host'&&NET.conn&&NET.conn.open){ try{ NET.conn.send({type:'bye'}); }catch(e){} setTimeout(()=>{ if(!lbOn&&NET.role) leave(); },300); } else leave(); }
   if(on && !NET.role) setTimeout(()=>{ if(lbOn&&!NET.role) host(); },0);   // Code gleich erzeugen, ohne erst eine neue Karte zu würfeln
 }
 $('lb-enable').onchange=()=>setEnabled($('lb-enable').checked);
