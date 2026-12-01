@@ -168,3 +168,4 @@ html[data-theme] .seg button.sec.on{transform:none}
 html[data-theme="light"] body{background-color:#d8cda8!important;background-image:radial-gradient(ellipse at center,#ebe2c4 0%,#cbbf97 100%),repeating-linear-gradient(45deg,rgba(90,70,30,.06) 0 2px,transparent 2px 7px)!important}
 html[data-theme="light"] body::before{background:radial-gradient(ellipse 120% 90% at 50% 45%,transparent 50%,rgba(90,70,30,.22) 100%)}
 html[data-theme="light"] #krass-bg{opacity:.55;mix-blend-mode:multiply}
+html[data-theme="light"] h1{color:#2b3019!important;text-shadow:2px 2px 0 #f3e7bf,4px 4px 0 #9b2d20!important}   /* Light Mode: Titel dunkel, roter Versatz bleibt */
