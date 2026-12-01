@@ -159,3 +159,4 @@ body.map3d-on #map-tools #rot{display:none!important}   /* Karte drehen nur in d
 .fire-wrap img.fire3d{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}   /* 2D: Standbild des 3D-Feuers */
 html.v3d #map{position:absolute!important;left:-9999px;visibility:hidden}   /* 3D gewählt: 2D-Karte schon vor dem Laden des 3D-Moduls verborgen */
 html.load-hold #loader{opacity:1;visibility:visible;pointer-events:auto;transition:none}   /* Start: Ladebildschirm sofort da, 1 s länger */
+html[data-theme="light"] #map3d{background:radial-gradient(ellipse at 50% 40%,rgba(255,252,238,.85),transparent 72%),linear-gradient(#e6dcbc,#c9bd95)!important;box-shadow:inset 0 0 40px rgba(90,70,30,.28)!important}   /* Light Mode: heller Tisch-Hintergrund */
