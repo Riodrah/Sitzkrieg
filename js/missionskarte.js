@@ -101,6 +101,9 @@ if(m){ $('size').value=SIZE_OF[m[1]]; try{ history.replaceState(null,'',location
 let startTab='gen'; try{ startTab=localStorage.getItem('sitzkrieg-tab')||'gen'; }catch(e){}
 // Letzten Stand wiederherstellen (Karte, Armeen, je Größe), sonst neu würfeln
 // Spielstand nur für die laufende Sitzung (sessionStorage): Neuladen/Zurückkehren behält ihn, ein komplett geschlossene App startet leer
+// Mit der Zurück-Taste geschlossen (App war bis zuletzt sichtbar): dann wurde der Stand kurz in localStorage gesichert – einmalig zurückholen
+try{ const bk=localStorage.getItem('sitzkrieg-zurueck'); localStorage.removeItem('sitzkrieg-zurueck');
+  if(bk&&!sessionStorage.getItem('sitzkrieg-stand')){ const o=JSON.parse(bk); if(o&&o.stand){ sessionStorage.setItem('sitzkrieg-stand',o.stand); sessionStorage.setItem('sitzkrieg-gestartet','1'); } } }catch(e){}
 let STAND=null; try{ localStorage.removeItem('sitzkrieg-stand'); localStorage.removeItem('sitzkrieg-gestartet'); STAND=JSON.parse(sessionStorage.getItem('sitzkrieg-stand')); }catch(e){}
 // Noch nie ein Spiel gestartet (und kein gespeicherter Stand): leerer Start, alles erscheint erst mit dem ersten „Neues Spiel“
 let GESTARTET=!!STAND; try{ GESTARTET=GESTARTET||sessionStorage.getItem('sitzkrieg-gestartet')==='1'; }catch(e){}
@@ -117,8 +120,13 @@ if(STAND&&STAND.armies&&STAND.armies.de&&STAND.armies.al){ armies.de=migrateAbil
 else genArmies();
 // Stand speichern (wird bei jeder Änderung aufgerufen)
 let standT=null;
+function standJSON(){ const keep={...SIZE_KEEP}; if(current) keep[$('size').value]={seed:current.seed,de:armies.de,al:armies.al};
+  return JSON.stringify({size:$('size').value,seed:current?current.seed:null,armies:{de:armies.de,al:armies.al},keep,spiel:window.spielGet?spielGet(true):null}); }
 window.saveStand=function(){ clearTimeout(standT); standT=setTimeout(()=>{ if(document.body.classList.contains('no-game')) return; try{   // vor dem ersten Spiel nichts speichern
-  const keep={...SIZE_KEEP}; if(current) keep[$('size').value]={seed:current.seed,de:armies.de,al:armies.al};
-  sessionStorage.setItem('sitzkrieg-stand',JSON.stringify({size:$('size').value,seed:current?current.seed:null,armies:{de:armies.de,al:armies.al},keep,
-    spiel:window.spielGet?spielGet(true):null}));
+  sessionStorage.setItem('sitzkrieg-stand',standJSON());
 }catch(e){} },200); };
+// App wird geschlossen, während sie noch zu sehen ist (= Zurück-Taste): Stand sichern, damit er beim nächsten Öffnen wieder da ist.
+// Wird die App aus der Übersicht weggewischt, war sie vorher schon im Hintergrund – dann nichts sichern, das Spiel ist dann wirklich weg.
+let hiddenAt=0; document.addEventListener('visibilitychange',()=>{ hiddenAt=document.hidden?performance.now():0; });
+addEventListener('pagehide',e=>{ if(e.persisted||document.body.classList.contains('no-game')) return; if(hiddenAt&&performance.now()-hiddenAt>1500) return;
+  try{ const st=standJSON(); sessionStorage.setItem('sitzkrieg-stand',st); localStorage.setItem('sitzkrieg-zurueck',JSON.stringify({stand:st,t:Date.now()})); }catch(er){} });
