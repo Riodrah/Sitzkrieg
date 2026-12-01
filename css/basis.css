@@ -435,3 +435,4 @@ body .net-pop .np-seg button>span:last-child{min-width:0;overflow:hidden;text-ov
 body .net-pop .np-seg .np-emb{width:18px;height:18px;flex:0 0 18px}
 body .net-pop .lb-off{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 body .net-pop .lb-off input{min-width:0;width:100%;box-sizing:border-box}
+.net-pop.lb-guest .np-sw{display:none!important}   /* wer beigetreten ist, hostet nicht */

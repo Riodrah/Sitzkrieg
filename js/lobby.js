@@ -20,7 +20,8 @@ function ui(state,text){
   b.classList.toggle('live',on&&state==='on'); b.classList.toggle('wait',on&&state!=='on');
   const linked=!!(NET.conn&&NET.conn.open);
   $('lb-off').hidden=NET.role==='guest'||linked; $('lb-on').hidden=!on;
-  if(on&&!lbOn) setEnabled(true);   // wer per Code beitritt, ist auch online: Haken immer mitsetzen
+  if(on&&!lbOn) setEnabled(true);
+  $('net-pop').classList.toggle('lb-guest',NET.role==='guest');   // beigetreten: Haken „Hosten“ ausblenden   // wer per Code beitritt, ist auch online: Haken immer mitsetzen
   $('lb-on').classList.toggle('ok',state==='on');
   $('lb-code').textContent=NET.code||'––––';
   $('lb-status').title=text||'';
