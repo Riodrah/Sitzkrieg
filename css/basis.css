@@ -441,3 +441,8 @@ body .net-pop .lb-off input{min-width:0;width:100%;box-sizing:border-box}
 body .net-pop .np-seg:has(button.on) button:not(.on){opacity:.4!important;filter:grayscale(1)!important}   /* gewähltes Team hervorheben, das andere ausgrauen */
 .np-sws{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:10px} .np-sws .np-sw{margin-bottom:0}   /* Online und Hosten nebeneinander */
 body .net-pop .np-sws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} body .net-pop .np-sws .np-sw{padding-left:4px} body .net-pop .lb-off{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px} body .net-pop .lb-off button{min-width:0}   /* Haken, Team-Knöpfe und Code-Zeile in denselben zwei Spalten */
+/* Light Mode: Hintergrund hinter Fenstern hell abdunkeln statt schwarz */
+html[data-theme="light"] .modal{background:rgba(243,236,214,.62)!important}
+html[data-theme="light"] .sp-fan-bg{background:radial-gradient(circle at 100% 100%,rgba(243,236,214,.7),rgba(243,236,214,.3) 60%,transparent)!important}
+html[data-theme="light"] .sk-modal .pop-card h3,html[data-theme="light"] .sk-roll b{color:#1b1d14!important;text-shadow:none!important}   /* Titel im Light Mode schwarz */
+html[data-theme="light"] .sk-ok{color:#3d6b1e}
