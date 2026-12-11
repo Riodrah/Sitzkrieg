@@ -69,6 +69,7 @@ function rollArmy(){
 //  Episch: alle (erlaubten) Fahrzeuge, 8 einzelne Spezialeinheiten, 8 Trupps à 5 Gewehrschützen
 let vehN=3; try{ const v=localStorage.getItem('sitzkrieg-fahrzeug-anzahl'); if(v!=null) vehN=Math.max(0,Math.min(3,+v|0)); }catch(e){}   // Fahrzeuge pro Seite (0–3)
 let genCount=2; try{ const g=localStorage.getItem('sitzkrieg-generale'); if(g!=null) genCount=Math.max(0,Math.min(3,+g|0)); }catch(e){}   // Anzahl Generäle pro Seite (0–3)
+let sameArmy='aus'; try{ const s=localStorage.getItem('sitzkrieg-gleiche-armeen'); if(s==='ein'||s==='gen') sameArmy=s; }catch(e){}   // Gleiche Armeen: aus | ein (Generäle mit verschiedenen Fähigkeiten) | gen (auch gleiche Fähigkeiten)
 const ARMY_SETUP={'3x6':{solo:RULES.armee.normal.spezialeinheiten,squads:RULES.armee.normal.trupps,allVeh:false},'3x8':{solo:RULES.armee.episch.spezialeinheiten,squads:RULES.armee.episch.trupps,allVeh:true}};   // Zahlen aus js/regeln.js
 function rollArmyNormal(){
   const cfg=ARMY_SETUP[$('size').value]||ARMY_SETUP['3x6'], NORMAL_SOLO=cfg.solo, NORMAL_SQUADS=cfg.squads;
@@ -132,6 +133,14 @@ function renderArmy(side){
         <span><span class="slot-name">${u.units.length?u.units.map(x=>x.abil?`${hyDE(x.name)}<br><span class="gabil has-crest" role="button" tabindex="0" data-abil="${x.abil.name}" title="Erklärung anzeigen"><span class="gab-crest">${crestSVG(x.abil.name)}</span><span class="gab-t">${hyDE(x.abil.name)}</span></span>`:hyDE(x.name)).join('<br>'):'Gewehrschützen'}</span>
         ${rifOf(u)?`<span class="squad"><b>${u.units.length?'+ ':''}${rifOf(u)} Gewehrschützen</b><span class="men">${('<span class="mini">'+RIF+'</span>').repeat(rifOf(u))}</span></span>`:''}</span></li>`).join('')}</ol>`;
 }
+// Gleiche Armeen: die Alliierten bekommen eine Kopie der deutschen Armee; bei „Ein“ haben ihre Generäle andere Fähigkeiten als die deutschen
+function copyArmy(){
+  armies.al=armies.de.map(sl=>({...sl,...(sl.units?{units:sl.units.map(u=>({...u}))}:{})}));
+  if(sameArmy==='gen') return;
+  const used=new Set(armies.de.flatMap(sl=>(sl.units||[]).filter(u=>u.abil).map(u=>u.abil.name)));
+  const ab=GEN_ABIL.filter(a=>!used.has(a.name)); for(let i=ab.length-1;i>0;i--){ const j=Math.floor(arnd()*(i+1)); [ab[i],ab[j]]=[ab[j],ab[i]]; }
+  for(const sl of armies.al) for(const u of sl.units||[]) if(u.abil&&ab.length) u.abil=ab.shift();
+}
 // Faire Armeen: beide Seiten bekommen dieselben Fahrzeuge
 let fairOn=true;   // immer faire Armeen: beide Seiten bekommen dieselben Fahrzeugtypen (kein Schalter mehr)
 const vehCount=a=>a.filter(x=>x.veh).length;
@@ -158,6 +167,7 @@ function genArmies(code){
     armies.de=rollArmy();
     for(let i=0;i<400;i++){ armies.al=rollArmy(); if(matches(armies.de,armies.al)){ ok=true; break; } }
   }
+  if(sameArmy!=='aus') copyArmy();
   renderArmy('de'); renderArmy('al');
   if(window.spielReset) spielReset(); else if(window.spielArmies) spielArmies();   // neue Armeen: Spiel startet neu (Runde 1, neues Deck)
 }
@@ -181,8 +191,11 @@ syncVehButtons(); renderPoolInfo();
 function syncGenButtons(){ document.querySelectorAll('[data-gen]').forEach(b=>b.classList.toggle('on',+b.dataset.gen===genCount)); }
 document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{ genCount=+b.dataset.gen; try{ localStorage.setItem('sitzkrieg-generale',String(genCount)); }catch(e){} syncGenButtons(); renderPoolInfo(); genArmies(); });
 syncGenButtons();
-// „Standard wiederherstellen“: 3 Fahrzeuge, 2 Generäle, faire Armeen – nur die Einstellung, die Armeen entstehen erst mit „Neues Spiel“ neu
-window.armyDefaults=()=>{ vehN=3; genCount=2; try{ localStorage.setItem('sitzkrieg-fahrzeug-anzahl','3'); localStorage.setItem('sitzkrieg-generale','2'); }catch(e){} setFair(true); syncVehButtons(); syncGenButtons(); renderPoolInfo(); };
+function syncSameButtons(){ document.querySelectorAll('[data-same]').forEach(b=>b.classList.toggle('on',b.dataset.same===sameArmy)); }
+document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{ sameArmy=b.dataset.same; try{ localStorage.setItem('sitzkrieg-gleiche-armeen',sameArmy); }catch(e){} syncSameButtons(); genArmies(); });
+syncSameButtons();
+// „Standard wiederherstellen“: 3 Fahrzeuge, 2 Generäle, gleiche Armeen aus, faire Armeen – nur die Einstellung, die Armeen entstehen erst mit „Neues Spiel“ neu
+window.armyDefaults=()=>{ vehN=3; genCount=2; sameArmy='aus'; try{ localStorage.setItem('sitzkrieg-gleiche-armeen','aus'); localStorage.setItem('sitzkrieg-fahrzeug-anzahl','3'); localStorage.setItem('sitzkrieg-generale','2'); }catch(e){} setFair(true); syncVehButtons(); syncGenButtons(); syncSameButtons(); renderPoolInfo(); };
 
 // ---------- Popup mit Erklärung der Generals-Fähigkeit ----------
 function openAbil(name){

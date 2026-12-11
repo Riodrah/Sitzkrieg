@@ -648,4 +648,8 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 .sgrid>.size-set,.sgrid>.army-set{align-self:stretch;margin:0!important}
 /* Breit-/TV-Ansicht: Armee-Schalter sauber untereinander (gleich breite Beschriftung, gleiche Gesamtbreite) */
 @media (min-width:900px){ .army-set .seg.flyer{grid-template-columns:124px repeat(4,46px)!important} .army-set .seg.flyer.fair{grid-template-columns:124px repeat(2,92px)!important} }
+/* Schalter „Gleiche Armeen“: drei Knöpfe, der letzte breiter und zweizeilig */
+.veh-filter .seg.flyer.same-tg{grid-template-columns:40% 1fr 1fr 2fr!important}
+.veh-filter .same-tg button{min-width:0;padding-left:3px!important;padding-right:3px!important;line-height:1.15;font-size:.76rem!important;letter-spacing:.02em!important}
+@media (min-width:900px){ .army-set .seg.flyer.same-tg{grid-template-columns:124px 46px 46px 92px!important} }
 html.boot #tab-gen .bar,html.boot #rot,html.boot #v3d-btn{visibility:hidden!important}   /* Start: Knöpfe erst an ihrem endgültigen Platz zeigen */
