@@ -186,13 +186,13 @@ if($('army-gen')) $('army-gen').onclick=()=>{ genArmies(); catChance(); };   // 
 function syncVehButtons(){ document.querySelectorAll('[data-vn]').forEach(b=>b.classList.toggle('on',+b.dataset.vn===vehN)); }
 document.querySelectorAll('[data-vn]').forEach(b=>b.onclick=()=>{
   vehN=+b.dataset.vn; try{ localStorage.setItem('sitzkrieg-fahrzeug-anzahl',String(vehN)); }catch(e){}
-  syncVehButtons(); renderPoolInfo(); genArmies(); });
+  syncVehButtons(); renderPoolInfo(); });   // gilt erst ab dem nächsten „Neues Spiel“
 syncVehButtons(); renderPoolInfo();
 function syncGenButtons(){ document.querySelectorAll('[data-gen]').forEach(b=>b.classList.toggle('on',+b.dataset.gen===genCount)); }
-document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{ genCount=+b.dataset.gen; try{ localStorage.setItem('sitzkrieg-generale',String(genCount)); }catch(e){} syncGenButtons(); renderPoolInfo(); genArmies(); });
+document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{ genCount=+b.dataset.gen; try{ localStorage.setItem('sitzkrieg-generale',String(genCount)); }catch(e){} syncGenButtons(); renderPoolInfo(); });
 syncGenButtons();
 function syncSameButtons(){ document.querySelectorAll('[data-same]').forEach(b=>b.classList.toggle('on',b.dataset.same===sameArmy)); }
-document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{ sameArmy=b.dataset.same; try{ localStorage.setItem('sitzkrieg-gleiche-armeen',sameArmy); }catch(e){} syncSameButtons(); genArmies(); });
+document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{ sameArmy=b.dataset.same; try{ localStorage.setItem('sitzkrieg-gleiche-armeen',sameArmy); }catch(e){} syncSameButtons(); });
 syncSameButtons();
 // „Standard wiederherstellen“: 3 Fahrzeuge, 2 Generäle, gleiche Armeen aus, faire Armeen – nur die Einstellung, die Armeen entstehen erst mit „Neues Spiel“ neu
 window.armyDefaults=()=>{ vehN=3; genCount=2; sameArmy='aus'; try{ localStorage.setItem('sitzkrieg-gleiche-armeen','aus'); localStorage.setItem('sitzkrieg-fahrzeug-anzahl','3'); localStorage.setItem('sitzkrieg-generale','2'); }catch(e){} setFair(true); syncVehButtons(); syncGenButtons(); syncSameButtons(); renderPoolInfo(); };
