@@ -331,7 +331,8 @@ function ownUI(){
   box.append(mk(r,v=>own.r=v,OWN_LIM.r,'Reihen')); box.insertAdjacentHTML('beforeend','<span class="own-x">×</span>'); box.append(mk(c,v=>own.c=v,OWN_LIM.c,'Spalten'));
   const d=window.armyDefFor&&armyDefFor(r+'x'+c);
   const nz=on?Math.max(1,Math.round((r*c-18)/3)+3):null, nExtMax=(typeof RULES!=='undefined'?RULES.felderweiterungen.length:6);
-  $('own-info').textContent=`${r*c} Felder`+(nz?` · ${Math.min(5,nz)} Missionsziele, ${Math.min(nExtMax,nz)} Felderweiterungen`:'')+(d?` · Standard je Seite: ${d.spezialeinheiten} Spezialeinheiten, ${d.trupps} Gewehrschützen-Trupps, ${d.generaele} ${d.generaele===1?'General':'Generäle'}, ${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`:'');
+  $('own-info').hidden=!on;   /* Hinweistext nur mit Häkchen */
+  $('own-info').textContent=!on?'':`${r*c} Felder`+(nz?` · ${Math.min(5,nz)} Missionsziele, ${Math.min(nExtMax,nz)} Felderweiterungen`:'')+(d?` · Standard je Seite: ${d.spezialeinheiten} Spezialeinheiten, ${d.trupps} Gewehrschützen-Trupps, ${d.generaele} ${d.generaele===1?'General':'Generäle'}, ${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`:'');
 }
 function ownApply(){
   ownSave();
@@ -340,7 +341,9 @@ function ownApply(){
   if(window.syncArmySettings) syncArmySettings(); ownUI();
 }
 if($('own-on')) $('own-on').onchange=e=>{ if(e.target.checked&&!own.on){ presetSel=presetNow(); [own.r,own.c]=presetSel.split('x').map(Number); }   /* Start mit den Maßen von Normal bzw. Episch */ own.on=e.target.checked; ownApply(); };
-window.ownInit=()=>{ presetSel=null; presetSel=presetNow(); if(own.on){ const v=own.r+'x'+own.c; if($('size').value!==v){ ensureSizeOpt(v); window.pendingSize=v; } document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.remove('on')); } ownUI(); if(window.syncArmySettings) syncArmySettings(); };
+window.ownInit=()=>{ presetSel=null; presetSel=presetNow(); if(own.on){ const v=own.r+'x'+own.c; if($('size').value!==v){ ensureSizeOpt(v); window.pendingSize=v; } document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.remove('on')); }
+  else if(!['3x6','3x8'].includes(window.pendingSize||$('size').value)){ window.pendingSize=presetNow(); document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size===window.pendingSize)); }   /* ohne Häkchen ist immer Normal oder Episch gewählt */
+  ownUI(); if(window.syncArmySettings) syncArmySettings(); };
 window.ownReset=()=>{ own.on=false; presetSel='3x6'; ownSave(); ownUI(); };
 $('size').onchange=()=>run(newSeed());
 $('rot').onclick=()=>{ rotated=!isPortrait(); render(); };
