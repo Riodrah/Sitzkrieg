@@ -1,6 +1,9 @@
 // ---------- Mission auf der Karte: Startzonen und Missionsziele ----------
 const markOn=true;   // Markierungen immer an
 const OBJ_N={'3x6':3,'3x8':5};
+// Eigene Kartengröße: Missionsziele und Felderweiterungen wachsen mit der Felderzahl (18 Felder → 3, 24 → 5).
+// Missionsziele höchstens 5; Felderweiterungen ohne Maximum – begrenzt nur durch den Vorrat (jede Sorte 1 mal)
+const perFields=()=>Math.max(1,Math.round((ROWS*COLS-18)/3)+3);
 const OBJ_FIXED=RULES.missionsziele.fest;
 const OBJ_HOSTS=RULES.missionsziele.felder;
 const OBJ_FLEX=RULES.missionsziele.flexibel;
@@ -10,7 +13,7 @@ const OBJ_SHY={Transporter:'Trans&shy;porter',Kampfflieger:'Kampf&shy;flieger','
 function missionSetup(){
   const m=window.CUR_MISSION; if(!current||current.error||!m) return null;
   const extMax=Math.min(EXT_MAX[ROWS+'x'+COLS]??3, settings.ext?.[ROWS+'x'+COLS]??3);
-  const nExt=3;   // immer 3 Felderweiterungen pro Karte (sofern genug passende Felder frei sind)
+  const nExt=OBJ_N[ROWS+'x'+COLS]?3:perFields();   // Normal/Episch: 3 Felderweiterungen, eigene Größe: nach Felderzahl (sofern genug passende Felder frei sind)
   const key=current.seed+'|'+ROWS+'x'+COLS+'|'+m.name+'|'+nExt;
   if(current._ms && current._ms.key===key) return current._ms;
   let h=0; for(const ch of m.name) h=(h*31+ch.charCodeAt(0))|0;
@@ -31,11 +34,11 @@ function missionSetup(){
   const al=de.map(mirror);
   const edges={de,al}, objectives=[];
   const onEdge=(i,x)=>{ const c=i%COLS, rr=Math.floor(i/COLS);
-    const inPart=x.part==='all'||(x.part==='start'?c<COLS/2:c>=COLS/2);
+    const h=Math.floor(COLS/2), inPart=x.part==='all'||(x.part==='start'?c<h:c>=COLS-h);   // ungerade Anzahl: das mittlere Feld gehört zu keiner Startzone
     return ({left:c===0,right:c===COLS-1,top:rr===0&&inPart,bottom:rr===ROWS-1&&inPart})[x.e]; };
   const edgeList=[...de,...al];
   // Missionsziele: Normal 3, Episch 5. Feste Orte der Karte oder flexible Ziele auf passenden Feldern; jedes Ziel nur 1 mal, gut verteilt.
-  const nObj=OBJ_N[ROWS+'x'+COLS]||3, info=[];
+  const nObj=OBJ_N[ROWS+'x'+COLS]||Math.min(5,perFields()), info=[];
   const cand=current.pieces.map(p=>{
     const cs=p.cells.map(i=>i%COLS), rs=p.cells.map(i=>Math.floor(i/COLS));
     return {p,cx:cs.reduce((a,b)=>a+b)/cs.length,cy:rs.reduce((a,b)=>a+b)/rs.length,
@@ -96,7 +99,7 @@ function renderMapMission(ms,port){
 buildPool();
 // Größe merken (früher stand sie mit dem Seed in der Adresse); alte Links mit #gross-… / #mittel-… geben noch die Größe vor
 const m=location.hash.match(/^#(gross|mittel|klein)-/);
-try{ const sz=localStorage.getItem('sitzkrieg-size'); if(!m && (sz==='3x6'||sz==='3x8')) $('size').value=sz; }catch(e){}
+try{ const sz=localStorage.getItem('sitzkrieg-size'); if(!m && sz && validSize(sz)){ ensureSizeOpt(sz); $('size').value=sz; } }catch(e){}
 if(m){ $('size').value=SIZE_OF[m[1]]; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 let startTab='gen'; try{ startTab=localStorage.getItem('sitzkrieg-tab')||'gen'; }catch(e){}
 // Letzten Stand wiederherstellen (Karte, Armeen, je Größe), sonst neu würfeln
@@ -113,6 +116,7 @@ if(STAND&&!m&&STAND.size===$('size').value&&STAND.seed!=null){
   if(STAND.keep) Object.assign(SIZE_KEEP,STAND.keep);
   run(STAND.seed);
 } else { STAND=null; run(newSeed()); }
+if(window.ownInit) ownInit();
 showTab(['regeln','mission','spiel'].includes(startTab)?startTab:'gen');
 function migrateAbil(list){ for(const sl of list||[]) for(const u of (sl&&sl.units)||[]) if(u.abil){ const nn=GEN_RENAMED[u.abil.name]||u.abil.name, g=GEN_ABIL.find(a=>a.name===nn); if(g) u.abil=g; else u.abil=GEN_ABIL[Math.floor(Math.random()*GEN_ABIL.length)]; } return list; }
 if(STAND&&STAND.keep) for(const k of Object.values(STAND.keep)){ migrateAbil(k&&k.de); migrateAbil(k&&k.al); }

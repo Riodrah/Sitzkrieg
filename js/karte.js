@@ -217,8 +217,9 @@ function render(){
     for(const side of ['de','al']){
       const list=mset.edges[side];
       list.forEach((x,k)=>{
-        const d=disp(x.e), n=x.part==='all'?((d==='left'||d==='right')?dR:dC):COLS/2;
+        const d=disp(x.e), n=x.part==='all'?((d==='left'||d==='right')?dR:dC):Math.floor(COLS/2);
         const bar=document.createElement('div'); bar.className=`edge ${d} ${side}${x.part==='all'?'':' half-'+x.part}`;
+        if(x.part!=='all') bar.style.setProperty('--hr',((COLS-Math.floor(COLS/2))/COLS*100)+'%');   // halbe Kante: bei ungerader Felderzahl bleibt das mittlere Feld frei
         const items=Array.from({length:n},()=>`<i>${arrow[d]}</i>`);
         if(k===0) items.splice(Math.floor(n/2),0,`<b>${EMB[side]} ${side==='de'?'Deutsche':'Alliierte'}</b>`);
         bar.innerHTML=items.join(''); map.appendChild(bar);
@@ -231,6 +232,11 @@ function render(){
 }
 
 const SIZE_NAME={'3x8':'gross','3x6':'mittel','2x4':'klein'};
+// Eigene Kartengröße: Reihen × Spalten in diesen Grenzen
+const OWN_LIM={r:[2,5],c:[3,10]};
+const validSize=v=>{ const m=/^(\d+)x(\d+)$/.exec(v||''); return !!m&&+m[1]>=OWN_LIM.r[0]&&+m[1]<=OWN_LIM.r[1]&&+m[2]>=OWN_LIM.c[0]&&+m[2]<=OWN_LIM.c[1]; };
+function ensureSizeOpt(v){ const s=$('size'); if(validSize(v)&&![...s.options].some(o=>o.value===v)){ const [r,c]=v.split('x'); s.add(new Option(`Eigene (${r}×${c})`,v)); } }
+window.ensureSizeOpt=ensureSizeOpt;
 const SIZE_OF={gross:'3x8',mittel:'3x6',klein:'3x6'}; // Klein gibt es nicht mehr → alte Links öffnen Normal
 function run(seed){
   [ROWS,COLS] = $('size').value.split('x').map(Number);
@@ -295,7 +301,7 @@ function syncExt(){
     settings.ext={...settings.ext,[sz]:v}; if(current) current._ms=null; render(); if(window.netChanged) netChanged(); },0,mx)));
 }
 $('reset').onclick=()=>{ settings=structuredClone(DEFAULTS); saveSettings(); buildPool(); if(window.armyDefaults) armyDefaults();
-  window.pendingSize='3x6'; try{ localStorage.setItem('sitzkrieg-size','3x6'); }catch(e){} document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size==='3x6')); if(window.syncArmySettings) syncArmySettings(); };   /* nur die Einstellungen zurücksetzen – die Karte bleibt, neu gebaut wird erst mit „Neues Spiel“ */
+  window.pendingSize='3x6'; try{ localStorage.setItem('sitzkrieg-size','3x6'); }catch(e){} document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size==='3x6')); if(window.ownReset) ownReset(); if(window.syncArmySettings) syncArmySettings(); };   /* nur die Einstellungen zurücksetzen – die Karte bleibt, neu gebaut wird erst mit „Neues Spiel“ */
 $('gen').onclick=()=>{ try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }   /* ganz nach oben: Karte im Blick */ document.querySelectorAll('#tab-gen details.settings').forEach(d=>d.open=false);   /* Einstellungen zuklappen */ if(window.pendingSize&&window.pendingSize!==$('size').value) $('size').value=window.pendingSize; window.pendingSize=null; try{ localStorage.setItem('sitzkrieg-size',$('size').value); }catch(e){} run(newSeed()); if(typeof genArmies==='function') genArmies(); if(window.gameStarted) gameStarted(); };   // Neues Spiel: neue Karte, neue Armeen, Deck startet neu
 $('fab').onclick=()=>{ if(document.body.classList.contains('on-mission')){ run(newSeed()); genArmies(); if(Math.random()<0.01&&window.playReroll) playReroll(); $('tab-mission').scrollIntoView({behavior:'smooth',block:'start'}); return; } run(newSeed()); $('map').scrollIntoView({behavior:'smooth',block:'start'}); };
 // Größe wechseln ohne neu zu würfeln: jede Größe behält ihre Karte und Armeen, solange die Seite offen ist
@@ -303,10 +309,39 @@ const SIZE_KEEP={};
 // Kartengröße nur auswählen – die Karte entsteht erst mit „Neues Spiel“
 window.pendingSize=null;
 document.querySelectorAll('.seg button[data-size]').forEach(b=>b.onclick=()=>{
-  const to=b.dataset.size; window.pendingSize=to;
+  const to=b.dataset.size; window.pendingSize=to; presetSel=to; own.on=false; ownSave();
   document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size===to));
-  if(window.syncArmySettings) syncArmySettings();
+  if(window.syncArmySettings) syncArmySettings(); ownUI();
 });
+// ---------- Eigene Kartengröße (Häkchen + Reihen × Spalten) ----------
+// Ohne Häkchen zeigen die Zahlen die gewählte Größe (Normal 3×6, Episch 3×8). Mit Häkchen gilt die eigene Größe ab dem nächsten „Neues Spiel“.
+let own={on:false,r:3,c:6}; try{ const o=JSON.parse(localStorage.getItem('sitzkrieg-eigene-groesse')); if(o) own={...own,...o}; }catch(e){}
+own.r=Math.max(OWN_LIM.r[0],Math.min(OWN_LIM.r[1],own.r|0)); own.c=Math.max(OWN_LIM.c[0],Math.min(OWN_LIM.c[1],own.c|0));
+let presetSel=null;   // zuletzt gewählt: Normal oder Episch
+function ownSave(){ try{ localStorage.setItem('sitzkrieg-eigene-groesse',JSON.stringify(own)); }catch(e){} }
+function presetNow(){ if(presetSel) return presetSel; const v=window.pendingSize||$('size').value; return v==='3x8'?'3x8':'3x6'; }
+function ownUI(){
+  const box=$('own-dims'); if(!box) return;
+  const on=own.on, [pr,pc]=presetNow().split('x').map(Number), r=on?own.r:pr, c=on?own.c:pc;
+  $('own-on').checked=on; box.classList.toggle('off',!on); box.innerHTML='';
+  const mk=(v,set,lim,lbl)=>{ const w=document.createElement('div'); w.className='step';
+    w.innerHTML=`<button type="button" class="sec" aria-label="${lbl} weniger">−</button><output aria-label="${lbl}"></output><button type="button" class="sec" aria-label="${lbl} mehr">+</button>`;
+    const [mi,out,pl]=w.children; out.textContent=v; mi.disabled=!on||v<=lim[0]; pl.disabled=!on||v>=lim[1];
+    mi.onclick=()=>{ set(v-1); ownApply(); }; pl.onclick=()=>{ set(v+1); ownApply(); }; return w; };
+  box.append(mk(r,v=>own.r=v,OWN_LIM.r,'Reihen')); box.insertAdjacentHTML('beforeend','<span class="own-x">×</span>'); box.append(mk(c,v=>own.c=v,OWN_LIM.c,'Spalten'));
+  const d=window.armyDefFor&&armyDefFor(r+'x'+c);
+  const nz=on?Math.max(1,Math.round((r*c-18)/3)+3):null, nExtMax=(typeof RULES!=='undefined'?RULES.felderweiterungen.length:6);
+  $('own-info').textContent=`${r*c} Felder`+(nz?` · ${Math.min(5,nz)} Missionsziele, ${Math.min(nExtMax,nz)} Felderweiterungen`:'')+(d?` · Standard je Seite: ${d.spezialeinheiten} Spezialeinheiten, ${d.trupps} Gewehrschützen-Trupps, ${d.generaele} ${d.generaele===1?'General':'Generäle'}, ${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`:'');
+}
+function ownApply(){
+  ownSave();
+  if(own.on){ const v=own.r+'x'+own.c; ensureSizeOpt(v); window.pendingSize=v; } else window.pendingSize=presetNow();
+  document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',!own.on&&x.dataset.size===window.pendingSize));
+  if(window.syncArmySettings) syncArmySettings(); ownUI();
+}
+if($('own-on')) $('own-on').onchange=e=>{ if(e.target.checked&&!own.on){ presetSel=presetNow(); [own.r,own.c]=presetSel.split('x').map(Number); }   /* Start mit den Maßen von Normal bzw. Episch */ own.on=e.target.checked; ownApply(); };
+window.ownInit=()=>{ presetSel=null; presetSel=presetNow(); if(own.on){ const v=own.r+'x'+own.c; if($('size').value!==v){ ensureSizeOpt(v); window.pendingSize=v; } document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.remove('on')); } ownUI(); if(window.syncArmySettings) syncArmySettings(); };
+window.ownReset=()=>{ own.on=false; presetSel='3x6'; ownSave(); ownUI(); };
 $('size').onchange=()=>run(newSeed());
 $('rot').onclick=()=>{ rotated=!isPortrait(); render(); };
 let rzT; window.addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(render,80); });

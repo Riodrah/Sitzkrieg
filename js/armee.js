@@ -67,14 +67,18 @@ function rollArmy(){
 // Aufbau je Kartengröße:
 //  Normal/Episch: Spezialeinheiten und Trupps à 5 Gewehrschützen laut js/regeln.js, dazu die Generäle; je Fahrzeugtyp höchstens 1 Fahrzeug
 // Fahrzeuge und Generäle pro Seite (0–3): Standard je Kartengröße aus js/regeln.js, in den Einstellungen für jede Größe einzeln änderbar
-const ARMY_DEF={'3x6':RULES.armee.normal,'3x8':RULES.armee.episch}, armyDef=sz=>ARMY_DEF[sz]||ARMY_DEF['3x6'];
+const ARMY_DEF={'3x6':RULES.armee.normal,'3x8':RULES.armee.episch};
+// Eigene Kartengröße: Standards wachsen mit der Felderzahl (18 Felder = Normal, 24 = Episch)
+function armyDef(sz){ if(ARMY_DEF[sz]) return ARMY_DEF[sz]; const m=/^(\d+)x(\d+)$/.exec(sz||''); if(!m) return ARMY_DEF['3x6'];
+  const N=m[1]*m[2], cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v))), nSpec=SPECIALS.filter(p=>p.key!=='general').reduce((a,p)=>a+p.n,0);
+  return {spezialeinheiten:cl(N/2-4,1,nSpec), trupps:cl(N/2-4,1,12), fahrzeuge:cl(N/8,0,3), generaele:cl((N-12)/6,1,3)}; }
+window.armyDefFor=armyDef;
 const setSize=()=>window.pendingSize||$('size').value;   // Größe, für die die Einstellungen gerade gelten (auch schon gewählt, aber noch nicht gespielt)
 function armyN(kind,sz){ try{ const v=localStorage.getItem('sitzkrieg-'+kind+'-n-'+sz); if(v!=null) return Math.max(0,Math.min(3,+v|0)); }catch(e){} return armyDef(sz)[kind==='veh'?'fahrzeuge':'generaele']; }
 const vehN=sz=>armyN('veh',sz||$('size').value), genCount=sz=>armyN('gen',sz||$('size').value);
 let sameArmy='aus'; try{ const s=localStorage.getItem('sitzkrieg-gleiche-armeen'); if(s==='ein'||s==='gen') sameArmy=s; }catch(e){}   // Gleiche Armeen: aus | ein (Generäle mit verschiedenen Fähigkeiten) | gen (auch gleiche Fähigkeiten)
-const ARMY_SETUP={'3x6':{solo:RULES.armee.normal.spezialeinheiten,squads:RULES.armee.normal.trupps,allVeh:false},'3x8':{solo:RULES.armee.episch.spezialeinheiten,squads:RULES.armee.episch.trupps,allVeh:true}};   // Zahlen aus js/regeln.js
 function rollArmyNormal(){
-  const cfg=ARMY_SETUP[$('size').value]||ARMY_SETUP['3x6'], NORMAL_SOLO=cfg.solo, NORMAL_SQUADS=cfg.squads;
+  const cfg=armyDef($('size').value), NORMAL_SOLO=cfg.spezialeinheiten, NORMAL_SQUADS=cfg.trupps;
   const out=[];
   // Fahrzeuge: genau so viele wie eingestellt (0–3), zufällige Typen, jeder höchstens 1 mal
   const vPool=[...VEHICLES]; for(let i=vPool.length-1;i>0;i--){ const j=Math.floor(arnd()*(i+1)); [vPool[i],vPool[j]]=[vPool[j],vPool[i]]; }
@@ -158,7 +162,7 @@ function genArmies(code){
   armyCode=encodeArmy(); updateSeed();
   arnd=mulberry32((armyBase*2654435761+(SLOTS[$('size').value]||8))>>>0);
   const fairOn_=armyFair;
-  const normal=!!ARMY_SETUP[$('size').value];   // beide Größen nutzen jetzt den festen Aufbau
+  const normal=true;   // alle Größen (auch eigene) nutzen den festen Aufbau
   // Immer: gleich viele Generäle. Zusätzlich bei „Faire Armeen“: dieselben Fahrzeuge.
   const generals=a=>a.reduce((n,x)=>n+(x.veh?0:x.units.filter(u=>u.key==='general').length),0);
   const vehSet=a=>a.filter(x=>x.veh).map(x=>x.key).sort().join();

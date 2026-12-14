@@ -432,8 +432,8 @@ function build0() {
   });
   // Startkanten: farbige Streifen am Brettrand
   if (ms) for (const side of ['de', 'al']) ms.edges[side].forEach((e, k) => {
-    const col = side === 'de' ? 0x7d93ad : 0x9aae4a, long = e.e === 'top' || e.e === 'bottom', len = long ? (e.part === 'all' ? W : W / 2) : D;
-    const off = long && e.part !== 'all' ? (e.part === 'start' ? -W / 4 : W / 4) : 0;
+    const col = side === 'de' ? 0x7d93ad : 0x9aae4a, long = e.e === 'top' || e.e === 'bottom', len = long ? (e.part === 'all' ? W : Math.floor(COLS / 2) * CELL) : D;   // halbe Kante: bei ungerader Felderzahl bleibt das mittlere Feld frei
+    const off = long && e.part !== 'all' ? (e.part === 'start' ? -(W - len) / 2 : (W - len) / 2) : 0;
     const x = e.e === 'left' ? -W / 2 - .3 : e.e === 'right' ? W / 2 + .3 : off, z = e.e === 'top' ? -D / 2 - .3 : e.e === 'bottom' ? D / 2 + .3 : 0;
     brick(board, long ? len - .1 : .4, .12, long ? .4 : len - .1, col, x, .08, z);
     const inward = e.e === 'left' ? 0 : e.e === 'right' ? Math.PI : e.e === 'top' ? -HALF : HALF;   // Pfeile zeigen ins Feld

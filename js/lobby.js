@@ -46,7 +46,7 @@ function apply(m){
   try{
     NET.ts=m.ts;
     if(m.settings) settings=m.settings;
-    $('size').value=m.size;
+    if(window.ensureSizeOpt) ensureSizeOpt(m.size); $('size').value=m.size;
     run(m.seed);
     if(m.armies){ armies.de=m.armies.de; armies.al=m.armies.al; renderArmy('de'); renderArmy('al'); }
     if(m.spiel&&window.spielSet) spielSet(m.spiel);

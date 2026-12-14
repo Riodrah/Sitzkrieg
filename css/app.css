@@ -599,8 +599,8 @@
   .edge.right{right:4px;top:22px;bottom:22px;width:15px;flex-direction:column}
   .edge.top{top:4px;left:22px;right:22px;height:15px}
   .edge.bottom{bottom:4px;left:22px;right:22px;height:15px}
-  .edge.top.half-start,.edge.bottom.half-start{right:calc(50% + 2px)} .edge.top.half-end,.edge.bottom.half-end{left:calc(50% + 2px)}
-  .edge.left.half-start,.edge.right.half-start{bottom:calc(50% + 2px)} .edge.left.half-end,.edge.right.half-end{top:calc(50% + 2px)}
+  .edge.top.half-start,.edge.bottom.half-start{right:calc(var(--hr,50%) + 2px)} .edge.top.half-end,.edge.bottom.half-end{left:calc(var(--hr,50%) + 2px)}
+  .edge.left.half-start,.edge.right.half-start{bottom:calc(var(--hr,50%) + 2px)} .edge.left.half-end,.edge.right.half-end{top:calc(var(--hr,50%) + 2px)}
   .edge i{font-style:normal;opacity:.55;font-size:8px}
   .edge b{font-family:var(--head);font-size:9px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;font-weight:700}
   .edge.left b,.edge.right b{writing-mode:vertical-rl}
@@ -652,4 +652,12 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 .veh-filter .seg.flyer.same-tg{grid-template-columns:40% 1fr 1fr 2fr!important}
 .veh-filter .same-tg button{min-width:0;padding-left:3px!important;padding-right:3px!important;line-height:1.15;font-size:.76rem!important;letter-spacing:.02em!important}
 @media (min-width:900px){ .army-set .seg.flyer.same-tg{grid-template-columns:124px 46px 46px 92px!important} }
+/* Eigene Kartengröße: Häkchen links, Reihen × Spalten rechts */
+.own-size{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;margin-top:12px}
+.own-chk{display:flex;align-items:center;gap:8px;font-family:var(--head);text-transform:uppercase;font-size:.85rem;cursor:pointer}
+.own-chk input{width:20px;height:20px;accent-color:var(--stamp);margin:0}
+.own-dims{display:flex;align-items:center;gap:6px;justify-self:end}
+.own-dims.off{opacity:.55}
+.own-x{font-family:var(--head);font-size:1.1rem}
+.own-info{grid-column:1 / -1;margin:0;font-size:.8rem;color:var(--muted);contain:inline-size;line-height:1.35}   /* langer Text macht den Kasten nicht breiter */
 html.boot #tab-gen .bar,html.boot #rot,html.boot #v3d-btn{visibility:hidden!important}   /* Start: Knöpfe erst an ihrem endgültigen Platz zeigen */
