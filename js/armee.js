@@ -264,7 +264,7 @@ document.addEventListener('keydown',e=>{ const s=e.target.closest&&e.target.clos
 
 // ---------- Popup mit den Waffenwerten eines Trupps ----------
 const WEAPONS_OF=Object.fromEntries(RULES.spezialeinheiten.map(s=>[s.key,s.waffen]));   // aus js/regeln.js
-const EXTRA_SECTION={mech:'mechaniker',medic:'medikit',mine:'minenleger',flame:'flammenwerfer'};
+const EXTRA_SECTION={mech:'mechaniker',medic:'medikit',mine:'minenleger',flame:'flammenwerfer',grenade:'granatwerfer'};
 function weaponTable(names){
   const src=document.querySelector('#waffen table'); if(!src) return '';
   const rows=[...src.querySelectorAll('tbody tr')];
