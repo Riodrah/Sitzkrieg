@@ -284,6 +284,7 @@ function updSums(){
     const n=PIECES.filter(p=>p.biome===bio).reduce((a,p)=>a+p.size*(settings.counts[p.key]||0),0);
     $('sum-'+bio).textContent=`${n} Felder im Vorrat`;
   }
+  if(typeof ownUI==='function') ownUI();   // eigene Kartengröße an den Vorrat anpassen
 }
 function buildPool(){
   for(const bio of ['g','b']){
@@ -322,17 +323,20 @@ function ownSave(){ try{ localStorage.setItem('sitzkrieg-eigene-groesse',JSON.st
 function presetNow(){ if(presetSel) return presetSel; const v=window.pendingSize||$('size').value; return v==='3x8'?'3x8':'3x6'; }
 function ownUI(){
   const box=$('own-dims'); if(!box) return;
+  // Höchstens so viele Felder, wie gerade im Vorrat sind (alle Teile: 32)
+  const cap=PIECES.reduce((a,p)=>a+p.size*(settings.counts[p.key]||0),0);
+  if(own.on&&own.r*own.c>cap){ while(own.r*own.c>cap&&own.c>OWN_LIM.c[0]) own.c--; while(own.r*own.c>cap&&own.r>OWN_LIM.r[0]) own.r--; ownSave(); const v=own.r+'x'+own.c; ensureSizeOpt(v); window.pendingSize=v; if(window.syncArmySettings) syncArmySettings(); }
   const on=own.on, [pr,pc]=presetNow().split('x').map(Number), r=on?own.r:pr, c=on?own.c:pc;
   $('own-on').checked=on; box.classList.toggle('off',!on); box.innerHTML='';
-  const mk=(v,set,lim,lbl)=>{ const w=document.createElement('div'); w.className='step';
+  const mk=(v,set,lim,lbl,more)=>{ const w=document.createElement('div'); w.className='step';
     w.innerHTML=`<button type="button" class="sec" aria-label="${lbl} weniger">−</button><output aria-label="${lbl}"></output><button type="button" class="sec" aria-label="${lbl} mehr">+</button>`;
-    const [mi,out,pl]=w.children; out.textContent=v; mi.disabled=!on||v<=lim[0]; pl.disabled=!on||v>=lim[1];
+    const [mi,out,pl]=w.children; out.textContent=v; mi.disabled=!on||v<=lim[0]; pl.disabled=!on||v>=lim[1]||more>cap;
     mi.onclick=()=>{ set(v-1); ownApply(); }; pl.onclick=()=>{ set(v+1); ownApply(); }; return w; };
-  box.append(mk(r,v=>own.r=v,OWN_LIM.r,'Reihen')); box.insertAdjacentHTML('beforeend','<span class="own-x">×</span>'); box.append(mk(c,v=>own.c=v,OWN_LIM.c,'Spalten'));
+  box.append(mk(r,v=>own.r=v,OWN_LIM.r,'Reihen',(r+1)*c)); box.insertAdjacentHTML('beforeend','<span class="own-x">×</span>'); box.append(mk(c,v=>own.c=v,OWN_LIM.c,'Spalten',r*(c+1)));
   const d=window.armyDefFor&&armyDefFor(r+'x'+c);
   const nz=on?Math.max(1,Math.round((r*c-18)/3)+3):null, nExtMax=(typeof RULES!=='undefined'?RULES.felderweiterungen.length:6);
   $('own-info').hidden=!on;   /* Hinweistext nur mit Häkchen */
-  $('own-info').textContent=!on?'':`${r*c} Felder`+(nz?` · ${Math.min(5,nz)} Missionsziele, ${Math.min(nExtMax,nz)} Felderweiterungen`:'')+(d?` · Standard je Seite: ${d.spezialeinheiten} Spezialeinheiten, ${d.trupps} Gewehrschützen-Trupps, ${d.generaele} ${d.generaele===1?'General':'Generäle'}, ${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`:'');
+  $('own-info').textContent=!on?'':`${r*c} von höchstens ${cap} Feldern`+(nz?` · ${Math.min(5,nz)} Missionsziele, ${Math.min(nExtMax,nz)} Felderweiterungen`:'')+(d?` · Standard je Seite: ${d.spezialeinheiten} Spezialeinheiten, ${d.trupps} Gewehrschützen-Trupps, ${d.generaele} ${d.generaele===1?'General':'Generäle'}, ${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`:'');
 }
 function ownApply(){
   ownSave();
