@@ -344,7 +344,7 @@ function ownApply(){
   document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',!own.on&&x.dataset.size===window.pendingSize));
   if(window.syncArmySettings) syncArmySettings(); ownUI();
 }
-if($('own-on')) $('own-on').onchange=e=>{ if(e.target.checked&&!own.on){ presetSel=presetNow(); [own.r,own.c]=presetSel.split('x').map(Number); }   /* Start mit den Maßen von Normal bzw. Episch */ own.on=e.target.checked; ownApply(); };
+if($('own-on')) $('own-on').onchange=e=>{ if(e.target.checked&&!own.on){ presetSel=presetNow(); [own.r,own.c]=presetSel.split('x').map(Number); }   /* Start mit den Maßen von Normal bzw. Episch */ if(!e.target.checked) presetSel='3x6';   /* Häkchen raus: zurück auf Normal */ own.on=e.target.checked; ownApply(); };
 window.ownInit=()=>{ presetSel=null; presetSel=presetNow(); if(own.on){ const v=own.r+'x'+own.c; if($('size').value!==v){ ensureSizeOpt(v); window.pendingSize=v; } document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.remove('on')); }
   else if(!['3x6','3x8'].includes(window.pendingSize||$('size').value)){ window.pendingSize=presetNow(); document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size===window.pendingSize)); }   /* ohne Häkchen ist immer Normal oder Episch gewählt */
   ownUI(); if(window.syncArmySettings) syncArmySettings(); };
