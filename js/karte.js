@@ -295,7 +295,7 @@ function syncExt(){
     settings.ext={...settings.ext,[sz]:v}; if(current) current._ms=null; render(); if(window.netChanged) netChanged(); },0,mx)));
 }
 $('reset').onclick=()=>{ settings=structuredClone(DEFAULTS); saveSettings(); buildPool(); if(window.armyDefaults) armyDefaults();
-  window.pendingSize='3x6'; try{ localStorage.setItem('sitzkrieg-size','3x6'); }catch(e){} document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size==='3x6')); };   /* nur die Einstellungen zurücksetzen – die Karte bleibt, neu gebaut wird erst mit „Neues Spiel“ */
+  window.pendingSize='3x6'; try{ localStorage.setItem('sitzkrieg-size','3x6'); }catch(e){} document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size==='3x6')); if(window.syncArmySettings) syncArmySettings(); };   /* nur die Einstellungen zurücksetzen – die Karte bleibt, neu gebaut wird erst mit „Neues Spiel“ */
 $('gen').onclick=()=>{ try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }   /* ganz nach oben: Karte im Blick */ document.querySelectorAll('#tab-gen details.settings').forEach(d=>d.open=false);   /* Einstellungen zuklappen */ if(window.pendingSize&&window.pendingSize!==$('size').value) $('size').value=window.pendingSize; window.pendingSize=null; try{ localStorage.setItem('sitzkrieg-size',$('size').value); }catch(e){} run(newSeed()); if(typeof genArmies==='function') genArmies(); if(window.gameStarted) gameStarted(); };   // Neues Spiel: neue Karte, neue Armeen, Deck startet neu
 $('fab').onclick=()=>{ if(document.body.classList.contains('on-mission')){ run(newSeed()); genArmies(); if(Math.random()<0.01&&window.playReroll) playReroll(); $('tab-mission').scrollIntoView({behavior:'smooth',block:'start'}); return; } run(newSeed()); $('map').scrollIntoView({behavior:'smooth',block:'start'}); };
 // Größe wechseln ohne neu zu würfeln: jede Größe behält ihre Karte und Armeen, solange die Seite offen ist
@@ -305,6 +305,7 @@ window.pendingSize=null;
 document.querySelectorAll('.seg button[data-size]').forEach(b=>b.onclick=()=>{
   const to=b.dataset.size; window.pendingSize=to;
   document.querySelectorAll('.seg button[data-size]').forEach(x=>x.classList.toggle('on',x.dataset.size===to));
+  if(window.syncArmySettings) syncArmySettings();
 });
 $('size').onchange=()=>run(newSeed());
 $('rot').onclick=()=>{ rotated=!isPortrait(); render(); };

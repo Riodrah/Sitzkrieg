@@ -217,10 +217,10 @@
     <article class="rcard" id="truppenzusammensetzung">
       <h2>Truppenzusammensetzung</h2>
       <div class="tw"><table class="rt">
-        <thead><tr><th>Kartengröße</th><th>Spezialtrupps</th><th>Gewehrschützen-Trupps</th><th>Fahrzeuge</th></tr></thead>
+        <thead><tr><th>Kartengröße</th><th>Spezialtrupps</th><th>Generäle</th><th>Gewehrschützen-Trupps</th><th>Fahrzeuge</th></tr></thead>
         <tbody><!-- wird aus js/regeln.js erzeugt --></tbody>
       </table></div>
-      <p>Ein Gewehrschützen-Trupp besteht aus 5 Gewehrschützen. Ein Spezialtrupp ist eine einzelne <a href="#spezialeinheiten">Spezialeinheit</a>.</p>
+      <p>Ein Gewehrschützen-Trupp besteht aus 5 Gewehrschützen. Ein Spezialtrupp ist eine einzelne <a href="#spezialeinheiten">Spezialeinheit</a>. Die Generäle kommen zu den Spezialtrupps dazu. Die Anzahl der Generäle und Fahrzeuge ist der Standard und kann in den Einstellungen geändert werden (0–3, je Fahrzeugtyp höchstens 1).</p>
     </article>
 
     <article class="rcard" id="bewegung">
@@ -594,10 +594,10 @@
 <button id="fab"><span class="lbl-map">🎲 Neues Spiel</span><span class="lbl-army">🎲 Neues Spiel</span></button>
 
 <script>try{ if(localStorage.getItem('sitzkrieg-standard-v2')!=='1'){ localStorage.setItem('sitzkrieg-size','3x6'); localStorage.setItem('sitzkrieg-generale','2'); localStorage.setItem('sitzkrieg-fahrzeug-anzahl','3'); localStorage.setItem('sitzkrieg-fair','1'); localStorage.setItem('sitzkrieg-standard-v2','1'); } }catch(e){}</script>
-<script src="js/regeln.js?v=5f593d15a7"></script>
-<script src="js/karte.js?v=2ba0dd0fb5"></script>
+<script src="js/regeln.js?v=b3155dc936"></script>
+<script src="js/karte.js?v=5c6a079d87"></script>
 <script src="js/figuren.js?v=eb66e8b2d5"></script>
-<script src="js/armee.js?v=6b85865727"></script>
+<script src="js/armee.js?v=a705cbc124"></script>
 <script src="js/missionskarte.js?v=ec82b34ab3"></script>
 <script src="js/symbole.js?v=90023643d3"></script>
 <script src="js/spiel.js?v=4ea3d3bd25"></script>
