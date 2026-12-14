@@ -336,7 +336,7 @@ function ownUI(){
   const d=window.armyDefFor&&armyDefFor(r+'x'+c);
   const nz=on?Math.max(1,Math.round((r*c-18)/3)+3):null, nExtMax=(typeof RULES!=='undefined'?RULES.felderweiterungen.length:6);
   $('own-info').hidden=!on;   /* Hinweistext nur mit Häkchen */
-  $('own-info').textContent=!on?'':[`${r*c} von ${cap} Feldern`, ...(nz?[`${Math.min(5,nz)} Missionsziele`,`${Math.min(nExtMax,nz)} Felderweiterungen`]:[]), ...(d?['Einheiten je Seite:',`${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`,`${d.generaele} ${d.generaele===1?'General':'Generäle'}`,`${d.spezialeinheiten} Spezialeinheiten`,`${d.trupps} Gewehrschützen-Trupps`]:[])].join('\n');   // untereinander (white-space:pre-line)
+  $('own-info').textContent=!on?'':[`${r*c} von ${cap} Feldern`, ...(nz?[`${Math.min(5,nz)} Missionsziele`,`${Math.min(nExtMax,nz)} Felderweiterungen`]:[]), ...(d?['','Einheiten je Seite:',`${d.fahrzeuge} Fahrzeug${d.fahrzeuge===1?'':'e'}`,`${d.generaele} ${d.generaele===1?'General':'Generäle'}`,`${d.spezialeinheiten} Spezialeinheiten`,`${d.trupps} Gewehrschützen-Trupps`]:[])].join('\n');   // untereinander (white-space:pre-line)
 }
 function ownApply(){
   ownSave();
