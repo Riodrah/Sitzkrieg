@@ -75,14 +75,18 @@ function armyDef(sz){ if(ARMY_DEF[sz]) return ARMY_DEF[sz]; const m=/^(\d+)x(\d+
 window.armyDefFor=armyDef;
 const setSize=()=>window.pendingSize||$('size').value;   // Größe, für die die Einstellungen gerade gelten (auch schon gewählt, aber noch nicht gespielt)
 function armyN(kind,sz){ try{ const v=localStorage.getItem('sitzkrieg-'+kind+'-n-'+sz); if(v!=null) return Math.max(0,Math.min(3,+v|0)); }catch(e){} return armyDef(sz)[kind==='veh'?'fahrzeuge':'generaele']; }
-const vehN=sz=>armyN('veh',sz||$('size').value), genCount=sz=>armyN('gen',sz||$('size').value);
+const genCount=sz=>armyN('gen',sz||$('size').value);
+// Fahrzeuge einzeln an/aus. Standard nach Kartengröße: zuerst Kraftrad, dann leichter, dann schwerer Panzer (Normal: Kraftrad + leichter Panzer, Episch: alle drei)
+const VEH_PRIO=['krad','leicht','schwer'];
+function vehOnDef(sz){ const n=armyDef(sz).fahrzeuge; return Object.fromEntries(VEHICLES.map(v=>[v.key,VEH_PRIO.indexOf(v.key)<n])); }
+function vehOn(sz){ sz=sz||$('size').value; const d=vehOnDef(sz); try{ const o=JSON.parse(localStorage.getItem('sitzkrieg-veh-on-'+sz)); if(o) return {...d,...o}; }catch(e){} return d; }
+const vehN=sz=>{ const o=vehOn(sz); return VEHICLES.filter(v=>o[v.key]).length; };
 let sameArmy='aus'; try{ const s=localStorage.getItem('sitzkrieg-gleiche-armeen'); if(s==='ein'||s==='gen') sameArmy=s; }catch(e){}   // Gleiche Armeen: aus | ein (Generäle mit verschiedenen Fähigkeiten) | gen (auch gleiche Fähigkeiten)
 function rollArmyNormal(){
   const cfg=armyDef($('size').value), NORMAL_SOLO=cfg.spezialeinheiten, NORMAL_SQUADS=cfg.trupps;
   const out=[];
-  // Fahrzeuge: genau so viele wie eingestellt (0–3), zufällige Typen, jeder höchstens 1 mal
-  const vPool=[...VEHICLES]; for(let i=vPool.length-1;i>0;i--){ const j=Math.floor(arnd()*(i+1)); [vPool[i],vPool[j]]=[vPool[j],vPool[i]]; }
-  const vs=vPool.slice(0,Math.min(vehN(),vPool.length)).sort((a,b)=>VEHICLES.indexOf(a)-VEHICLES.indexOf(b));
+  // Fahrzeuge: die in den Einstellungen eingeschalteten Typen, jeder höchstens 1 mal
+  const vOn=vehOn(), vs=VEHICLES.filter(v=>vOn[v.key]);   // eingeschaltete Fahrzeuge (Einstellungen)
   for(const v of vs) out.push({...v,veh:true});
   // Generäle: Anzahl aus den Einstellungen, zusätzlich zu den Spezialeinheiten (die zufällig aus dem Vorrat kommen)
   const genSpec=SPECIALS.find(p=>p.key==='general'), nGen=Math.min(genCount(), genSpec.n);
@@ -184,14 +188,14 @@ function setFair(on){
 document.querySelectorAll('.fair button').forEach(b=>b.onclick=()=>{ setFair(b.dataset.fair==='1'); genArmies(); });
 setFair(fairOn);
 function renderPoolInfo(){
-  $('pool-veh').innerHTML=VEHICLES.map(v=>`<li>${v.n}× ${v.name}</li>`).join('')+`<li>Fahrzeuge pro Seite: ${vehN(setSize())} (in den Einstellungen 0–3)</li>`;
+  $('pool-veh').innerHTML=VEHICLES.map(v=>`<li>${v.n}× ${v.name}</li>`).join('')+`<li>Fahrzeuge pro Seite: ${(o=>VEHICLES.filter(v=>o[v.key]).map(v=>v.name).join(', ')||'keine')(vehOn(setSize()))} (in den Einstellungen einzeln an/aus)</li>`;
   $('pool-spec').innerHTML=SPECIALS.map(p=>`<li>${p.n}× ${p.name}</li>`).join('')+`<li>Generäle pro Seite: ${genCount(setSize())} (in den Einstellungen 0–3, zusätzlich zu den Spezialeinheiten)</li><li>Normal: ${RULES.armee.normal.spezialeinheiten} einzelne Spezialeinheiten, ${RULES.armee.normal.trupps} Trupps à ${RIFLEMEN} Gewehrschützen</li><li>Episch: ${RULES.armee.episch.spezialeinheiten} einzelne Spezialeinheiten, ${RULES.armee.episch.trupps} Trupps à ${RIFLEMEN} Gewehrschützen</li><li>Jeder General bekommt eine zufällige Generals-Fähigkeit</li>`;
 }
 const catChance=()=>{ if(Math.random()<0.01&&window.playReroll) playReroll(); };   // 1 % Chance auf die Katze bei „Neue Armee“
 if($('army-gen')) $('army-gen').onclick=()=>{ genArmies(); catChance(); };   // Knopf entfernt: neue Armeen gibt es mit „Neues Spiel“
-function syncVehButtons(){ document.querySelectorAll('[data-vn]').forEach(b=>b.classList.toggle('on',+b.dataset.vn===vehN(setSize()))); }
-document.querySelectorAll('[data-vn]').forEach(b=>b.onclick=()=>{
-  try{ localStorage.setItem('sitzkrieg-veh-n-'+setSize(),b.dataset.vn); }catch(e){}
+function syncVehButtons(){ const o=vehOn(setSize()); document.querySelectorAll('[data-veh-key]').forEach(b=>b.classList.toggle('on',o[b.dataset.vehKey]===(b.dataset.vehOn==='1'))); }
+document.querySelectorAll('[data-veh-key]').forEach(b=>b.onclick=()=>{
+  const sz=setSize(), o=vehOn(sz); o[b.dataset.vehKey]=b.dataset.vehOn==='1'; try{ localStorage.setItem('sitzkrieg-veh-on-'+sz,JSON.stringify(o)); }catch(e){}
   syncVehButtons(); renderPoolInfo(); });   // gilt erst ab dem nächsten „Neues Spiel“
 syncVehButtons(); renderPoolInfo();
 function syncGenButtons(){ document.querySelectorAll('[data-gen]').forEach(b=>b.classList.toggle('on',+b.dataset.gen===genCount(setSize()))); }
@@ -202,7 +206,7 @@ document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{ sameArmy=b.d
 syncSameButtons();
 window.syncArmySettings=()=>{ syncVehButtons(); syncGenButtons(); renderPoolInfo(); };   // nach dem Wechsel der Kartengröße: Knöpfe zeigen die Werte dieser Größe
 // „Standard wiederherstellen“: Fahrzeuge und Generäle je Größe wie in js/regeln.js, gleiche Armeen aus, faire Armeen – nur die Einstellung, die Armeen entstehen erst mit „Neues Spiel“ neu
-window.armyDefaults=()=>{ sameArmy='aus'; try{ localStorage.setItem('sitzkrieg-gleiche-armeen','aus'); for(const sz in ARMY_DEF) for(const k of ['veh','gen']) localStorage.removeItem('sitzkrieg-'+k+'-n-'+sz); }catch(e){} setFair(true); syncVehButtons(); syncGenButtons(); syncSameButtons(); renderPoolInfo(); };
+window.armyDefaults=()=>{ sameArmy='aus'; try{ localStorage.setItem('sitzkrieg-gleiche-armeen','aus'); Object.keys(localStorage).filter(k=>/^sitzkrieg-(veh-n|gen-n|veh-on)-/.test(k)).forEach(k=>localStorage.removeItem(k));   /* alle Größen (auch eigene) */ }catch(e){} setFair(true); syncVehButtons(); syncGenButtons(); syncSameButtons(); renderPoolInfo(); };
 
 // ---------- Popup mit Erklärung der Generals-Fähigkeit ----------
 function openAbil(name){

@@ -660,4 +660,7 @@ html[data-theme="dark"] svg.fig g{stroke:#1f1a14}
 .own-dims.off{opacity:.55}
 .own-x{font-family:var(--head);font-size:1.1rem}
 .own-info{grid-column:1 / -1;margin:0;font-size:.8rem;color:var(--muted);contain:inline-size;line-height:1.45;white-space:pre-line}   /* langer Text macht den Kasten nicht breiter */
+/* Fahrzeuge einzeln an/aus: Beschriftung + Aus/Ein */
+.veh-filter .seg.flyer.veh-tg{grid-template-columns:40% 1fr 1fr!important}
+@media (min-width:900px){ .army-set .seg.flyer.veh-tg{grid-template-columns:124px 92px 92px!important} }
 html.boot #tab-gen .bar,html.boot #rot,html.boot #v3d-btn{visibility:hidden!important}   /* Start: Knöpfe erst an ihrem endgültigen Platz zeigen */
