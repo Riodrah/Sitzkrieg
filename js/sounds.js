@@ -75,7 +75,7 @@ const Sounds=(()=>{
 })();
 document.addEventListener('click',e=>{
   if(e.target.closest('#vol')) return;
-  const el=e.target.closest('button,summary,a,[role=button],.slot[data-veh],.slot[data-squad]'); if(!el) return;
+  const el=e.target.closest('button,summary,a,[role=button],.slot[data-veh],.slot[data-squad],#own-on'); if(!el) return;   // #own-on: Häkchen „Eigene Größe“
   if(el.id==='pop' ) return;
   let n='button';
   if(el.closest('.tabs')) n='menu';
