@@ -71,7 +71,7 @@ const ARMY_DEF={'3x6':RULES.armee.normal,'3x8':RULES.armee.episch};
 // Eigene Kartengröße: Standards wachsen mit der Felderzahl (18 Felder = Normal, 24 = Episch)
 function armyDef(sz){ if(ARMY_DEF[sz]) return ARMY_DEF[sz]; const m=/^(\d+)x(\d+)$/.exec(sz||''); if(!m) return ARMY_DEF['3x6'];
   const N=m[1]*m[2], cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v))), nSpec=SPECIALS.filter(p=>p.key!=='general').reduce((a,p)=>a+p.n,0);
-  return {spezialeinheiten:cl(N/2-4,1,nSpec), trupps:cl(N/2-4,1,12), fahrzeuge:cl(N/8,0,3), generaele:cl((N-12)/6,1,3)}; }
+  return {spezialeinheiten:cl(N/2-4,1,nSpec), trupps:cl(N/2-4,1,10), fahrzeuge:cl(N/8,0,3), generaele:cl((N-12)/6,1,3)}; }
 window.armyDefFor=armyDef;
 const setSize=()=>window.pendingSize||$('size').value;   // Größe, für die die Einstellungen gerade gelten (auch schon gewählt, aber noch nicht gespielt)
 function armyN(kind,sz){ try{ const v=localStorage.getItem('sitzkrieg-'+kind+'-n-'+sz); if(v!=null) return Math.max(0,Math.min(3,+v|0)); }catch(e){} return armyDef(sz)[kind==='veh'?'fahrzeuge':'generaele']; }
